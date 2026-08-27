@@ -1,0 +1,168 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.UserManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Quản lý tài khoản</h1>
+        <p>Tổng cộng @Model.Users.Count tài khoản trong hệ thống</p>
+    </div>
+    <a asp-action="Create" class="btn btn-staff-primary">
+        <i class="bi bi-person-plus me-2"></i>Tạo tài khoản mới
+    </a>
+</div>
+
+@* ── Summary chips ── *@
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <span class="fuji-stat-badge fuji-stat-badge--neu">
+        <i class="bi bi-shield me-1"></i>
+        @Model.TotalManager Manager
+    </span>
+    <span class="fuji-stat-badge fuji-stat-badge--neu">
+        <i class="bi bi-person-badge me-1"></i>
+        @Model.TotalStaff Staff
+    </span>
+    @if (Model.TotalInactive > 0)
+    {
+        <span class="fuji-stat-badge fuji-stat-badge--down">
+            <i class="bi bi-person-slash me-1"></i>
+            @Model.TotalInactive vô hiệu hoá
+        </span>
+    }
+</div>
+
+@* ── User table ── *@
+<div class="fuji-card">
+    <div class="fuji-card-header">
+        <h5 class="fuji-card-title">
+            <i class="bi bi-people"></i>
+            Danh sách tài khoản
+        </h5>
+    </div>
+    @if (!Model.Users.Any())
+    {
+        <div class="fuji-empty py-5">
+            <i class="bi bi-people"></i>
+            <p>Chưa có tài khoản nào</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="fuji-table">
+                <thead>
+                    <tr>
+                        <th>Tài khoản</th>
+                        <th>Tên đăng nhập</th>
+                        <th class="text-center">Vai trò</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Ngày tạo</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Users)
+                    {
+                        var isSelf = u.UserId == Model.CurrentUserId;
+                        <tr class="@(!u.IsActive ? "opacity-50" : "")">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    @* Avatar *@
+                                    <div class="um-avatar
+                                        @(u.Role == FujiReserve.Web.Models.Enums.UserRole.Manager
+                                            ? "um-avatar--manager" : "um-avatar--staff")">
+                                        @u.FullName.First()
+                                    </div>
+                                    <div>
+                                        <div class="fw-600">
+                                            @u.FullName
+                                            @if (isSelf)
+                                            {
+                                                <span class="badge bg-primary ms-1 small">
+                                                    Bạn
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <code class="um-username">@u.Username</code>
+                            </td>
+                            <td class="text-center">
+                                <span class="@u.RoleBadgeClass">
+                                    @u.RoleDisplay
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge text-bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-danger">
+                                        <i class="bi bi-x-circle me-1"></i>Vô hiệu hoá
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center text-muted small">
+                                @u.CreatedAtDisplay
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-1 justify-content-end">
+
+                                    @* Reset password *@
+                                    <a asp-action="ResetPassword"
+                                       asp-route-id="@u.UserId"
+                                       class="btn btn-staff-outline btn-sm"
+                                       title="Reset mật khẩu">
+                                        <i class="bi bi-key"></i>
+                                    </a>
+
+                                    @* Toggle active – ẩn nút nếu là chính mình *@
+                                    @if (!isSelf)
+                                    {
+                                        <form asp-action="ToggleActive"
+                                              asp-route-id="@u.UserId"
+                                              method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn btn-sm @(u.IsActive
+                                                        ? "btn-outline-danger"
+                                                        : "btn-success")"
+                                                    title="@(u.IsActive
+                                                        ? "Vô hiệu hoá" : "Kích hoạt lại")"
+                                                    onclick="return confirm('@(u.IsActive
+                                                        ? $"Vô hiệu hoá tài khoản {u.Username}?"
+                                                        : $"Kích hoạt lại tài khoản {u.Username}?")')">
+                                                <i class="bi bi-@(u.IsActive
+                                                    ? "person-slash" : "person-check")"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        @* Placeholder để layout không bị lệch *@
+                                        <span style="width:31px;display:inline-block"></span>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+<link rel="stylesheet" href="~/css/fuji-user-mgmt.css" />
+}

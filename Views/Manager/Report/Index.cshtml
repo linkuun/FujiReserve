@@ -1,0 +1,347 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.ReportViewModel
+@{
+    ViewData["Title"] = "Báo cáo";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Báo cáo</h1>
+        <p>@Model.PeriodLabel · @Model.DateRangeDays ngày</p>
+    </div>
+</div>
+
+@* ── Date range filter ── *@
+<div class="fuji-card mb-4">
+    <div class="fuji-card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label small fw-500 text-muted mb-1">Từ ngày</label>
+                <input type="date"
+                       name="from"
+                       value="@Model.FromDate.ToString("yyyy-MM-dd")"
+                       max="@Model.ToDate.ToString("yyyy-MM-dd")"
+                       class="form-control form-control-sm" />
+            </div>
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label small fw-500 text-muted mb-1">Đến ngày</label>
+                <input type="date"
+                       name="to"
+                       value="@Model.ToDate.ToString("yyyy-MM-dd")"
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-staff-primary btn-sm px-4">
+                    <i class="bi bi-search me-1"></i>Xem báo cáo
+                </button>
+                @* Quick range shortcuts *@
+                <a asp-action="Index"
+                   asp-route-from="@DateOnly.FromDateTime(DateTime.Today.AddDays(-6)).ToString("yyyy-MM-dd")"
+                   asp-route-to="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+                   class="btn btn-staff-outline btn-sm">7 ngày</a>
+                <a asp-action="Index"
+                   asp-route-from="@DateOnly.FromDateTime(DateTime.Today.AddDays(-29)).ToString("yyyy-MM-dd")"
+                   asp-route-to="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+                   class="btn btn-staff-outline btn-sm">30 ngày</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ════════════════════════════════════════
+   ROW 1 – KPI Summary cards
+════════════════════════════════════════ *@
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--blue">
+                <i class="bi bi-calendar3-week"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.TotalBookings</div>
+                <div class="fuji-stat-label">Tổng booking</div>
+                <div class="d-flex gap-1 mt-2 flex-wrap">
+                    <span class="fuji-stat-badge fuji-stat-badge--neu">
+                        @Model.TotalOnline Online
+                    </span>
+                    <span class="fuji-stat-badge fuji-stat-badge--neu">
+                        @Model.TotalWalkIn Walk-in
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--green">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.TotalGuests</div>
+                <div class="fuji-stat-label">Tổng lượt khách</div>
+                <span class="fuji-stat-badge fuji-stat-badge--neu mt-2">
+                    TB @Model.AvgPartySize người/booking
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--amber">
+                <i class="bi bi-percent"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.OccupancyRate<span class="fs-5">%</span></div>
+                <div class="fuji-stat-label">Tỷ lệ hoàn thành</div>
+                <span class="fuji-stat-badge mt-2
+                    @(Model.OccupancyRate >= 70
+                        ? "fuji-stat-badge--up"
+                        : "fuji-stat-badge--neu")">
+                    @Model.TotalCheckedOut / @Model.TotalBookings hoàn tất
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon @(Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent
+                ? "fuji-stat-icon--red" : "fuji-stat-icon--purple")">
+                <i class="bi bi-person-x"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.NoShowRate<span class="fs-5">%</span></div>
+                <div class="fuji-stat-label">Tỷ lệ no-show</div>
+                <span class="fuji-stat-badge mt-2
+                    @(Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent
+                        ? "fuji-stat-badge--down"
+                        : "fuji-stat-badge--up")">
+                    @Model.TotalNoShow / @Model.TotalBookings booking
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@* ════════════════════════════════════════
+   ROW 2 – Bar chart
+════════════════════════════════════════ *@
+<div class="fuji-card mb-4">
+    <div class="fuji-card-header">
+        <h5 class="fuji-card-title">
+            <i class="bi bi-bar-chart-line"></i>
+            Booking theo ngày
+        </h5>
+        <span class="text-muted small">@Model.PeriodLabel</span>
+    </div>
+    <div class="fuji-card-body">
+        @if (!Model.DailyBreakdown.Any(d => d.Total > 0))
+        {
+            <div class="fuji-empty py-4">
+                <i class="bi bi-bar-chart"></i>
+                <p>Không có dữ liệu trong khoảng thời gian này</p>
+            </div>
+        }
+        else
+        {
+            <div class="rpt-chart-wrap">
+                @foreach (var day in Model.DailyBreakdown)
+                {
+                    var pct = (int)((double)day.Total / Model.ChartMax * 100);
+                    var isToday = day.Date == DateOnly.FromDateTime(DateTime.Today);
+                    <div class="rpt-chart-col @(isToday ? "rpt-chart-today" : "")">
+                        <div class="rpt-chart-value">
+                            @(day.Total > 0 ? day.Total.ToString() : "")
+                        </div>
+                        <div class="rpt-chart-bar-wrap"
+                             title="@day.DateDisplay: @day.Total booking · @day.TotalGuests khách · No-show @day.NoShowRate%">
+                            <div class="rpt-chart-bar" style="height:@pct%">
+                                @if (day.NoShow > 0 && day.Total > 0)
+                                {
+                                    var nsPct = (int)((double)day.NoShow / day.Total * 100);
+                                    <div class="rpt-chart-noshow"
+                                         style="height:@nsPct%"></div>
+                                }
+                            </div>
+                        </div>
+                        <div class="rpt-chart-day">@day.DayOfWeekDisplay</div>
+                        <div class="rpt-chart-date">
+                            @(Model.DateRangeDays <= 14
+                                ? day.Date.ToString("dd/MM")
+                                : (day.Date.Day == 1 ? day.Date.ToString("dd/MM") : ""))
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="d-flex gap-3 mt-3 flex-wrap">
+                <span class="small text-muted d-flex align-items-center gap-1">
+                    <span class="rpt-legend-dot" style="background:#3b82f6"></span>
+                    Tổng booking
+                </span>
+                <span class="small text-muted d-flex align-items-center gap-1">
+                    <span class="rpt-legend-dot" style="background:#f87171"></span>
+                    No-show (chồng lên)
+                </span>
+                <span class="small text-muted d-flex align-items-center gap-1">
+                    <span class="rpt-legend-dot" style="background:#c0392b"></span>
+                    Hôm nay
+                </span>
+            </div>
+        }
+    </div>
+</div>
+
+@* ════════════════════════════════════════
+   ROW 3 – Daily breakdown table
+════════════════════════════════════════ *@
+<div class="fuji-card">
+    <div class="fuji-card-header">
+        <h5 class="fuji-card-title">
+            <i class="bi bi-table"></i>
+            Chi tiết theo ngày
+        </h5>
+        <span class="text-muted small">@Model.TotalBookings booking · @Model.DateRangeDays ngày</span>
+    </div>
+
+    @if (!Model.DailyBreakdown.Any())
+    {
+        <div class="fuji-empty py-4">
+            <i class="bi bi-inbox"></i>
+            <p>Không có dữ liệu</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="fuji-table">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th class="text-center">Tổng</th>
+                        <th class="text-center">Online</th>
+                        <th class="text-center">Walk-in</th>
+                        <th class="text-center">Đã ngồi</th>
+                        <th class="text-center">Huỷ</th>
+                        <th class="text-center">No-show</th>
+                        <th class="text-center">Khách</th>
+                        <th class="text-center">No-show %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in Model.DailyBreakdown.OrderByDescending(d => d.Date))
+                    {
+                        var isToday = day.Date == DateOnly.FromDateTime(DateTime.Today);
+                        <tr class="@(isToday ? "rpt-row-today" : "") @(day.Total == 0 ? "text-muted" : "")">
+                            <td>
+                                <div class="fw-600">@day.DateDisplay</div>
+                                <div class="text-muted small">@day.DayOfWeekDisplay
+                                    @if (isToday)
+                                    {
+                                        <span class="badge bg-danger ms-1">Hôm nay</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-center fw-700">
+                                @(day.Total > 0 ? day.Total.ToString() : "—")
+                            </td>
+                            <td class="text-center">
+                                @if (day.Online > 0)
+                                {
+                                    <span class="badge bg-light text-dark border">@day.Online</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (day.WalkIn > 0)
+                                {
+                                    <span class="badge bg-secondary">@day.WalkIn</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (day.Seated > 0)
+                                {
+                                    <span class="text-success fw-600">@day.Seated</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (day.Cancelled > 0)
+                                {
+                                    <span class="text-secondary">@day.Cancelled</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (day.NoShow > 0)
+                                {
+                                    <span class="text-danger fw-600">@day.NoShow</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center fw-600">
+                                @(day.TotalGuests > 0 ? day.TotalGuests.ToString() : "—")
+                            </td>
+                            <td class="text-center">
+                                @if (day.NoShowRate > 0)
+                                {
+                                    var cls = day.NoShowRate > 30 ? "text-danger fw-700"
+                                            : day.NoShowRate > 15 ? "text-warning fw-600"
+                                            : "text-success";
+                                    <span class="@cls">@day.NoShowRate%</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                @* Footer totals *@
+                <tfoot>
+                    <tr class="rpt-table-footer">
+                        <td><strong>Tổng cộng</strong></td>
+                        <td class="text-center fw-700">@Model.TotalBookings</td>
+                        <td class="text-center fw-600">@Model.TotalOnline</td>
+                        <td class="text-center fw-600">@Model.TotalWalkIn</td>
+                        <td class="text-center fw-600 text-success">@Model.TotalSeated</td>
+                        <td class="text-center fw-600 text-secondary">@Model.TotalCancelled</td>
+                        <td class="text-center fw-600 text-danger">@Model.TotalNoShow</td>
+                        <td class="text-center fw-700">@Model.TotalGuests</td>
+                        <td class="text-center fw-700
+                            @(Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent ? "text-danger" : "text-success")">
+                            @Model.NoShowRate%
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-report.css" />
+}

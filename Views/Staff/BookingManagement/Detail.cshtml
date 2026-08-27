@@ -1,0 +1,357 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingDetailViewModel
+@{
+    ViewData["Title"] = $"Booking #{Model.BookingId}";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <a href="@(ViewData["ReturnUrl"] ?? Url.Action("Index"))"
+           class="btn btn-staff-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+        <div>
+            <h1 class="d-flex align-items-center gap-2">
+                Booking #@Model.BookingId.ToString("D4")
+                @{
+                    var (cls, lbl) = Model.Status switch
+                    {
+                        FujiReserve.Web.Models.Enums.BookingStatus.Confirmed
+                            => ("badge-confirmed","Xác nhận"),
+                        FujiReserve.Web.Models.Enums.BookingStatus.Seated
+                            => ("badge-seated","Đang ngồi"),
+                        FujiReserve.Web.Models.Enums.BookingStatus.Cancelled
+                            => ("badge-cancelled","Đã huỷ"),
+                        FujiReserve.Web.Models.Enums.BookingStatus.NoShow
+                            => ("badge-noshow","No-show"),
+                        _ => ("badge-noshow", Model.Status.ToString())
+                    };
+                }
+                <span class="fuji-status-badge @cls fs-6">@lbl</span>
+            </h1>
+            <p>
+                @Model.BookingTypeDisplay &nbsp;·&nbsp;
+                Tạo lúc @Model.CreatedAt.ToString("HH:mm dd/MM/yyyy")
+                @if (Model.CreatedByName != null)
+                {
+                    <span>bởi <strong>@Model.CreatedByName</strong></span>
+                }
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    @* ── LEFT: Info + Tables ── *@
+    <div class="col-lg-7">
+
+        @* Guest info *@
+        <div class="fuji-card mb-3">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-person-circle"></i>
+                    Thông tin khách
+                </h5>
+                @if (Model.CanEdit)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.BookingId"
+                       class="btn btn-staff-outline btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+                    </a>
+                }
+            </div>
+            <div class="fuji-card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="text-muted small mb-1">Họ tên</div>
+                        <div class="fw-600">@Model.GuestName</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small mb-1">Số điện thoại</div>
+                        <div class="fw-600">
+                            <a href="tel:@Model.GuestPhone"
+                               class="text-decoration-none">
+                                <i class="bi bi-telephone me-1 text-muted"></i>
+                                @Model.GuestPhone
+                            </a>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.GuestEmail))
+                    {
+                        <div class="col-sm-6">
+                            <div class="text-muted small mb-1">Email</div>
+                            <div>@Model.GuestEmail</div>
+                        </div>
+                    }
+                    <div class="col-sm-6">
+                        <div class="text-muted small mb-1">Thời gian</div>
+                        <div class="fw-600">
+                            <i class="bi bi-calendar3 me-1 text-muted"></i>
+                            @Model.TimeRangeDisplay
+                            <span class="text-muted small fw-normal">
+                                (@Model.DurationMinutes phút)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small mb-1">Số người</div>
+                        <div class="fw-600">
+                            <i class="bi bi-people me-1 text-muted"></i>
+                            @Model.PartySize người
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="col-12">
+                            <div class="text-muted small mb-1">Ghi chú đặc biệt</div>
+                            <div class="p-2 bg-warning bg-opacity-10
+                                        border border-warning border-opacity-25
+                                        rounded small">
+                                <i class="bi bi-chat-left-text me-1"></i>
+                                @Model.Notes
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* Table assignment *@
+        <div class="fuji-card mb-3">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-layout-split"></i>
+                    Bàn được xếp
+                    @if (Model.IsMerged)
+                    {
+                        <span class="badge bg-warning text-dark ms-1 fw-500">Bàn ghép</span>
+                    }
+                </h5>
+            </div>
+            <div class="fuji-card-body">
+                <div class="row g-2">
+                    @foreach (var t in Model.AssignedTables)
+                    {
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded border
+                                        @(t.IsPrimary ? "border-primary bg-primary bg-opacity-5" : "")">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-layout-wtf fs-5
+                                              @(t.IsPrimary ? "text-primary" : "text-muted")"></i>
+                                    <div>
+                                        <div class="fw-700">@t.TableName</div>
+                                        <div class="text-muted small">
+                                            @t.Capacity chỗ · Tầng @t.Floor
+                                            @if (t.IsPrimary)
+                                            {
+                                                <span class="text-primary">(chính)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* Timeline *@
+        @if (Model.SeatedAt.HasValue || Model.CheckedOutAt.HasValue ||
+             !string.IsNullOrEmpty(Model.CancelReason))
+        {
+            <div class="fuji-card">
+                <div class="fuji-card-header">
+                    <h5 class="fuji-card-title">
+                        <i class="bi bi-clock-history"></i>Timeline
+                    </h5>
+                </div>
+                <div class="fuji-card-body">
+                    <div class="fuji-timeline">
+                        <div class="fuji-timeline-item">
+                            <div class="fuji-timeline-dot bg-primary"></div>
+                            <div class="fuji-timeline-content">
+                                <div class="fw-600 small">Đặt bàn</div>
+                                <div class="text-muted small">
+                                    @Model.CreatedAt.ToString("HH:mm dd/MM/yyyy")
+                                </div>
+                            </div>
+                        </div>
+                        @if (Model.SeatedAt.HasValue)
+                        {
+                            <div class="fuji-timeline-item">
+                                <div class="fuji-timeline-dot bg-success"></div>
+                                <div class="fuji-timeline-content">
+                                    <div class="fw-600 small">Khách được seat</div>
+                                    <div class="text-muted small">
+                                        @Model.SeatedAt.Value.ToString("HH:mm dd/MM/yyyy")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.CheckedOutAt.HasValue)
+                        {
+                            <div class="fuji-timeline-item">
+                                <div class="fuji-timeline-dot bg-secondary"></div>
+                                <div class="fuji-timeline-content">
+                                    <div class="fw-600 small">Checkout</div>
+                                    <div class="text-muted small">
+                                        @Model.CheckedOutAt.Value.ToString("HH:mm dd/MM/yyyy")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.CancelReason))
+                        {
+                            <div class="fuji-timeline-item">
+                                <div class="fuji-timeline-dot bg-danger"></div>
+                                <div class="fuji-timeline-content">
+                                    <div class="fw-600 small">Đã huỷ</div>
+                                    <div class="text-muted small">@Model.CancelReason</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* ── RIGHT: Actions ── *@
+    <div class="col-lg-5">
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-lightning-charge"></i>
+                    Thao tác
+                </h5>
+            </div>
+            <div class="fuji-card-body d-grid gap-2">
+
+                @* SEAT *@
+                @if (Model.CanSeat)
+                {
+                    <form asp-action="Seat" asp-route-id="@Model.BookingId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-success w-100 py-2">
+                            <i class="bi bi-person-check me-2"></i>
+                            Seat khách (Khách đã đến)
+                        </button>
+                    </form>
+                }
+
+                @* CHECKOUT *@
+                @if (Model.CanCheckout)
+                {
+                    <form asp-action="Checkout" asp-route-id="@Model.BookingId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-warning w-100 py-2">
+                            <i class="bi bi-door-open me-2"></i>
+                            Checkout (Khách rời bàn)
+                        </button>
+                    </form>
+                }
+
+                @* EDIT *@
+                @if (Model.CanEdit)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.BookingId"
+                       class="btn btn-staff-outline w-100 py-2">
+                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
+                    </a>
+                }
+
+                @* EXTEND TIME – MỚI *@
+                @if (Model.CanExtendTime)
+                {
+                    <a asp-action="ExtendTime" asp-route-id="@Model.BookingId"
+                    class="btn btn-staff-outline w-100 py-2">
+                        <i class="bi bi-clock-history me-2"></i>Sửa giờ kết thúc
+                    </a>
+                }
+
+                @* CANCEL *@
+                @if (Model.CanCancel)
+                {
+                    <button type="button"
+                            class="btn btn-outline-danger w-100 py-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#cancelModal">
+                        <i class="bi bi-x-circle me-2"></i>Huỷ booking
+                    </button>
+                }
+
+                @if (!Model.CanSeat && !Model.CanCheckout &&
+                     !Model.CanEdit && !Model.CanCancel)
+                {
+                    <div class="text-center text-muted py-3 small">
+                        <i class="bi bi-check-all d-block fs-4 mb-1"></i>
+                        Booking đã hoàn tất – không còn thao tác nào khả dụng.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@* ── Cancel Modal ── *@
+@if (Model.CanCancel)
+{
+    <div class="modal fade" id="cancelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="Cancel"
+                      asp-route-id="@Model.BookingId"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-700">
+                            <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                            Xác nhận huỷ booking
+                        </h5>
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted small mb-3">
+                            Bạn đang huỷ booking của
+                            <strong>@Model.GuestName</strong>
+                            lúc <strong>@Model.BookingTime.ToString("HH:mm dd/MM")</strong>.
+                            Bàn sẽ được trả về Available ngay lập tức.
+                        </p>
+                        <div class="mb-0">
+                            <label class="form-label fw-500">
+                                Lý do huỷ <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="reason"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Ví dụ: Khách gọi điện huỷ, thay đổi lịch..."
+                                      required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button"
+                                class="btn btn-staff-outline"
+                                data-bs-dismiss="modal">
+                            Đóng
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-1"></i>Xác nhận huỷ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-booking-mgmt.css" />
+}

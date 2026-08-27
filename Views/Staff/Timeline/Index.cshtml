@@ -1,0 +1,197 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.TimelineViewModel
+@{
+    ViewData["Title"] = "Sơ đồ bàn";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-timeline.css" />
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Sơ đồ bàn</h1>
+        <p>@Model.ViewDate.ToString("dddd, dd/MM/yyyy")</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        @if (Model.IsToday)
+        {
+            <span class="fmap-legend-chip fmap-available">
+                <i class="bi bi-circle-fill"></i> Trống
+                (<span id="cntAvail">@Model.TotalAvailable</span>)
+            </span>
+            <span class="fmap-legend-chip fmap-reserved">
+                <i class="bi bi-circle-fill"></i> Đã đặt
+                (<span id="cntReserved">@Model.TotalReserved</span>)
+            </span>
+            <span class="fmap-legend-chip fmap-seated">
+                <i class="bi bi-circle-fill"></i> Đang dùng
+                (<span id="cntSeated">@Model.TotalSeated</span>)
+            </span>
+        }
+        else
+        {
+            <span class="small text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                Số liệu trạng thái bàn chỉ hiển thị khi xem "Hôm nay"
+            </span>
+        }
+    </div>
+</div>
+
+@* ── Date navigation ── *@
+<div class="tl-date-nav mb-3">
+    <a class="btn btn-staff-outline btn-sm"
+       asp-action="Index"
+       asp-route-date="@Model.ViewDate.AddDays(-1).ToString("yyyy-MM-dd")">
+        <i class="bi bi-chevron-left"></i>
+    </a>
+
+    <form method="get" class="tl-date-form">
+        <input type="date"
+               name="date"
+               value="@Model.ViewDate.ToString("yyyy-MM-dd")"
+               class="form-control form-control-sm"
+               onchange="this.form.submit()" />
+    </form>
+
+    <a class="btn btn-staff-outline btn-sm"
+       asp-action="Index"
+       asp-route-date="@Model.ViewDate.AddDays(1).ToString("yyyy-MM-dd")">
+        <i class="bi bi-chevron-right"></i>
+    </a>
+
+    @if (!Model.IsToday)
+    {
+        <a class="btn btn-staff-primary btn-sm ms-2"
+           asp-action="Index"
+           asp-route-date="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")">
+            <i class="bi bi-calendar-event me-1"></i>Hôm nay
+        </a>
+    }
+
+    @if (Model.IsToday)
+    {
+        <button type="button"
+                class="btn btn-staff-primary btn-sm ms-auto"
+                id="btnNowReset">
+            <i class="bi bi-record-circle me-1"></i>Thời gian hiện tại
+        </button>
+    }
+</div>
+
+@* ── Timeline container ── *@
+<div class="fuji-card tl-wrapper">
+
+    @* Header với giờ mốc – sticky top *@
+    <div class="tl-scroll-outer" id="tlScrollOuter">
+        <div class="tl-scroll-inner" id="tlScrollInner"
+             style="width:@((Model.TotalMinutes * 1.8).ToString("0"))px">
+
+            @* Vạch đỏ hiện tại – absolute, JS điều khiển vị trí *@
+            @if (Model.IsToday)
+            {
+                <div class="tl-now-line" id="tlNowLine">
+                    <div class="tl-now-badge" id="tlNowBadge">--:--</div>
+                </div>
+            }
+
+            @* Time ruler – mốc giờ mỗi 60 phút + tick nhỏ mỗi 15 phút *@
+            <div class="tl-ruler" id="tlRuler">
+                @{
+                    var openTotalMin  = Model.OpenTime.Hour * 60 + Model.OpenTime.Minute;
+                    var closeTotalMin = Model.CloseTime.Hour * 60 + Model.CloseTime.Minute;
+                }
+                @* Tick nhỏ mỗi 30 phút *@
+                @for (int m = openTotalMin; m <= closeTotalMin; m += 30)
+                {
+                    var pct = Model.TotalMinutes > 0
+                        ? (double)(m - openTotalMin) / Model.TotalMinutes * 100 : 0;
+                    var isMajor = m % 60 == 0;
+                    <div class="tl-ruler-tick @(isMajor ? "tl-ruler-tick--major" : "")"
+                         style="left:@pct.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)%">
+                    </div>
+                }
+                @* Label giờ mỗi 60 phút *@
+                @for (int m = openTotalMin; m <= closeTotalMin; m += 60)
+                {
+                    var pct = Model.TotalMinutes > 0
+                        ? (double)(m - openTotalMin) / Model.TotalMinutes * 100 : 0;
+                    var hh = m / 60;
+                    var edgeClass = m == openTotalMin  ? "tl-ruler-mark--first"
+                                  : m == closeTotalMin ? "tl-ruler-mark--last"
+                                  : "";
+                    <div class="tl-ruler-mark @edgeClass" style="left:@pct.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)%">
+                        <span>@hh.ToString("00"):00</span>
+                    </div>
+                }
+            </div>
+
+            @* Floor 1 *@
+            <div class="tl-floor-row">
+                <div class="tl-floor-row-label">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div class="tl-floor-row-track">Tầng 1</div>
+            </div>
+            @foreach (var row in Model.Floor1Rows)
+            {
+                @await Html.PartialAsync(
+                    "~/Views/Staff/Timeline/_TimelineRow.cshtml", row,
+                    new ViewDataDictionary(ViewData) {
+                        ["ViewDate"] = Model.ViewDate.ToString("yyyy-MM-dd")
+                    })
+            }
+
+            @* Floor 2 *@
+            <div class="tl-floor-row">
+                <div class="tl-floor-row-label">
+                    <i class="bi bi-building-up"></i>
+                </div>
+                <div class="tl-floor-row-track">Tầng 2</div>
+            </div>
+            @foreach (var row in Model.Floor2Rows)
+            {
+                @await Html.PartialAsync(
+                    "~/Views/Staff/Timeline/_TimelineRow.cshtml", row,
+                    new ViewDataDictionary(ViewData) {
+                        ["ViewDate"] = Model.ViewDate.ToString("yyyy-MM-dd")
+                    })
+            }
+
+        </div>
+    </div>
+</div>
+
+@* ── Booking preview tooltip (shared) ── *@
+<div class="tl-tooltip" id="tlTooltip"></div>
+
+@* ── Occupied warning toast (shared) ── *@
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div class="toast align-items-center text-bg-warning border-0" id="tlOccupiedToast">
+        <div class="d-flex">
+            <div class="toast-body" id="tlOccupiedToastBody">
+                Bàn đang có khách.
+            </div>
+            <button type="button" class="btn-close me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    window.__timelineConfig = {
+        isToday:       @Model.IsToday.ToString().ToLower(),
+        openHour:      @Model.OpenTime.Hour,
+        openMinute:    @Model.OpenTime.Minute,
+        closeHour:     @Model.CloseTime.Hour,
+        closeMinute:   @Model.CloseTime.Minute,
+        totalMinutes:  @Model.TotalMinutes.ToString("0"),
+        pxPerMinute:   1.8
+    };
+</script>
+<script src="~/js/fuji-timeline.js"></script>
+}

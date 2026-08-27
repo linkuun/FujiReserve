@@ -1,0 +1,43 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff">
+    <h1>Dashboard</h1>
+    <p>@Model.TodayLabel · Cập nhật lúc <span id="lastUpdated"></span></p>
+</div>
+
+<div id="dashboardContent">
+    @await Html.PartialAsync("~/Views/Staff/Dashboard/_DashboardContent.cshtml", Model)
+</div>
+
+@section Scripts {
+<script>
+    function setLastUpdatedNow() {
+        var el = document.getElementById('lastUpdated');
+        if (!el) return;
+        var now = new Date();
+        el.textContent = String(now.getHours()).padStart(2, '0') + ':' +
+                          String(now.getMinutes()).padStart(2, '0');
+    }
+    setLastUpdatedNow();
+
+    function refreshDashboard() {
+        fetch('/staff/data')
+            .then(function (res) {
+                if (!res.ok) throw new Error('Refresh failed: ' + res.status);
+                return res.text();
+            })
+            .then(function (html) {
+                document.getElementById('dashboardContent').innerHTML = html;
+                setLastUpdatedNow();
+            })
+            .catch(function (err) {
+                console.warn('[Dashboard] auto-refresh failed:', err);
+            });
+    }
+    setInterval(refreshDashboard, 60000);
+</script>
+}

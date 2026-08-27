@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = "~/Views/Auth/_AuthLayout.cshtml";
+}
+
+<div class="fuji-auth-wrapper">
+    <div class="fuji-auth-card text-center">
+        <div class="fuji-auth-header">
+            <div class="fuji-auth-logo">
+                <span class="fuji-logo-icon">🚫</span>
+            </div>
+            <h1 class="fuji-auth-title">Không có quyền</h1>
+            <p class="fuji-auth-subtitle text-danger">
+                Bạn không có quyền truy cập vào trang này.
+            </p>
+        </div>
+        <a asp-action="Login" asp-controller="Auth"
+           class="btn btn-fuji px-4">
+            <i class="bi bi-arrow-left me-2"></i>Quay lại đăng nhập
+        </a>
+        <p class="fuji-auth-footer">Fuji Restaurant &copy; @DateTime.Now.Year</p>
+    </div>
+</div>

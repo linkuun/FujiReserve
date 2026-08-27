@@ -1,0 +1,127 @@
+@model FujiReserve.Web.Models.ViewModels.Public.MenuViewModel
+@{
+    ViewData["Title"] = "Thực đơn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var selected = Model.SelectedCategoryId
+                   ?? Model.Categories.FirstOrDefault()?.CategoryId;
+
+    var activeCategory = Model.Categories
+                              .FirstOrDefault(c => c.CategoryId == selected);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-menu.css" />
+}
+
+@* ── Page Header ── *@
+
+<section class="fuji-page-header">
+    <div class="fuji-page-header-overlay"></div>
+    <div class="container fuji-page-header-content text-center">
+        <span class="fuji-section-eyebrow text-white opacity-75">
+            Khám phá ẩm thực Nhật Bản
+        </span>
+        <h1 class="fuji-page-title">Thực đơn</h1>
+        <p class="fuji-page-subtitle">
+            Được chế biến từ nguyên liệu tươi sống nhập khẩu hàng ngày
+        </p>
+    </div>
+</section>
+
+@* ── Menu Content ── *@
+<section class="fuji-section py-5">
+    <div class="container">
+
+        @if (!Model.Categories.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-journal-x text-muted" style="font-size:3rem"></i>
+                <p class="text-muted mt-3">Thực đơn đang được cập nhật. Vui lòng quay lại sau.</p>
+            </div>
+        }
+        else
+        {
+            @* Category tabs *@
+            <div class="fuji-menu-tabs-wrapper">
+                <ul class="fuji-menu-tabs" role="tablist">
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <li role="presentation">
+                            <a class="fuji-menu-tab @(cat.CategoryId == selected ? "active" : "")"
+                               asp-controller="Menu"
+                               asp-action="Index"
+                               asp-route-categoryId="@cat.CategoryId"
+                               role="tab">
+                                @cat.CategoryName
+                                <span class="fuji-menu-tab-count">@cat.Items.Count</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            @* Items grid *@
+            @if (activeCategory is not null)
+            {
+                <div class="row g-4 mt-2" id="menuGrid">
+                    @if (!activeCategory.Items.Any())
+                    {
+                        <div class="col-12 text-center py-4">
+                            <p class="text-muted">Danh mục này chưa có món ăn.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var item in activeCategory.Items)
+                        {
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="fuji-menu-card">
+                                    @* Image or placeholder *@
+                                    <div class="fuji-menu-card-img">
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl"
+                                                 alt="@item.Name"
+                                                 loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <div class="fuji-menu-card-placeholder">
+                                                <i class="bi bi-card-image"></i>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    @* Content *@
+                                    <div class="fuji-menu-card-body">
+                                        <div class="fuji-menu-card-top">
+                                            <h6 class="fuji-menu-card-name">@item.Name</h6>
+                                            <span class="fuji-menu-card-price">
+                                                @item.Price.ToString("N0") ₫
+                                            </span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(item.Description))
+                                        {
+                                            <p class="fuji-menu-card-desc">@item.Description</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        }
+    
+        @* CTA *@
+        <div class="text-center mt-5 pt-4 border-top">
+            <p class="text-muted mb-3">Thích những gì bạn thấy?</p>
+            <a asp-controller="Booking" asp-action="Create"
+               class="btn btn-fuji-primary px-5 py-2">
+                <i class="bi bi-calendar-check me-2"></i>Đặt bàn ngay
+            </a>
+        </div>
+
+    </div>
+</section>

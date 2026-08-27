@@ -1,0 +1,128 @@
+/* ── Variables ──────────────────────────────────────────── */
+:root {
+    --fuji-primary:     #c0392b;
+    --fuji-primary-dark:#96281b;
+    --fuji-bg:          #f5f0eb;
+    --fuji-card-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
+    --fuji-radius:      16px;
+}
+
+/* ── Page background ────────────────────────────────────── */
+.fuji-auth-body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Wrapper ────────────────────────────────────────────── */
+.fuji-auth-wrapper {
+    width: 100%;
+    padding: 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+.fuji-auth-card {
+    background: #ffffff;
+    border-radius: var(--fuji-radius);
+    box-shadow: var(--fuji-card-shadow);
+    padding: 48px 40px 32px;
+    width: 100%;
+    max-width: 420px;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.fuji-auth-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.fuji-auth-logo {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 16px rgba(192, 57, 43, 0.30);
+}
+
+.fuji-logo-icon {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.fuji-auth-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+}
+
+.fuji-auth-subtitle {
+    font-size: 14px;
+    color: #6c757d;
+    margin: 0;
+}
+
+/* ── Form controls ──────────────────────────────────────── */
+.form-label {
+    font-size: 14px;
+    color: #343a40;
+    margin-bottom: 6px;
+}
+
+.form-control:focus,
+.btn-outline-secondary:focus {
+    border-color: var(--fuji-primary);
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
+}
+
+.input-group-text {
+    border-right: none;
+}
+
+.input-group .form-control {
+    border-left: none;
+}
+
+.input-group .form-control:focus {
+    border-left: none;
+}
+
+/* ── Primary button ─────────────────────────────────────── */
+.btn-fuji {
+    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
+    border: none;
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: opacity .2s, transform .1s;
+}
+
+.btn-fuji:hover {
+    color: #ffffff;
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+.btn-fuji:active {
+    transform: translateY(0);
+}
+
+/* ── Footer ─────────────────────────────────────────────── */
+.fuji-auth-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #adb5bd;
+    margin-top: 28px;
+    margin-bottom: 0;
+}

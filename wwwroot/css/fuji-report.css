@@ -1,0 +1,87 @@
+/* ── Report chart ─────────────────────────── */
+.rpt-chart-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 180px;
+    overflow-x: auto;
+    padding-bottom: 0;
+}
+.rpt-chart-col {
+    flex: 1;
+    min-width: 28px;
+    max-width: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+}
+.rpt-chart-value {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    min-height: 14px;
+    white-space: nowrap;
+}
+.rpt-chart-bar-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.rpt-chart-bar {
+    width: 100%;
+    max-width: 40px;
+    min-height: 3px;
+    background: #93c5fd;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    overflow: hidden;
+    transition: background .2s;
+    cursor: default;
+}
+.rpt-chart-bar:hover         { background: #3b82f6; }
+.rpt-chart-today .rpt-chart-bar { background: #c0392b; }
+.rpt-chart-today .rpt-chart-bar:hover { background: #96281b; }
+
+.rpt-chart-noshow {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(248, 113, 113, .65);
+    border-radius: 0;
+}
+.rpt-chart-day {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+.rpt-chart-today .rpt-chart-day { color: #c0392b; font-weight: 700; }
+.rpt-chart-date {
+    font-size: 9px;
+    color: #94a3b8;
+    white-space: nowrap;
+    min-height: 12px;
+}
+.rpt-legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ── Table styles ─────────────────────────── */
+.rpt-row-today {
+    background: #fff8f7 !important;
+    font-weight: 500;
+}
+.rpt-table-footer {
+    background: #f8fafc;
+    border-top: 2px solid #e2e8f0;
+}
+.rpt-table-footer td {
+    padding: 12px 16px !important;
+    border-bottom: none !important;
+}

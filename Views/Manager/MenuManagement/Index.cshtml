@@ -1,0 +1,222 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.MenuManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý thực đơn";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-menu-mgmt.css" />
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Quản lý thực đơn</h1>
+        <p>
+            @Model.TotalCategories danh mục ·
+            @Model.TotalItems món ·
+            @Model.TotalVisible đang hiển thị
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="CreateCategory"
+           class="btn btn-staff-outline">
+            <i class="bi bi-folder-plus me-2"></i>Thêm danh mục
+        </a>
+        <a asp-action="CreateItem"
+           asp-route-categoryId="@Model.SelectedCategoryId"
+           class="btn btn-staff-primary">
+            <i class="bi bi-plus-lg me-2"></i>Thêm món ăn
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    @* ── LEFT: Category list ── *@
+    <div class="col-lg-3">
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-folder2"></i>
+                    Danh mục
+                </h5>
+            </div>
+            <div class="mm-category-list">
+                @foreach (var cat in Model.Categories)
+                {
+                    var isActive = cat.CategoryId == Model.SelectedCategoryId;
+                    <div class="mm-category-item @(isActive ? "mm-category-item--active" : "")
+                                @(!cat.IsVisible ? "opacity-50" : "")">
+                        <a asp-action="Index"
+                           asp-route-categoryId="@cat.CategoryId"
+                           class="mm-category-link">
+                            <span class="mm-category-name">@cat.CategoryName</span>
+                            <span class="mm-category-count">@cat.ItemCount</span>
+                        </a>
+                        <div class="mm-category-actions">
+                            <a asp-action="EditCategory"
+                               asp-route-id="@cat.CategoryId"
+                               class="mm-action-btn" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            @if (cat.ItemCount == 0)
+                            {
+                                <form asp-action="DeleteCategory"
+                                      asp-route-id="@cat.CategoryId"
+                                      method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="mm-action-btn mm-action-btn--danger"
+                                            title="Xoá danh mục"
+                                            onclick="return confirm('Xoá danh mục @cat.CategoryName?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!Model.Categories.Any())
+                {
+                    <div class="fuji-empty py-3">
+                        <i class="bi bi-folder-x"></i>
+                        <p class="small">Chưa có danh mục</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ── RIGHT: Items grid ── *@
+    <div class="col-lg-9">
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-journal-text"></i>
+                    @(Model.Categories.FirstOrDefault(c =>
+                        c.CategoryId == Model.SelectedCategoryId)?.CategoryName
+                      ?? "Món ăn")
+                    <span class="badge bg-secondary ms-1 fw-500">
+                        @Model.Items.Count món
+                    </span>
+                </h5>
+                <a asp-action="CreateItem"
+                   asp-route-categoryId="@Model.SelectedCategoryId"
+                   class="btn btn-staff-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm món
+                </a>
+            </div>
+
+            @if (!Model.Items.Any())
+            {
+                <div class="fuji-empty py-5">
+                    <i class="bi bi-egg-fried"></i>
+                    <p>Danh mục này chưa có món ăn nào</p>
+                    <a asp-action="CreateItem"
+                       asp-route-categoryId="@Model.SelectedCategoryId"
+                       class="btn btn-staff-primary btn-sm mt-2">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm món đầu tiên
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="fuji-table">
+                        <thead>
+                            <tr>
+                                <th>Món ăn</th>
+                                <th class="text-end">Giá</th>
+                                <th class="text-center">Thứ tự</th>
+                                <th class="text-center">Hiển thị</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr class="@(!item.IsVisible ? "opacity-50" : "")">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @* Image thumbnail *@
+                                            <div class="mm-thumb">
+                                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                                {
+                                                    <img src="@item.ImageUrl"
+                                                         alt="@item.Name"
+                                                         loading="lazy" />
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-card-image"></i>
+                                                }
+                                            </div>
+                                            <div>
+                                                <div class="fw-600">@item.Name</div>
+                                                @if (!string.IsNullOrEmpty(item.Description))
+                                                {
+                                                    <div class="text-muted small mm-desc">
+                                                        @item.Description
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-700 text-danger">
+                                        @item.PriceDisplay
+                                    </td>
+                                    <td class="text-center text-muted">
+                                        @item.SortOrder
+                                    </td>
+                                    <td class="text-center">
+                                        <form asp-action="ToggleItem"
+                                              asp-route-id="@item.MenuItemId"
+                                              asp-route-categoryId="@item.CategoryId"
+                                              method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn btn-sm @(item.IsVisible
+                                                        ? "btn-success"
+                                                        : "btn-staff-outline")"
+                                                    title="@(item.IsVisible
+                                                        ? "Đang hiển thị – click để ẩn"
+                                                        : "Đang ẩn – click để hiện")">
+                                                <i class="bi bi-@(item.IsVisible
+                                                    ? "eye" : "eye-slash")"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-flex gap-1 justify-content-end">
+                                            <a asp-action="EditItem"
+                                               asp-route-id="@item.MenuItemId"
+                                               class="btn btn-staff-outline btn-sm"
+                                               title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="DeleteItem"
+                                                  asp-route-id="@item.MenuItemId"
+                                                  asp-route-categoryId="@item.CategoryId"
+                                                  method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Xoá món"
+                                                        onclick="return confirm('Xoá món @item.Name?')">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,254 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.StaffDashboardViewModel
+
+@* ════════════════════════════════════════
+   ROW 1 – Booking stats (4 cards)
+════════════════════════════════════════ *@
+<div class="row g-3 mb-4">
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--blue">
+                <i class="bi bi-calendar3"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.TodayTotal</div>
+                <div class="fuji-stat-label">Tổng booking hôm nay</div>
+                <span class="fuji-stat-badge fuji-stat-badge--neu">
+                    <i class="bi bi-people-fill me-1"></i>~@Model.TodayGuests khách
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--purple">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.TodayConfirmed</div>
+                <div class="fuji-stat-label">Đang chờ xếp bàn</div>
+                <span class="fuji-stat-badge fuji-stat-badge--neu">
+                    Confirmed
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--green">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@Model.TodaySeated</div>
+                <div class="fuji-stat-label">Đang ngồi ăn</div>
+                <span class="fuji-stat-badge fuji-stat-badge--up">
+                    <i class="bi bi-circle-fill me-1" style="font-size:7px"></i>Live
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="fuji-stat-card">
+            <div class="fuji-stat-icon fuji-stat-icon--red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+            <div class="fuji-stat-body">
+                <div class="fuji-stat-value">@(Model.TodayCancelled + Model.TodayNoShow)</div>
+                <div class="fuji-stat-label">Đã huỷ / No-show</div>
+                <span class="fuji-stat-badge fuji-stat-badge--neu">@Model.TodayCancelled huỷ · @Model.TodayNoShow no-show</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@* ════════════════════════════════════════
+   ROW 2 – Table status + Upcoming
+════════════════════════════════════════ *@
+<div class="row g-3">
+
+    @* ── Table status card ── *@
+    <div class="col-lg-4">
+        <div class="fuji-card h-100">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-layout-wtf"></i>
+                    Tình trạng bàn
+                </h5>
+                <a asp-controller="Timeline" asp-action="Index"
+                   class="btn btn-staff-outline btn-sm">
+                    <i class="bi bi-eye me-1"></i>Xem map
+                </a>
+            </div>
+            <div class="fuji-card-body">
+
+                @* Visual donut-like progress bars *@
+                @{
+                    int total  = Model.TableTotal > 0 ? Model.TableTotal : 1;
+                    int pctAvail   = (int)((double)Model.TableAvailable / total * 100);
+                    int pctReserve = (int)((double)Model.TableReserved  / total * 100);
+                    int pctSeated  = (int)((double)Model.TableSeated    / total * 100);
+                }
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small text-muted">
+                            <i class="bi bi-circle-fill me-1" style="color:#16a34a;font-size:9px"></i>
+                            Available
+                        </span>
+                        <span class="small fw-600">@Model.TableAvailable / @Model.TableTotal</span>
+                    </div>
+                    <div class="progress" style="height:8px;border-radius:4px">
+                        <div class="progress-bar bg-success"
+                             style="width:@pctAvail%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small text-muted">
+                            <i class="bi bi-circle-fill me-1" style="color:#2563eb;font-size:9px"></i>
+                            Reserved
+                        </span>
+                        <span class="small fw-600">@Model.TableReserved / @Model.TableTotal</span>
+                    </div>
+                    <div class="progress" style="height:8px;border-radius:4px">
+                        <div class="progress-bar bg-primary"
+                             style="width:@pctReserve%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small text-muted">
+                            <i class="bi bi-circle-fill me-1" style="color:#d97706;font-size:9px"></i>
+                            Seated
+                        </span>
+                        <span class="small fw-600">@Model.TableSeated / @Model.TableTotal</span>
+                    </div>
+                    <div class="progress" style="height:8px;border-radius:4px">
+                        <div class="progress-bar bg-warning"
+                             style="width:@pctSeated%"></div>
+                    </div>
+                </div>
+
+                @if (Model.TableMaintenance > 0)
+                {
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-tools me-1"></i>
+                        @Model.TableMaintenance bàn đang bảo trì (không tính vào tổng @Model.TableTotal ở trên)
+                    </div>
+                }
+
+                <hr class="my-3" />
+
+                @* Quick actions *@
+                <div class="d-grid gap-2">
+                    <a asp-controller="Timeline" asp-action="Index"
+                       class="btn btn-staff-primary btn-sm">
+                        <i class="bi bi-person-walking me-2"></i>
+                        Nhận khách walk-in
+                    </a>
+                    <a asp-controller="BookingManagement" asp-action="Create" class="btn btn-staff-outline btn-sm">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Tạo booking mới
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── Upcoming bookings card ── *@
+    <div class="col-lg-8">
+        <div class="fuji-card h-100">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-clock-history"></i>
+                    Booking sắp tới (2 tiếng tới)
+                </h5>
+                <a href="/bookingmanagement" class="btn btn-staff-outline btn-sm">
+                    <i class="bi bi-list-ul me-1"></i>Xem tất cả
+                </a>
+            </div>
+            <div class="fuji-card-body p-0">
+                @if (!Model.UpcomingBookings.Any())
+                {
+                    <div class="fuji-empty">
+                        <i class="bi bi-calendar-x"></i>
+                        <p>Không có booking nào trong 2 tiếng tới</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="px-4 py-2">
+                        @foreach (var b in Model.UpcomingBookings)
+                        {
+                            <div class="fuji-booking-row @(b.IsOverdue ? "fuji-booking-row--overdue" : "")">
+                                @* Time badge *@
+                                <div class="fuji-booking-time-badge">
+                                    <span class="time">@b.BookingTime.ToString("HH:mm")</span>
+                                </div>
+
+                                @* Info *@
+                                <div class="fuji-booking-info">
+                                    <div class="fuji-booking-guest">@b.GuestName</div>
+                                    <div class="fuji-booking-meta">
+                                        <i class="bi bi-people me-1"></i>@b.PartySize người
+                                        &nbsp;·&nbsp;
+                                        <i class="bi bi-telephone me-1"></i>@b.GuestPhone
+                                        @if (!string.IsNullOrEmpty(b.Notes))
+                                        {
+                                            <span>&nbsp;·&nbsp;
+                                                <i class="bi bi-chat-left-text me-1"></i>@b.Notes
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="fuji-minutes-until small @(b.IsOverdue ? "" : "text-muted")">
+                                            @if (b.IsOverdue) { <i class="bi bi-exclamation-triangle-fill me-1"></i> }
+                                            else { <i class="bi bi-hourglass me-1"></i> }
+                                            @b.MinutesUntil
+                                        </span>
+                                    </div>
+                                </div>
+
+                                @* Table chip *@
+                                <span class="fuji-booking-table-chip">
+                                    <i class="bi bi-layout-split me-1"></i>@b.TableName
+                                </span>
+
+                                @* Action *@
+                                <a asp-controller="BookingManagement"
+                                   asp-action="Detail"
+                                   asp-route-id="@b.BookingId"
+                                   class="btn btn-staff-outline btn-sm"
+                                   title="Xem chi tiết">
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+    // Last updated timestamp
+    var el = document.getElementById('lastUpdated');
+    if (el) {
+        var now = new Date();
+        el.textContent = String(now.getHours()).padStart(2,'0') + ':' +
+                         String(now.getMinutes()).padStart(2,'0');
+    }
+
+    // Auto-refresh dashboard mỗi 60 giây
+    setTimeout(function () { location.reload(); }, 60000);
+</script>
+}

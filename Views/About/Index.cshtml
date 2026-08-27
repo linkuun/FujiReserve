@@ -1,0 +1,150 @@
+@model FujiReserve.Web.Models.ViewModels.Public.HomeViewModel
+@{
+    ViewData["Title"] = "Giới thiệu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@* ── Page Header ── *@
+<section class="fuji-page-header">
+    <div class="fuji-page-header-overlay"></div>
+    @if (!string.IsNullOrEmpty(Model.BannerUrl))
+    {
+        <div class="fuji-page-header-bg"
+             style="background-image:url('@Model.BannerUrl');
+                    background-size:cover;background-position:center;
+                    position:absolute;inset:0;opacity:.3">
+        </div>
+    }
+    <div class="container fuji-page-header-content text-center">
+        <span class="fuji-section-eyebrow text-white opacity-75">
+            Câu chuyện của chúng tôi
+        </span>
+        <h1 class="fuji-page-title">Giới thiệu</h1>
+        <p class="fuji-page-subtitle">@Model.RestaurantName</p>
+    </div>
+</section>
+
+@* ── About content ── *@
+<section class="fuji-section py-5">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+
+            @* Logo / visual *@
+            <div class="col-lg-4 text-center">
+                @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl"
+                         alt="@Model.RestaurantName"
+                         class="about-logo img-fluid rounded-3
+                                shadow-sm mb-3" />
+                }
+                else
+                {
+                    <div class="about-logo-placeholder mx-auto mb-3">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                }
+                <h3 class="fw-800 text-dark">@Model.RestaurantName</h3>
+            </div>
+
+            @* Info *@
+            <div class="col-lg-8">
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="lead text-muted mb-4" style="line-height:1.8">
+                        @Model.Description
+                    </p>
+                }
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="about-info-card">
+                            <div class="about-info-icon">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <div class="about-info-label">Địa chỉ</div>
+                                <div class="about-info-value">@Model.Address</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="about-info-card">
+                            <div class="about-info-icon">
+                                <i class="bi bi-telephone-fill"></i>
+                            </div>
+                            <div>
+                                <div class="about-info-label">Điện thoại</div>
+                                <div class="about-info-value">
+                                    <a href="tel:@Model.Phone"
+                                       class="text-decoration-none text-dark">
+                                        @Model.Phone
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="about-info-card">
+                            <div class="about-info-icon">
+                                <i class="bi bi-clock-fill"></i>
+                            </div>
+                            <div>
+                                <div class="about-info-label">Giờ mở cửa</div>
+                                <div class="about-info-value">
+                                    @Model.OpenTime – @Model.CloseTime hàng ngày
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="about-info-card">
+                            <div class="about-info-icon">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div>
+                                <div class="about-info-label">Đặt bàn</div>
+                                <div class="about-info-value">
+                                    <a asp-controller="Booking"
+                                       asp-action="Create"
+                                       class="text-decoration-none"
+                                       style="color:#c0392b;font-weight:600">
+                                        Đặt bàn ngay
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+<style>
+.about-logo       { max-width: 200px; }
+.about-logo-placeholder {
+    width: 120px; height: 120px;
+    background: linear-gradient(135deg, #c0392b, #96281b);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; color: #fff;
+}
+.about-info-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px; border-radius: 12px;
+    border: 1px solid #e2e8f0; background: #fff;
+    height: 100%;
+}
+.about-info-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: #fff8f7; color: #c0392b;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+}
+.about-info-label { font-size: 11px; color: #64748b; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.about-info-value { font-size: 14px; font-weight: 500; color: #1e293b; }
+</style>
+}

@@ -1,0 +1,275 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.RestaurantSettingsViewModel
+@{
+    ViewData["Title"] = "Cài đặt nhà hàng";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-settings.css" />
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff">
+    <h1>Cài đặt nhà hàng</h1>
+    <p>Thông tin hiển thị trên website công khai · Cập nhật có hiệu lực ngay lập tức</p>
+</div>
+
+<form asp-action="Index" method="post" enctype="multipart/form-data"
+      id="settingsForm">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-4">
+
+        @* ════════════════════════════════════
+           LEFT COL – Basic info + Hours
+        ════════════════════════════════════ *@
+        <div class="col-lg-7">
+
+            @* Basic info card *@
+            <div class="fuji-card mb-4">
+                <div class="fuji-card-header">
+                    <h5 class="fuji-card-title">
+                        <i class="bi bi-shop"></i>
+                        Thông tin cơ bản
+                    </h5>
+                </div>
+                <div class="fuji-card-body">
+                    <div class="row g-3">
+
+                        <div class="col-12">
+                            <label asp-for="RestaurantName"
+                                   class="form-label fw-500"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-shop"></i>
+                                </span>
+                                <input asp-for="RestaurantName"
+                                       class="form-control"
+                                       placeholder="Fuji Restaurant" />
+                            </div>
+                            <span asp-validation-for="RestaurantName"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Address"
+                                   class="form-label fw-500"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input asp-for="Address"
+                                       class="form-control"
+                                       placeholder="123 Nguyễn Huệ, Quận 1, TP.HCM" />
+                            </div>
+                            <span asp-validation-for="Address"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <label asp-for="Phone"
+                                   class="form-label fw-500"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input asp-for="Phone"
+                                       class="form-control"
+                                       type="tel"
+                                       placeholder="02812345678" />
+                            </div>
+                            <span asp-validation-for="Phone"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description"
+                                   class="form-label fw-500"></label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="3"
+                                      id="descArea"
+                                      placeholder="Mô tả ngắn về nhà hàng hiển thị trên trang giới thiệu...">
+                            </textarea>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span asp-validation-for="Description"
+                                      class="text-danger small"></span>
+                                <span class="text-muted small">
+                                    <span id="descCount">@(Model.Description?.Length ?? 0)</span>/1000
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            @* Opening hours card *@
+            <div class="fuji-card">
+                <div class="fuji-card-header">
+                    <h5 class="fuji-card-title">
+                        <i class="bi bi-clock"></i>
+                        Giờ mở cửa
+                    </h5>
+                </div>
+                <div class="fuji-card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-sm-5">
+                            <label asp-for="OpenTime"
+                                   class="form-label fw-500"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-sunrise"></i>
+                                </span>
+                                <input asp-for="OpenTime"
+                                       class="form-control"
+                                       type="time"
+                                       id="openTimeInput" />
+                            </div>
+                            <span asp-validation-for="OpenTime"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-sm-2 text-center pt-4">
+                            <i class="bi bi-arrow-right text-muted fs-5"></i>
+                        </div>
+
+                        <div class="col-sm-5">
+                            <label asp-for="CloseTime"
+                                   class="form-label fw-500"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-sunset"></i>
+                                </span>
+                                <input asp-for="CloseTime"
+                                       class="form-control"
+                                       type="time"
+                                       id="closeTimeInput" />
+                            </div>
+                            <span asp-validation-for="CloseTime"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="settings-hours-preview" id="hoursPreview">
+                                <i class="bi bi-clock me-2"></i>
+                                Mở cửa: 
+                                <strong id="hoursDisplay">
+                                    @Model.OpenTimeStr – @Model.CloseTimeStr
+                                </strong>
+                                 hàng ngày
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* ════════════════════════════════════
+           RIGHT COL – Images
+        ════════════════════════════════════ *@
+        <div class="col-lg-5">
+
+            @* Logo card *@
+            <div class="fuji-card mb-4">
+                <div class="fuji-card-header">
+                    <h5 class="fuji-card-title">
+                        <i class="bi bi-image"></i>
+                        Logo nhà hàng
+                    </h5>
+                </div>
+                <div class="fuji-card-body">
+                    <div class="settings-img-preview settings-img-logo"
+                         id="logoPreviewWrap">
+                        @if (!string.IsNullOrEmpty(Model.ExistingLogoUrl))
+                        {
+                            <img src="@Model.ExistingLogoUrl"
+                                 alt="Logo hiện tại"
+                                 id="logoPreview" />
+                        }
+                        else
+                        {
+                            <div class="settings-img-placeholder" id="logoPlaceholder">
+                                <i class="bi bi-shop"></i>
+                                <span>Chưa có logo</span>
+                            </div>
+                            <img src="" alt="" id="logoPreview" style="display:none" />
+                        }
+                    </div>
+                    <input type="file"
+                           asp-for="LogoFile"
+                           class="form-control mt-3"
+                           accept="image/jpeg,image/png,image/webp"
+                           id="logoFileInput" />
+                    <div class="form-text">
+                        JPG, PNG hoặc WebP · Tối đa 5MB
+                        · Khuyến nghị tỷ lệ 1:1
+                    </div>
+                </div>
+            </div>
+
+            @* Banner card *@
+            <div class="fuji-card">
+                <div class="fuji-card-header">
+                    <h5 class="fuji-card-title">
+                        <i class="bi bi-panorama"></i>
+                        Ảnh banner
+                    </h5>
+                </div>
+                <div class="fuji-card-body">
+                    <div class="settings-img-preview settings-img-banner"
+                         id="bannerPreviewWrap">
+                        @if (!string.IsNullOrEmpty(Model.ExistingBannerUrl))
+                        {
+                            <img src="@Model.ExistingBannerUrl"
+                                 alt="Banner hiện tại"
+                                 id="bannerPreview" />
+                        }
+                        else
+                        {
+                            <div class="settings-img-placeholder" id="bannerPlaceholder">
+                                <i class="bi bi-panorama"></i>
+                                <span>Chưa có banner</span>
+                            </div>
+                            <img src="" alt="" id="bannerPreview" style="display:none" />
+                        }
+                    </div>
+                    <input type="file"
+                           asp-for="BannerFile"
+                           class="form-control mt-3"
+                           accept="image/jpeg,image/png,image/webp"
+                           id="bannerFileInput" />
+                    <div class="form-text">
+                        JPG, PNG hoặc WebP · Tối đa 5MB
+                        · Khuyến nghị tỷ lệ 16:9
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    @* ── Submit bar ── *@
+    <div class="settings-submit-bar mt-4">
+        <div class="d-flex align-items-center justify-content-between
+                    flex-wrap gap-3">
+            <p class="text-muted small mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                Thay đổi sẽ phản ánh ngay lên website công khai sau khi lưu.
+            </p>
+            <button type="submit"
+                    class="btn btn-staff-primary px-5 py-2"
+                    id="saveBtn">
+                <i class="bi bi-check-lg me-2"></i>Lưu thay đổi
+            </button>
+        </div>
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/fuji-settings.js"></script>
+}

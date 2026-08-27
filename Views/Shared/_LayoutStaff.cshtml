@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} – " : "")Fuji Staff</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/fuji-staff.css" />
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="fuji-staff-body">
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var userFullName      = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "Staff";
+    var userRole          = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Staff";
+    var isManager         = userRole == "Manager";
+}
+
+@* ── Sidebar ── *@
+<aside class="fuji-sidebar" id="sidebar">
+    @* Brand *@
+    <div class="fuji-sidebar-brand">
+        <div class="fuji-sidebar-logo">
+            <i class="bi bi-shop"></i>
+        </div>
+        <div class="fuji-sidebar-brand-text">
+            <span class="fuji-sidebar-brand-name">Fuji</span>
+            <span class="fuji-sidebar-brand-role">
+                @(isManager ? "Manager" : "Staff")
+            </span>
+        </div>
+        <button class="fuji-sidebar-toggle d-lg-none"
+                id="sidebarClose"
+                aria-label="Đóng sidebar">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    @* Navigation *@
+    <nav class="fuji-sidebar-nav" aria-label="Staff navigation">
+
+        <div class="fuji-sidebar-section-label">Tổng quan</div>
+        <a class="fuji-sidebar-link @(currentController is "StaffDashboard" or "ManagerDashboard" ? "active" : "")"
+           href="@(isManager ? "/manager" : "/staff")">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="fuji-sidebar-section-label">Vận hành</div>
+        <a class="fuji-sidebar-link @(currentController == "BookingManagement" ? "active" : "")"
+           href="/bookingmanagement">
+            <i class="bi bi-calendar3"></i>
+            <span>Danh sách booking</span>
+        </a>
+        <a class="fuji-sidebar-link @(currentController == "Timeline" ? "active" : "")"
+           href="/timeline">
+            <i class="bi bi-layout-wtf"></i>
+            <span>Sơ đồ bàn</span>
+        </a>
+
+        @if (isManager)
+        {
+            <div class="fuji-sidebar-section-label">Quản lý</div>
+            <a class="fuji-sidebar-link @(currentController == "Report" ? "active" : "")"
+               href="/report">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Báo cáo</span>
+            </a>
+            <a class="fuji-sidebar-link @(currentController == "TableManagement" ? "active" : "")"
+               href="/tablemanagement">
+                <i class="bi bi-grid-3x3"></i>
+                <span>Quản lý bàn</span>
+            </a>
+            <a class="fuji-sidebar-link @(currentController == "UserManagement" ? "active" : "")"
+               href="/usermanagement">
+                <i class="bi bi-people"></i>
+                <span>Tài khoản</span>
+            </a>
+            <a class="fuji-sidebar-link @(currentController == "MenuManagement" ? "active" : "")"
+               href="/menumanagement">
+                <i class="bi bi-journal-text"></i>
+                <span>Thực đơn</span>
+            </a>
+            <a class="fuji-sidebar-link @(currentController == "RestaurantSettings" ? "active" : "")"
+               href="/restaurantsettings">
+                <i class="bi bi-gear"></i>
+                <span>Cài đặt</span>
+            </a>
+        }
+    </nav>
+
+    @* User info *@
+    <div class="fuji-sidebar-footer">
+        <div class="fuji-sidebar-user">
+            <div class="fuji-sidebar-avatar">
+                @userFullName.First()
+            </div>
+            <div class="fuji-sidebar-user-info">
+                <span class="fuji-sidebar-user-name">@userFullName</span>
+                <span class="fuji-sidebar-user-role">@userRole</span>
+            </div>
+        </div>
+        <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+            @Html.AntiForgeryToken()
+            <button type="submit"
+                    class="fuji-sidebar-logout"
+                    title="Đăng xuất">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+</aside>
+
+@* ── Sidebar backdrop (mobile) ── *@
+<div class="fuji-sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
+
+@* ── Main wrapper ── *@
+<div class="fuji-main-wrapper">
+
+    @* ── Topbar ── *@
+    <header class="fuji-topbar">
+        <button class="fuji-topbar-toggle d-lg-none"
+                id="sidebarOpen"
+                aria-label="Mở sidebar">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <div class="fuji-topbar-title">
+            @(ViewData["Title"]?.ToString() ?? "Dashboard")
+        </div>
+
+        <div class="fuji-topbar-right">
+            <div class="fuji-topbar-time" id="topbarClock">
+                <i class="bi bi-clock me-1"></i>
+                <span id="clockDisplay"></span>
+            </div>
+            <a href="/" target="_blank"
+               class="fuji-topbar-btn"
+               title="Xem website">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+        </div>
+    </header>
+
+    @* ── Page content ── *@
+    <main class="fuji-main-content">
+        @* Toast notifications *@
+        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+            @if (TempData["Success"] != null)
+            {
+                <div class="toast align-items-center text-bg-success border-0 show"
+                     role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                        </div>
+                        <button type="button"
+                                class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="toast align-items-center text-bg-danger border-0 show"
+                     role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                        </div>
+                        <button type="button"
+                                class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @RenderBody()
+    </main>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/fuji-staff.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

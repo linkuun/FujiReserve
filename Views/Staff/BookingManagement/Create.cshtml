@@ -1,0 +1,28 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingCreateViewModel
+@{
+    ViewData["Title"] = "Tạo booking mới";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff">
+    <h1>Tạo booking mới</h1>
+    <p>Đặt bàn hộ khách gọi điện đến nhà hàng</p>
+</div>
+
+<div class="fuji-card" style="max-width:640px;">
+    <div class="fuji-card-body">
+        @await Html.PartialAsync("_CreateFormPartial", Model)
+    </div>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+    var btnCancel = document.querySelector('.js-create-cancel');
+    if (btnCancel) {
+        btnCancel.addEventListener('click', function () {
+            window.location.href = '@Url.Action("Index")';
+        });
+    }
+</script>
+}

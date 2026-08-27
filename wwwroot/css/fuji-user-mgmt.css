@@ -1,0 +1,70 @@
+/* ════════════════════════════════════════════════
+   FUJI RESTAURANT – User Management Stylesheet
+════════════════════════════════════════════════ */
+
+/* ── Avatar ─────────────────────────────────── */
+.um-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+.um-avatar--manager {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+.um-avatar--staff {
+    background: linear-gradient(135deg, #64748b, #475569);
+}
+
+/* ── Username code ───────────────────────────── */
+.um-username {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid #e2e8f0;
+}
+
+/* ── Role selector cards ─────────────────────── */
+.um-role-card {
+    position: relative;
+}
+.um-role-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.um-role-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    color: #1e293b;
+}
+.um-role-label:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+.um-role-card input[type="radio"]:checked + .um-role-label {
+    border-color: #c0392b;
+    background: #fff8f7;
+    color: #c0392b;
+}
+.um-role-card input[type="radio"]:checked + .um-role-label .text-muted {
+    color: #9b4646 !important;
+}

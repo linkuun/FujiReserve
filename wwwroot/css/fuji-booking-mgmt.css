@@ -1,0 +1,16 @@
+/* Timeline */
+.fuji-timeline { display: flex; flex-direction: column; gap: 0; }
+.fuji-timeline-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding-bottom: 16px; position: relative;
+}
+.fuji-timeline-item:not(:last-child)::before {
+    content: ''; position: absolute;
+    left: 7px; top: 18px; bottom: 0;
+    width: 2px; background: #e2e8f0;
+}
+.fuji-timeline-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 2px; position: relative; z-index: 1;
+}
+.fuji-timeline-content { flex: 1; }

@@ -1,0 +1,154 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.WalkInViewModel
+@{
+    ViewData["Title"] = "Nhận khách walk-in";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-controller="Timeline" asp-action="Index"
+           class="btn btn-staff-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Sơ đồ bàn
+        </a>
+        <div>
+            <h1>Nhận khách walk-in</h1>
+            <p>Bàn <strong>@Model.TableName</strong> ·
+               Tầng @Model.Floor ·
+               Sức chứa @Model.TableCapacity người</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+
+        @* Table preview card *@
+        <div class="fuji-card mb-4">
+            <div class="fuji-card-body">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="fmap-walkin-icon">
+                        <i class="bi bi-layout-wtf"></i>
+                    </div>
+                    <div>
+                        <div class="fw-700 fs-5">@Model.TableName</div>
+                        <div class="text-muted small">
+                            <i class="bi bi-people me-1"></i>
+                            Sức chứa @Model.TableCapacity người
+                            &nbsp;·&nbsp;
+                            <i class="bi bi-building me-1"></i>
+                            Tầng @Model.Floor
+                        </div>
+                    </div>
+                    <span class="ms-auto fmap-legend-chip fmap-available">
+                        <i class="bi bi-circle-fill"></i> Trống
+                    </span>
+                </div>
+            </div>
+        </div>
+ 
+        @* Giờ bắt đầu – theo đúng vị trí Staff đã click trên Timeline *@
+        <div class="alert alert-light border small mb-4 d-flex
+                    align-items-center gap-2">
+            <i class="bi bi-clock fs-5 text-fuji"></i>
+            <div>
+                <div class="text-muted" style="font-size:11px">Giờ bắt đầu</div>
+                <div class="fw-700 fs-6">
+                    @Model.BookingTime.ToString("HH:mm") –
+                    @Model.BookingTime.AddHours(2).ToString("HH:mm")
+                </div>
+            </div>
+        </div>
+
+        @* Walk-in form *@
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-person-walking"></i>
+                    Thông tin khách walk-in
+                </h5>
+            </div>
+            <div class="fuji-card-body">
+                <form asp-controller="WalkIn"
+                      asp-action="Assign"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="TableId" />
+                    <input type="hidden" asp-for="TableName" />
+                    <input type="hidden" asp-for="TableCapacity" />
+                    <input type="hidden" asp-for="Floor" />
+                    <input type="hidden" asp-for="BookingTime" />
+
+                    <div class="mb-3">
+                        <label asp-for="PartySize" class="form-label fw-500">
+                            Số người <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-people"></i>
+                            </span>
+                            <input asp-for="PartySize"
+                                   class="form-control"
+                                   type="number"
+                                   min="1"
+                                   max="@Model.TableCapacity"
+                                   autofocus />
+                            <span class="input-group-text text-muted">
+                                / @Model.TableCapacity
+                            </span>
+                        </div>
+                        <span asp-validation-for="PartySize"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GuestName" class="form-label fw-500">
+                            Tên khách
+                            <span class="text-muted fw-normal">(tuỳ chọn)</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input asp-for="GuestName"
+                                   class="form-control"
+                                   placeholder="Để trống nếu không cần" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="GuestPhone" class="form-label fw-500">
+                            Số điện thoại
+                            <span class="text-muted fw-normal">(tuỳ chọn)</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            <input asp-for="GuestPhone"
+                                   class="form-control"
+                                   type="tel"
+                                   placeholder="Để trống nếu không cần" />
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit"
+                                class="btn btn-success py-2 fw-500">
+                            <i class="bi bi-check-lg me-2"></i>
+                            Xác nhận – Xếp bàn ngay
+                        </button>
+                        <a asp-controller="Timeline" asp-action="Index"
+                           class="btn btn-staff-outline py-2">
+                            Huỷ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

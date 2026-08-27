@@ -1,0 +1,107 @@
+@model FujiReserve.Web.Models.ViewModels.Public.BookingConfirmationViewModel
+@{
+    ViewData["Title"] = "Đặt bàn thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-booking.css" />
+}
+
+<section class="fuji-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+
+                @* Success card *@
+                <div class="fuji-confirm-card">
+
+                    @* Icon *@
+                    <div class="fuji-confirm-icon">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+
+                    <h2 class="fuji-confirm-title">Đặt bàn thành công!</h2>
+                    <p class="fuji-confirm-subtitle">
+                        @if (Model.SmsSent)
+                        {
+                            <span>
+                                SMS xác nhận đã được gửi đến
+                                <strong>@Model.GuestPhone</strong>
+                            </span>
+                        }
+                    </p>
+
+                    @* Booking details *@
+                    <div class="fuji-confirm-details">
+                        <div class="fuji-confirm-row">
+                            <span class="fuji-confirm-label">
+                                <i class="bi bi-hash me-2"></i>Mã đặt bàn
+                            </span>
+                            <span class="fuji-confirm-value fuji-confirm-code">
+                                #@Model.BookingId.ToString("D6")
+                            </span>
+                        </div>
+                        <div class="fuji-confirm-row">
+                            <span class="fuji-confirm-label">
+                                <i class="bi bi-person me-2"></i>Tên khách
+                            </span>
+                            <span class="fuji-confirm-value">@Model.GuestName</span>
+                        </div>
+                        <div class="fuji-confirm-row">
+                            <span class="fuji-confirm-label">
+                                <i class="bi bi-calendar3 me-2"></i>Ngày & giờ
+                            </span>
+                            <span class="fuji-confirm-value">
+                                @Model.BookingTime.ToString("HH:mm")
+                                –
+                                @Model.BookingTime.ToString("dddd, dd/MM/yyyy")
+                            </span>
+                        </div>
+                        <div class="fuji-confirm-row">
+                            <span class="fuji-confirm-label">
+                                <i class="bi bi-people me-2"></i>Số người
+                            </span>
+                            <span class="fuji-confirm-value">@Model.PartySize người</span>
+                        </div>
+                        <div class="fuji-confirm-row">
+                            <span class="fuji-confirm-label">
+                                <i class="bi bi-layout-split me-2"></i>Bàn được xếp
+                            </span>
+                            <span class="fuji-confirm-value">
+                                @string.Join(" + ", Model.TableNames)
+                                @if (Model.IsMerged)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1 small">
+                                        Bàn ghép
+                                    </span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+
+                    @* Important note *@
+                    <div class="alert alert-warning border-0 mt-4 text-start small">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Lưu ý:</strong> Bàn sẽ được giữ trong vòng
+                        <strong>30 phút</strong> sau giờ hẹn. Vui lòng đến đúng giờ.
+                        Nếu cần thay đổi, vui lòng gọi trực tiếp cho nhà hàng.
+                    </div>
+
+                    @* Actions *@
+                    <div class="d-flex gap-3 mt-4">
+                        <a asp-controller="Home" asp-action="Index"
+                           class="btn btn-outline-secondary flex-fill py-2">
+                            <i class="bi bi-house me-2"></i>Trang chủ
+                        </a>
+                        <a asp-controller="Menu" asp-action="Index"
+                           class="btn btn-fuji-primary flex-fill py-2">
+                            <i class="bi bi-book me-2"></i>Xem thực đơn
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>

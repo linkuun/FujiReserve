@@ -1,0 +1,159 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingBoardViewModel
+
+<div class="bc-board">
+
+    @* ── Cột 1: Sắp tới ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-blue">
+            <span class="bc-column-count">@Model.Upcoming.Count</span>
+            <span class="bc-column-title">Sắp tới</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.Upcoming.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Không có booking nào</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.Upcoming)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+    @* ── Cột 2: Đặt trước ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-indigo">
+            <span class="bc-column-count">@Model.PreOrdered.Count</span>
+            <span class="bc-column-title">Đặt trước</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.PreOrdered.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Không có booking nào</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.PreOrdered)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+    @* ── Cột 3: Đang ngồi ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-amber">
+            <span class="bc-column-count">@Model.Seated.Count</span>
+            <span class="bc-column-title">Đang ngồi</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.Seated.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-cup-hot"></i>
+                    <span>Chưa có khách nào</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.Seated)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+    @* ── Cột 4: No-show ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-gray">
+            <span class="bc-column-count">@Model.NoShow.Count</span>
+            <span class="bc-column-title">No-show</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.NoShow.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Không có no-show</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.NoShow)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+    @* ── Cột 5: Đã checkout ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-green">
+            <span class="bc-column-count">@Model.CheckedOut.Count</span>
+            <span class="bc-column-title">Đã checkout</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.CheckedOut.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Chưa có booking nào checkout</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.CheckedOut)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+    @* ── Cột 6: Đã huỷ ── *@
+    <div class="bc-column">
+        <div class="bc-column-header bc-header-red">
+            <span class="bc-column-count">@Model.Cancelled.Count</span>
+            <span class="bc-column-title">Đã huỷ</span>
+        </div>
+        <div class="bc-column-body">
+            @if (!Model.Cancelled.Any())
+            {
+                <div class="bc-empty">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Không có booking nào bị huỷ</span>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in Model.Cancelled)
+                {
+                    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardCard.cshtml", b)
+                }
+            }
+        </div>
+    </div>
+
+</div>
+
+@* ── Dữ liệu ẩn cho JS đọc khi bấm nút "+" xem toàn bộ 1 cột ── *@
+<div id="bcFullData" style="display:none"
+     data-upcoming='@Html.Raw(Json.Serialize(Model.Upcoming))'
+     data-preordered='@Html.Raw(Json.Serialize(Model.PreOrdered))'
+     data-seated='@Html.Raw(Json.Serialize(Model.Seated))'
+     data-checkedout='@Html.Raw(Json.Serialize(Model.CheckedOut))'
+     data-noshow='@Html.Raw(Json.Serialize(Model.NoShow))'
+     data-cancelled='@Html.Raw(Json.Serialize(Model.Cancelled))'>
+</div>

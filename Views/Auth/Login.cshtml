@@ -1,0 +1,96 @@
+@model FujiReserve.Web.Models.ViewModels.Auth.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Auth/_AuthLayout.cshtml";
+}
+
+<div class="fuji-auth-wrapper">
+    <div class="fuji-auth-card">
+
+        @* Logo & Header *@
+        <div class="fuji-auth-header">
+            <div class="fuji-auth-logo">
+                <span class="fuji-logo-icon">🍣</span>
+            </div>
+            <h1 class="fuji-auth-title">Fuji Restaurant</h1>
+            <p class="fuji-auth-subtitle">Hệ thống quản lý nội bộ</p>
+        </div>
+
+        @* Error summary *@
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                @Html.ValidationSummary(true, "", new { @class = "mb-0" })
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @* Login Form *@
+        <form asp-action="Login" asp-controller="Auth" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label fw-medium"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-person text-muted"></i>
+                    </span>
+                    <input asp-for="Username"
+                           class="form-control"
+                           placeholder="Nhập tên đăng nhập"
+                           autocomplete="username"
+                           autofocus />
+                </div>
+                <span asp-validation-for="Username" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label fw-medium"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-lock text-muted"></i>
+                    </span>
+                    <input asp-for="Password"
+                           class="form-control"
+                           placeholder="Nhập mật khẩu"
+                           autocomplete="current-password"
+                           id="passwordInput" />
+                    <button class="btn btn-outline-secondary"
+                            type="button"
+                            id="togglePassword"
+                            title="Hiện/ẩn mật khẩu">
+                        <i class="bi bi-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-fuji w-100 py-2 fw-medium">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+            </button>
+        </form>
+
+        <p class="fuji-auth-footer">
+            Fuji Restaurant &copy; @DateTime.Now.Year
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle show/hide password
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input   = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeIcon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                eyeIcon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,148 @@
+/* ════════════════════════════════════════════════
+   FUJI RESTAURANT – Menu Management Stylesheet
+════════════════════════════════════════════════ */
+
+/* ── Category sidebar list ───────────────────── */
+.mm-category-list {
+    padding: 8px 0;
+}
+.mm-category-item {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 0;
+    transition: background .15s;
+}
+.mm-category-item:hover {
+    background: #f8fafc;
+}
+.mm-category-item:hover .mm-category-actions {
+    opacity: 1;
+}
+.mm-category-item--active {
+    background: #fff8f7;
+    border-left: 3px solid #c0392b;
+}
+.mm-category-item--active .mm-category-name {
+    color: #c0392b;
+    font-weight: 600;
+}
+.mm-category-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    padding: 10px 4px;
+    text-decoration: none;
+    gap: 8px;
+    min-width: 0;
+}
+.mm-category-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mm-category-count {
+    font-size: 11px;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 10px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+    font-weight: 600;
+}
+.mm-category-item--active .mm-category-count {
+    background: #fde8e5;
+    color: #c0392b;
+}
+.mm-category-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity .15s;
+    flex-shrink: 0;
+}
+.mm-action-btn {
+    width: 26px;
+    height: 26px;
+    border: none;
+    background: none;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #64748b;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.mm-action-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+.mm-action-btn--danger:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* ── Image thumbnail in table ────────────────── */
+.mm-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 20px;
+    border: 1px solid #e2e8f0;
+}
+.mm-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ── Description truncate ────────────────────── */
+.mm-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 300px;
+}
+
+/* ── Image preview (item edit) ───────────────── */
+.mm-img-preview {
+    width: 140px;
+    height: 100px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px dashed #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    position: relative;
+}
+.mm-img-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.mm-img-placeholder { color: #94a3b8; font-size: 28px; }
+.mm-img-label {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 4px;
+    position: absolute;
+    bottom: 6px;
+}

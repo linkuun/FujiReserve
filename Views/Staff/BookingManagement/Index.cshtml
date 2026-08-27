@@ -1,0 +1,194 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingBoardViewModel
+@{
+    ViewData["Title"] = "Danh sách booking";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-board.css" />
+}
+
+@* ── Page header (gộp filter luôn cho gọn, không tách card riêng) ── *@
+<div class="fuji-page-header-staff d-flex align-items-end
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Danh sách booking</h1>
+        <p>@Model.Date.ToString("dddd, dd/MM/yyyy") · @Model.TotalCount booking</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+        @* Date nav – kiểu giống Timeline *@
+        <div class="bc-date-nav">
+            <a class="btn btn-staff-outline btn-sm"
+               asp-action="Index"
+               asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")"
+               asp-route-search="@Model.SearchTerm">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+
+            <form method="get" class="bc-date-form" id="boardFilterForm">
+                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                <input type="date"
+                       name="date"
+                       value="@Model.Date.ToString("yyyy-MM-dd")"
+                       class="form-control form-control-sm"
+                       onchange="this.form.submit()" />
+            </form>
+
+            <a class="btn btn-staff-outline btn-sm"
+               asp-action="Index"
+               asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")"
+               asp-route-search="@Model.SearchTerm">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        @* Tìm kiếm *@
+        <form method="get" class="input-group input-group-sm" style="width:200px;">
+            <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text"
+                   name="search"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Tên hoặc SĐT..." />
+            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+            {
+                <a asp-action="Index"
+                   asp-route-date="@Model.Date.ToString("yyyy-MM-dd")"
+                   class="btn btn-staff-outline">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-staff-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+            }
+        </form>
+
+        <button type="button" class="btn btn-staff-primary btn-sm"
+                id="btnOpenCreateBooking"
+                data-url="@Url.Action("Create")">
+            <i class="bi bi-plus-lg me-1"></i>Tạo booking mới
+        </button>
+    </div>
+</div>
+
+@* ── Kanban board ── *@
+<div id="boardColumnsWrap">
+    @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardColumns.cshtml", Model)
+</div>
+
+@* ── Modal xem toàn bộ danh sách 1 cột / tổng danh sách ── *@
+<div class="modal fade" id="bcColumnModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-700" id="bcColumnModalTitle">
+                    Danh sách
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2" id="bcColumnModalBody">
+                @* JS render danh sách card vào đây *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ── Modal Tạo booking mới ── *@
+<div class="modal fade" id="createBookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-700">
+                    <i class="bi bi-plus-circle me-1"></i>Tạo booking mới
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="createBookingModalBody">
+                @* JS load form vào đây qua AJAX *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    window.__boardConfig = {
+        date:   '@Model.Date.ToString("yyyy-MM-dd")',
+        search: @Html.Raw(string.IsNullOrEmpty(Model.SearchTerm)
+                    ? "''" : $"'{Model.SearchTerm}'")
+    };
+</script>
+<script src="~/js/fuji-board.js"></script>
+<script>
+    (function () {
+        var modalEl  = document.getElementById('createBookingModal');
+        var modalBody = document.getElementById('createBookingModalBody');
+        var btnOpen  = document.getElementById('btnOpenCreateBooking');
+        if (!modalEl || !btnOpen) return;
+
+        var bsModal = new bootstrap.Modal(modalEl);
+
+        function bindForm() {
+            var form = modalBody.querySelector('#createBookingForm');
+            if (!form) return;
+
+            var btnCancel = modalBody.querySelector('.js-create-cancel');
+            if (btnCancel) {
+                btnCancel.addEventListener('click', function () {
+                    bsModal.hide();
+                });
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                }).then(function (res) {
+                    var ct = res.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) {
+                        return res.json().then(function (data) {
+                            if (data.success) window.location.href = data.redirectUrl;
+                        });
+                    }
+                    return res.text().then(function (html) {
+                        modalBody.innerHTML = html;
+                        bindForm();
+                    });
+                }).catch(function () {
+                    modalBody.innerHTML =
+                        '<div class="text-danger">Có lỗi xảy ra, vui lòng thử lại.</div>';
+                });
+            });
+        }
+
+        btnOpen.addEventListener('click', function () {
+            modalBody.innerHTML =
+                '<div class="text-center py-4"><span class="spinner-border"></span></div>';
+            bsModal.show();
+            fetch(btnOpen.dataset.url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (res) { return res.text(); })
+                .then(function (html) {
+                    modalBody.innerHTML = html;
+                    bindForm();
+                })
+                .catch(function () {
+                    modalBody.innerHTML =
+                        '<div class="text-danger">Không tải được form, vui lòng thử lại.</div>';
+                });
+        });
+    }());
+</script>
+}

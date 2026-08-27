@@ -1,0 +1,38 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingCardDto
+
+<a href="/bookingmanagement/detail/@Model.BookingId" class="bc-card">
+
+    <div class="bc-card-dot @Model.DotColorClass"></div>
+
+    <div class="bc-card-body">
+        <div class="bc-card-name">@Model.GuestName</div>
+
+        <div class="bc-card-meta">
+            <i class="bi bi-clock"></i>
+            <span>@Model.TimeDisplay</span>
+            <span class="bc-card-sep">·</span>
+            <i class="bi bi-people"></i>
+            <span>@Model.PartySize</span>
+            <span class="bc-card-duration @Model.DurationBadgeClass">
+                @Model.MinutesUntilDisplay
+            </span>
+        </div>
+
+        <div class="bc-card-meta">
+            <i class="bi bi-geo-alt"></i>
+            <span class="bc-card-table">@Model.TableName</span>
+            <span class="bc-card-sep">·</span>
+            <i class="bi bi-telephone"></i>
+            <span>@Model.GuestPhone</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="bc-card-note">
+                <i class="bi bi-chat-left-text"></i>
+                <span>@Model.Notes</span>
+            </div>
+        }
+    </div>
+
+</a>

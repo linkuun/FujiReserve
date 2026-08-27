@@ -1,0 +1,33 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.TimelineRowDto
+
+<div class="tl-row"
+     data-table-id="@Model.TableId"
+     data-table-name="@Model.TableName"
+     data-capacity="@Model.Capacity"
+     data-occupied="@Model.IsOccupiedNow.ToString().ToLower()">
+
+    <div class="tl-row-label">
+        <div class="tl-row-name">@Model.TableName</div>
+        <div class="tl-row-capacity">
+            <i class="bi bi-people"></i> @Model.Capacity
+        </div>
+    </div>
+
+    <div class="tl-row-track" data-table-id="@Model.TableId">
+        @foreach (var block in Model.Blocks)
+        {
+            <a href="/bookingmanagement/detail/@block.BookingId?returnUrl=@Uri.EscapeDataString($"/timeline?date={ViewData["ViewDate"]}")"
+               class="tl-block @block.StatusClass"
+               style="left:@(block.LeftPercentCss)%;width:@(block.WidthPercentCss)%"
+               data-guest="@block.GuestName"
+               data-phone="@block.GuestPhone"
+               data-party="@block.PartySize"
+               data-time="@block.TimeRangeDisplay"
+               data-notes="@block.Notes"
+               data-type="@block.BookingType">
+                <i class="bi @block.TypeIcon tl-block-icon"></i>
+                <span class="tl-block-text">@block.GuestName</span>
+            </a>
+        }
+    </div>
+</div>

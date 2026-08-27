@@ -1,0 +1,253 @@
+@model FujiReserve.Web.Models.ViewModels.Public.BookingFormViewModel
+@{
+    ViewData["Title"] = "Đặt bàn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-booking.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+}
+
+@* ── Page Header ── *@
+<section class="fuji-page-header">
+    <div class="fuji-page-header-overlay"></div>
+    <div class="container fuji-page-header-content text-center">
+        <span class="fuji-section-eyebrow text-white opacity-75">
+            Đặt chỗ ngay hôm nay
+        </span>
+        <h1 class="fuji-page-title">Đặt bàn</h1>
+        <p class="fuji-page-subtitle">
+            Xác nhận qua SMS ngay lập tức – Hoàn toàn miễn phí
+        </p>
+    </div>
+</section>
+
+@* ── Form Section ── *@
+<section class="fuji-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+
+                @* Error summary *@
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Vui lòng kiểm tra lại thông tin:</strong>
+                        @Html.ValidationSummary(true, "", new { @class = "mb-0 mt-1" })
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <div class="fuji-booking-card">
+                    <div class="fuji-booking-card-header">
+                        <i class="bi bi-calendar-check fuji-booking-header-icon"></i>
+                        <div>
+                            <h5 class="fuji-booking-card-title">Thông tin đặt bàn</h5>
+                            <p class="fuji-booking-card-subtitle">
+                                Vui lòng điền đầy đủ thông tin bên dưới
+                            </p>
+                        </div>
+                    </div>
+
+                    <form asp-action="Create" asp-controller="Booking"
+                          method="post" id="bookingForm" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        @* ── STEP 1: Thông tin khách ── *@
+                        <div class="fuji-form-section">
+                            <h6 class="fuji-form-section-title">
+                                <span class="fuji-step-badge">1</span>
+                                Thông tin của bạn
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label asp-for="GuestName" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-person"></i>
+                                        </span>
+                                        <input asp-for="GuestName"
+                                               class="form-control"
+                                               placeholder="Nguyễn Văn A"
+                                               autocomplete="name" />
+                                    </div>
+                                    <span asp-validation-for="GuestName"
+                                          class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="GuestPhone" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-telephone"></i>
+                                        </span>
+                                        <input asp-for="GuestPhone"
+                                               class="form-control"
+                                               placeholder="0912345678"
+                                               type="tel"
+                                               autocomplete="tel" />
+                                    </div>
+                                    <span asp-validation-for="GuestPhone"
+                                          class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="GuestEmail" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+                                        <input asp-for="GuestEmail"
+                                               class="form-control"
+                                               placeholder="email@example.com (tuỳ chọn)"
+                                               type="email"
+                                               autocomplete="email" />
+                                    </div>
+                                    <span asp-validation-for="GuestEmail"
+                                          class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* ── STEP 2: Thời gian & số người ── *@
+                        <div class="fuji-form-section">
+                            <h6 class="fuji-form-section-title">
+                                <span class="fuji-step-badge">2</span>
+                                Thời gian & số người
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-sm-3">
+                                    <label asp-for="PartySize" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-people"></i>
+                                        </span>
+                                        <input asp-for="PartySize"
+                                               class="form-control"
+                                               type="number"
+                                               min="1"
+                                               max="20"
+                                               id="partySize" />
+                                    </div>
+                                    <span asp-validation-for="PartySize"
+                                          class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-5">
+                                    <label asp-for="BookingDate" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-calendar3"></i>
+                                        </span>
+                                        <input asp-for="BookingDate"
+                                               class="form-control"
+                                               type="date"
+                                               id="bookingDate"
+                                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                               max="@DateTime.Today.AddDays(30).ToString("yyyy-MM-dd")" />
+                                    </div>
+                                    <span asp-validation-for="BookingDate"
+                                          class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label asp-for="BookingSlot" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-clock"></i>
+                                        </span>
+                                        <select asp-for="BookingSlot"
+                                                class="form-select"
+                                                id="bookingSlot">
+                                            <option value="">-- Chọn giờ --</option>
+                                            @foreach (var slot in Model.AvailableSlots)
+                                            {
+                                                <option value="@slot.ToString("HH:mm:ss")">
+                                                    @slot.ToString("HH:mm")
+                                                </option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <span asp-validation-for="BookingSlot"
+                                          class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            @* Slot loading indicator *@
+                            <div id="slotLoading" class="d-none mt-2">
+                                <div class="d-flex align-items-center gap-2 text-muted small">
+                                    <div class="spinner-border spinner-border-sm text-fuji"
+                                         role="status">
+                                        <span class="visually-hidden">Đang tải...</span>
+                                    </div>
+                                    Đang kiểm tra chỗ trống...
+                                </div>
+                            </div>
+                            <div id="noSlotWarning"
+                                 class="alert alert-warning py-2 mt-2 d-none small">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Không còn chỗ trống cho ngày này với số khách đã chọn.
+                            </div>
+                        </div>
+
+                        @* ── STEP 3: Ghi chú ── *@
+                        <div class="fuji-form-section fuji-form-section--last">
+                            <h6 class="fuji-form-section-title">
+                                <span class="fuji-step-badge">3</span>
+                                Ghi chú đặc biệt
+                                <span class="text-muted fw-normal fs-6">(tuỳ chọn)</span>
+                            </h6>
+                            <textarea asp-for="Notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Ví dụ: sinh nhật, dị ứng thực phẩm, ghế cao cho trẻ em...">
+                            </textarea>
+                            <span asp-validation-for="Notes"
+                                  class="text-danger small"></span>
+                            <div class="text-end text-muted small mt-1">
+                                <span id="notesCount">0</span>/500
+                            </div>
+                        </div>
+
+                        @* ── Submit ── *@
+                        <div class="fuji-booking-submit">
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-shield-check text-success me-1"></i>
+                                Sau khi đặt bàn thành công, bạn sẽ nhận SMS xác nhận ngay lập tức.
+                            </p>
+                            <button type="submit"
+                                    class="btn btn-fuji-primary w-100 py-3 fw-medium"
+                                    id="submitBtn">
+                                <i class="bi bi-calendar-check me-2"></i>
+                                Xác nhận đặt bàn
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+                @* Info note *@
+                <div class="fuji-booking-info mt-4">
+                    <div class="fuji-booking-info-item">
+                        <i class="bi bi-clock-history text-fuji"></i>
+                        <span>Mỗi bàn được giữ trong <strong>2 tiếng</strong></span>
+                    </div>
+                    <div class="fuji-booking-info-item">
+                        <i class="bi bi-telephone text-fuji"></i>
+                        <span>Cần thay đổi? Gọi trực tiếp cho chúng tôi</span>
+                    </div>
+                    <div class="fuji-booking-info-item">
+                        <i class="bi bi-bell text-fuji"></i>
+                        <span>Nhắc nhở tự động trước <strong>3 tiếng</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script src="~/js/fuji-booking.js"></script>
+}

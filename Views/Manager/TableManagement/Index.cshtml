@@ -1,0 +1,41 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.TableManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý bàn";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+@* ── Page header ── *@
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-3">
+    <div>
+        <h1>Quản lý bàn</h1>
+        <p>Tổng cộng @Model.Tables.Count bàn trong hệ thống</p>
+    </div>
+    <a asp-action="Create" class="btn btn-staff-primary">
+        <i class="bi bi-plus-lg me-2"></i>Thêm bàn mới
+    </a>
+</div>
+
+@* ── Summary chips ── *@
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <span class="fuji-stat-badge fuji-stat-badge--up">
+        <i class="bi bi-check-circle me-1"></i>
+        @Model.TotalActive bàn hoạt động
+    </span>
+    <span class="fuji-stat-badge fuji-stat-badge--neu">
+        <i class="bi bi-tools me-1"></i>
+        @Model.TotalMaintenance bảo trì
+    </span>
+    <span class="fuji-stat-badge fuji-stat-badge--down">
+        <i class="bi bi-eye-slash me-1"></i>
+        @Model.TotalInactive ẩn
+    </span>
+</div>
+
+@* ── Floor 1 ── *@
+@await Html.PartialAsync("~/Views/Manager/TableManagement/_FloorSection.cshtml",
+    (Model.Tables.Where(t => t.Floor == 1).ToList(), "Tầng 1"))
+
+@* ── Floor 2 ── *@
+@await Html.PartialAsync("~/Views/Manager/TableManagement/_FloorSection.cshtml",
+    (Model.Tables.Where(t => t.Floor == 2).ToList(), "Tầng 2"))

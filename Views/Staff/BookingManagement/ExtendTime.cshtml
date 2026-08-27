@@ -1,0 +1,82 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.ExtendTimeViewModel
+@{
+    ViewData["Title"] = $"Sửa giờ kết thúc – #{Model.BookingId:D4}";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Detail" asp-route-id="@Model.BookingId"
+           class="btn btn-staff-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+        <div>
+            <h1>Sửa giờ kết thúc</h1>
+            <p>Áp dụng khi khách yêu cầu gia hạn hoặc rút ngắn thời gian ngồi</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-clock-history"></i>
+                    @Model.GuestName – #@Model.BookingId.ToString("D4")
+                </h5>
+            </div>
+            <div class="fuji-card-body">
+
+                <div class="alert alert-light border small mb-4">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Giờ bắt đầu (không đổi)</span>
+                        <strong>@Model.BookingTime.ToString("HH:mm")</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Giờ kết thúc hiện tại</span>
+                        <strong>@Model.CurrentEndTime.ToString("HH:mm")</strong>
+                    </div>
+                </div>
+
+                <form asp-action="ExtendTime" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="BookingId" />
+                    <input type="hidden" asp-for="GuestName" />
+                    <input type="hidden" asp-for="BookingTime" />
+                    <input type="hidden" asp-for="CurrentEndTime" />
+
+                    <div class="mb-4">
+                        <label asp-for="NewEndTime" class="form-label fw-500"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            <input asp-for="NewEndTime"
+                                   class="form-control"
+                                   type="time" />
+                        </div>
+                        <span asp-validation-for="NewEndTime"
+                              class="text-danger small"></span>
+                        <div class="form-text">
+                            Hệ thống sẽ kiểm tra trùng giờ với booking khác trên cùng bàn.
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-staff-primary flex-fill py-2">
+                            <i class="bi bi-check-lg me-2"></i>Cập nhật
+                        </button>
+                        <a asp-action="Detail" asp-route-id="@Model.BookingId"
+                           class="btn btn-staff-outline flex-fill py-2">Huỷ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

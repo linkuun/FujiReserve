@@ -1,0 +1,197 @@
+@model FujiReserve.Web.Models.ViewModels.Public.HomeViewModel
+@{
+    ViewData["Title"] = null; // Trang chủ không cần prefix
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@* ═══════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════ *@
+<section class="fuji-hero">
+    <div class="fuji-hero-overlay"></div>
+    <div class="fuji-hero-bg"
+         style="@(Model.BannerUrl != null
+                    ? $"background-image: url('{Model.BannerUrl}');"
+                    : "")">
+    </div>
+    <div class="container fuji-hero-content">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <span class="fuji-hero-eyebrow">
+                    <i class="bi bi-stars me-2"></i>Nhà hàng Nhật Bản
+                </span>
+                <h1 class="fuji-hero-title">
+                    Trải nghiệm ẩm thực<br />
+                    <span class="text-fuji-accent">Nhật Bản đích thực</span>
+                </h1>
+                <p class="fuji-hero-desc">
+                    Sushi, Sashimi và những tinh hoa ẩm thực Nhật Bản được
+                    chế biến bởi đầu bếp truyền thống – phục vụ tận tâm
+                    trong không gian tinh tế.
+                </p>
+                <div class="fuji-hero-actions">
+                    <a asp-controller="Booking" asp-action="Create"
+                       class="btn btn-fuji-primary btn-lg px-5 py-3">
+                        <i class="bi bi-calendar-check me-2"></i>Đặt bàn ngay
+                    </a>
+                    <a asp-controller="Menu" asp-action="Index"
+                       class="btn btn-fuji-outline btn-lg px-5 py-3">
+                        <i class="bi bi-book me-2"></i>Xem thực đơn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="fuji-hero-scroll">
+        <i class="bi bi-chevron-double-down"></i>
+    </div>
+</section>
+
+@* ═══════════════════════════════════════════════
+     INFO STRIP
+════════════════════════════════════════════════ *@
+<section class="fuji-strip">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-md-4 fuji-strip-item">
+                <i class="bi bi-clock fuji-strip-icon"></i>
+                <div>
+                    <div class="fuji-strip-label">Giờ mở cửa</div>
+                    <div class="fuji-strip-value">@Model.OpenTime – @Model.CloseTime</div>
+                </div>
+            </div>
+            <div class="col-md-4 fuji-strip-item fuji-strip-center">
+                <i class="bi bi-geo-alt fuji-strip-icon"></i>
+                <div>
+                    <div class="fuji-strip-label">Địa chỉ</div>
+                    <div class="fuji-strip-value">@Model.Address</div>
+                </div>
+            </div>
+            <div class="col-md-4 fuji-strip-item">
+                <i class="bi bi-telephone fuji-strip-icon"></i>
+                <div>
+                    <div class="fuji-strip-label">Đặt bàn qua điện thoại</div>
+                    <div class="fuji-strip-value">@Model.Phone</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ═══════════════════════════════════════════════
+     FEATURES SECTION
+════════════════════════════════════════════════ *@
+<section class="fuji-section">
+    <div class="container">
+        <div class="fuji-section-header text-center">
+            <span class="fuji-section-eyebrow">Tại sao chọn chúng tôi</span>
+            <h2 class="fuji-section-title">Điều làm nên Fuji Restaurant</h2>
+        </div>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="fuji-feature-card">
+                    <div class="fuji-feature-icon">
+                        <i class="bi bi-award"></i>
+                    </div>
+                    <h5 class="fuji-feature-title">Nguyên liệu tươi sống</h5>
+                    <p class="fuji-feature-desc">
+                        Hải sản được nhập khẩu trực tiếp mỗi ngày, đảm bảo
+                        độ tươi ngon và an toàn thực phẩm tuyệt đối.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fuji-feature-card fuji-feature-card--highlight">
+                    <div class="fuji-feature-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <h5 class="fuji-feature-title">Đầu bếp Nhật Bản</h5>
+                    <p class="fuji-feature-desc">
+                        Đội ngũ đầu bếp được đào tạo tại Nhật Bản, mang đến
+                        hương vị truyền thống chính hiệu đến từng miếng cắt.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fuji-feature-card">
+                    <div class="fuji-feature-icon">
+                        <i class="bi bi-gem"></i>
+                    </div>
+                    <h5 class="fuji-feature-title">Không gian tinh tế</h5>
+                    <p class="fuji-feature-desc">
+                        Thiết kế theo phong cách Nhật Bản hiện đại, không gian
+                        yên tĩnh và ấm cúng phù hợp cho mọi dịp đặc biệt.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ═══════════════════════════════════════════════
+     SIGNATURE DISHES
+════════════════════════════════════════════════ *@
+<section class="fuji-section fuji-section--gray">
+    <div class="container">
+        <div class="fuji-section-header text-center">
+            <span class="fuji-section-eyebrow">Thực đơn nổi bật</span>
+            <h2 class="fuji-section-title">Món ăn đặc trưng</h2>
+        </div>
+        <div class="row g-4 mt-2">
+            @foreach (var dish in GetSignatureDishes())
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <div class="fuji-dish-card">
+                        <div class="fuji-dish-icon">
+                            <i class="bi @dish.Emoji"></i>
+                        </div>
+                        <h6 class="fuji-dish-name">@dish.Name</h6>
+                        <p class="fuji-dish-desc">@dish.Desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a asp-controller="Menu" asp-action="Index"
+               class="btn btn-fuji-primary px-5">
+                <i class="bi bi-book me-2"></i>Xem thực đơn đầy đủ
+            </a>
+        </div>
+    </div>
+</section>
+
+@* ═══════════════════════════════════════════════
+     BOOKING CTA SECTION
+════════════════════════════════════════════════ *@
+<section class="fuji-cta">
+    <div class="fuji-cta-overlay"></div>
+    <div class="container fuji-cta-content text-center">
+        <h2 class="fuji-cta-title">Sẵn sàng cho một bữa tối hoàn hảo?</h2>
+        <p class="fuji-cta-desc">
+            Đặt bàn ngay hôm nay để đảm bảo chỗ ngồi lý tưởng.
+            Nhận xác nhận qua SMS ngay lập tức.
+        </p>
+        <div class="fuji-hero-actions">
+            <a asp-controller="Booking" asp-action="Create"
+               class="btn btn-fuji-primary btn-lg px-5 py-3">
+                <i class="bi bi-calendar-check me-2"></i>Đặt bàn ngay
+            </a>
+            <a href="tel:@Model.Phone"
+               class="btn btn-fuji-outline btn-lg px-5 py-3">
+                <i class="bi bi-telephone me-2"></i>Gọi cho chúng tôi
+            </a>
+        </div>
+    </div>
+</section>
+
+@functions {
+    record DishItem(string Emoji, string Name, string Desc);
+
+    static IEnumerable<DishItem> GetSignatureDishes() =>
+    [
+        new("bi bi-egg-fried",    "Nigiri Sushi",  "Cơm sushi cuộn tay với hải sản tươi ngon phủ lên trên"),
+        new("bi bi-droplet",      "Sashimi Sake",  "Cá hồi Na Uy cắt lát mỏng, chấm với wasabi tươi"),
+        new("bi bi-box-seam",     "Omakase Set",   "Bộ sưu tập tinh hoa do đầu bếp chọn lọc đặc biệt"),
+        new("bi bi-star",         "Ebi Tempura",   "Tôm hùm tẩm bột chiên giòn theo chuẩn Nhật truyền thống"),
+    ];
+}

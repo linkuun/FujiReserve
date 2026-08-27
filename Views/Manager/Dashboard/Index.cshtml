@@ -1,0 +1,60 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel
+@{
+    ViewData["Title"] = "Manager Dashboard";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff d-flex align-items-start
+            justify-content-between flex-wrap gap-2">
+    <div>
+        <h1>Manager Dashboard</h1>
+        <p>@Model.TodayLabel · Cập nhật lúc <span id="lastUpdated"></span></p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-controller="Report" asp-action="Index"
+           class="btn btn-staff-outline btn-sm">
+            <i class="bi bi-bar-chart-line me-1"></i>Xem báo cáo
+        </a>
+        <a asp-controller="Timeline" asp-action="Index"
+           class="btn btn-staff-primary btn-sm">
+            <i class="bi bi-layout-wtf me-1"></i>Floor Map
+        </a>
+    </div>
+</div>
+
+<div id="dashboardContent">
+    @await Html.PartialAsync("~/Views/Manager/Dashboard/_DashboardContent.cshtml", Model)
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-manager.css" />
+}
+
+@section Scripts {
+<script>
+    function setLastUpdatedNow() {
+        var el = document.getElementById('lastUpdated');
+        if (!el) return;
+        var now = new Date();
+        el.textContent = String(now.getHours()).padStart(2, '0') + ':' +
+                          String(now.getMinutes()).padStart(2, '0');
+    }
+    setLastUpdatedNow();
+
+    function refreshDashboard() {
+        fetch('/manager/data')
+            .then(function (res) {
+                if (!res.ok) throw new Error('Refresh failed: ' + res.status);
+                return res.text();
+            })
+            .then(function (html) {
+                document.getElementById('dashboardContent').innerHTML = html;
+                setLastUpdatedNow();
+            })
+            .catch(function (err) {
+                console.warn('[ManagerDashboard] auto-refresh failed:', err);
+            });
+    }
+    setInterval(refreshDashboard, 60000);
+</script>
+}

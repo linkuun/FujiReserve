@@ -1,0 +1,68 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingCreateViewModel
+
+<form asp-controller="BookingManagement" asp-action="Create" method="post" id="createBookingForm">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Tên khách</label>
+        <input asp-for="GuestName" class="form-control" />
+        <span asp-validation-for="GuestName" class="text-danger small"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Số điện thoại</label>
+            <input asp-for="GuestPhone" class="form-control" />
+            <span asp-validation-for="GuestPhone" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Email (tuỳ chọn)</label>
+            <input asp-for="GuestEmail" class="form-control" />
+            <span asp-validation-for="GuestEmail" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Ngày đặt</label>
+            <input asp-for="BookingDate" type="date" class="form-control" />
+            <span asp-validation-for="BookingDate" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Giờ đặt</label>
+            <select asp-for="BookingSlot" class="form-select">
+                @foreach (var s in Model.AvailableSlots)
+                {
+                    <option value="@s.ToString("HH:mm")">@s.ToString("HH:mm")</option>
+                }
+            </select>
+            <span asp-validation-for="BookingSlot" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Số khách</label>
+            <input asp-for="PartySize" type="number" min="1" max="50" class="form-control" />
+            <span asp-validation-for="PartySize" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="form-text mb-3">
+        <i class="bi bi-info-circle me-1"></i>
+        Hệ thống sẽ tự động chọn bàn phù hợp (ghép bàn nếu đông khách) —
+        giống cách khách tự đặt online.
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ghi chú (tuỳ chọn)</label>
+        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-staff-outline js-create-cancel">
+            Huỷ
+        </button>
+        <button type="submit" class="btn btn-staff-primary">
+            <i class="bi bi-check-circle me-1"></i>Tạo booking
+        </button>
+    </div>
+</form>

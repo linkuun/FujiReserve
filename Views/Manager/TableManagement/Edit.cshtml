@@ -1,0 +1,121 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.TableEditViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Thêm bàn mới" : $"Sửa bàn {Model.TableName}";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="fuji-page-header-staff">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Index" class="btn btn-staff-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+        <div>
+            <h1>@(Model.IsNew ? "Thêm bàn mới" : $"Sửa bàn {Model.TableName}")</h1>
+            <p>@(Model.IsNew ? "Bàn mới sẽ được đặt trạng thái Available ngay lập tức"
+                             : "Chỉnh sửa thông tin cơ bản của bàn")</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="fuji-card">
+            <div class="fuji-card-header">
+                <h5 class="fuji-card-title">
+                    <i class="bi bi-grid-3x3"></i>
+                    Thông tin bàn
+                </h5>
+            </div>
+            <div class="fuji-card-body">
+                <form asp-action="@(Model.IsNew ? "Create" : "Edit")"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="TableId" />
+
+                    <div class="mb-3">
+                        <label asp-for="TableName" class="form-label fw-500"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-tag"></i>
+                            </span>
+                            <input asp-for="TableName"
+                                   class="form-control"
+                                   placeholder="Ví dụ: T1-D01, T2-F1..." />
+                        </div>
+                        <span asp-validation-for="TableName"
+                              class="text-danger small"></span>
+                        <div class="form-text">
+                            Quy ước: T[tầng]-[loại][số].
+                            D = đôi, F = 4 người, S = 6 người, E = 8 người.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Capacity" class="form-label fw-500"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-people"></i>
+                            </span>
+                            <input asp-for="Capacity"
+                                   class="form-control"
+                                   type="number"
+                                   min="1" max="20"
+                                   placeholder="2" />
+                            <span class="input-group-text text-muted">người</span>
+                        </div>
+                        <span asp-validation-for="Capacity"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Floor" class="form-label fw-500"></label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check fuji-radio-card flex-fill">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="Floor"
+                                       value="1"
+                                       id="floor1" />
+                                <label class="form-check-label w-100" for="floor1">
+                                    <i class="bi bi-building me-2"></i>Tầng 1
+                                </label>
+                            </div>
+                            <div class="form-check fuji-radio-card flex-fill">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="Floor"
+                                       value="2"
+                                       id="floor2" />
+                                <label class="form-check-label w-100" for="floor2">
+                                    <i class="bi bi-building-up me-2"></i>Tầng 2
+                                </label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Floor"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-staff-primary flex-fill py-2">
+                            <i class="bi bi-check-lg me-2"></i>
+                            @(Model.IsNew ? "Thêm bàn" : "Lưu thay đổi")
+                        </button>
+                        <a asp-action="Index"
+                           class="btn btn-staff-outline flex-fill py-2">
+                            Huỷ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-table-mgmt.css" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

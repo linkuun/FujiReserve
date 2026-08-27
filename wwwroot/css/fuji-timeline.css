@@ -1,0 +1,379 @@
+/* ════════════════════════════════════════════════
+   FUJI RESTAURANT – Timeline View Stylesheet
+════════════════════════════════════════════════ */
+
+/* ── Legend chips (reuse tên class cũ) ─────────── */
+.fmap-legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+}
+
+.fmap-available {
+    color: #16a34a;
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.fmap-reserved {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.fmap-seated {
+    color: #d97706;
+    background: #fffbeb;
+    border-color: #fcd34d;
+}
+
+/* ── Date navigation ────────────────────────────── */
+.tl-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tl-date-form {
+    width: 170px;
+}
+
+/* ── Timeline wrapper ───────────────────────────── */
+.tl-wrapper {
+    overflow: hidden;
+    padding: 0;
+}
+
+.tl-scroll-outer {
+    overflow-x: auto;
+    overflow-y: hidden;
+    position: relative;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+    /* Ẩn scrollbar để UX giống app timeline, vẫn scroll được */
+}
+
+.tl-scroll-outer::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tl-scroll-outer::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.tl-scroll-inner {
+    position: relative;
+    min-width: 1400px;
+    /* JS sẽ override theo config nếu cần */
+    padding-bottom: 8px;
+}
+
+/* ── Time ruler (header giờ) ────────────────────── */
+.tl-ruler {
+    position: relative;
+    height: 36px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    z-index: 5;
+    margin-left: 68px;
+}
+
+.tl-ruler-mark {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    transform: translateX(-50%);
+    /* căn giữa chữ số đúng vào mốc thời gian */
+}
+
+.tl-ruler-mark--first {
+    transform: translateX(0);
+}
+
+.tl-ruler-mark--last {
+    transform: translateX(-100%);
+}
+
+.tl-ruler-mark span {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+/* ── Tick nhỏ mỗi 5 phút (mới) ──────────────────── */
+.tl-ruler-tick {
+    position: absolute;
+    top: 26px;
+    height: 10px;
+    width: 1px;
+    background: #cbd5e1;
+}
+
+.tl-ruler-tick--major {
+    top: 20px;
+    height: 16px;
+    width: 1px;
+    background: #94a3b8;
+}
+
+/* ── Floor section label ────────────────────────── */
+.tl-floor-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    min-height: 28px;
+}
+
+.tl-floor-row-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 68px;
+    flex-shrink: 0;
+    background: #f1f5f9;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #475569;
+    box-shadow: 2px 0 6px -2px rgba(0, 0, 0, .06);
+}
+
+.tl-floor-row-track {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: .03em;
+}
+
+/* ── Table row ───────────────────────────────────── */
+.tl-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #f1f5f9;
+    min-height: 34px;
+}
+
+.tl-row:hover {
+    background: #fafbfc;
+}
+
+.tl-row-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 68px;
+    flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 6px;
+    box-shadow: 2px 0 6px -2px rgba(0, 0, 0, .06);
+}
+
+.tl-row-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+.tl-row-capacity {
+    font-size: 9px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+}
+
+.tl-row-track {
+    position: relative;
+    flex: 1;
+    min-height: 34px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.tl-row-track:hover {
+    background-color: rgba(22, 163, 74, .03);
+}
+
+.tl-row[data-occupied="true"] .tl-row-track:hover {
+    background-color: rgba(220, 38, 38, .03);
+    cursor: not-allowed;
+}
+
+/* ── Booking block ───────────────────────────────── */
+.tl-block {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+    transition: box-shadow .15s, transform .15s;
+    z-index: 2;
+}
+
+.tl-block:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    transform: translateY(-1px);
+    z-index: 4;
+}
+
+.tl-block-icon {
+    font-size: 11px;
+    flex-shrink: 0;
+    opacity: .85;
+}
+
+.tl-block-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.block-confirmed {
+    background: linear-gradient(135deg, #93c5fd, #60a5fa);
+    color: #1e3a8a;
+    border: 1px solid #3b82f6;
+}
+
+.block-seated {
+    background: linear-gradient(135deg, #fcd34d, #fbbf24);
+    color: #78350f;
+    border: 1px solid #f59e0b;
+}
+
+.block-checkedout {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border: 1px solid #34d399;
+    opacity: .75;
+}
+
+/* ── Now line (vạch đỏ) ─────────────────────────── */
+.tl-now-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dc2626;
+    z-index: 8;
+    /* phải cao hơn .tl-ruler (z-index:5), nếu không badge
+                   bị nền đặc của ruler đè mất vì badge nằm trong dải
+                   cao 36px của ruler (top:2px) */
+    pointer-events: none;
+    /* left được set bởi JS liên tục */
+}
+
+.tl-now-line::before {
+    content: '';
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: #dc2626;
+    border-radius: 50%;
+}
+
+.tl-now-badge {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* ── Tooltip ─────────────────────────────────────── */
+.tl-tooltip {
+    position: fixed;
+    background: #1e293b;
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    pointer-events: none;
+    z-index: 9999;
+    min-width: 180px;
+    max-width: 260px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .20);
+    opacity: 0;
+    transition: opacity .15s;
+}
+
+.tl-tooltip.show {
+    opacity: 1;
+}
+
+.tl-tooltip-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, .15);
+    padding-bottom: 4px;
+}
+
+.tl-tooltip-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.tl-tooltip-row i {
+    opacity: .6;
+    width: 14px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────────── */
+@media (max-width: 768px) {
+    .tl-row-label {
+        width: 72px;
+    }
+
+    .tl-ruler {
+        margin-left: 72px;
+    }
+
+    .tl-row-name {
+        font-size: 11px;
+    }
+}

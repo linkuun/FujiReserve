@@ -1,0 +1,479 @@
+/* ════════════════════════════════════════════════════
+   FUJI RESTAURANT – Public Stylesheet
+   Variables, Navbar, Hero, Sections, Footer
+════════════════════════════════════════════════════ */
+
+/* ── Variables ──────────────────────────────────── */
+:root {
+    --fuji-primary: #c0392b;
+    --fuji-primary-dark: #96281b;
+    --fuji-accent: #e8b86d;
+    --fuji-dark: #1a1a2e;
+    --fuji-dark-2: #16213e;
+    --fuji-gray-bg: #f8f6f2;
+    --fuji-text: #2d2d2d;
+    --fuji-text-muted: #6c757d;
+    --fuji-navbar-height: 72px;
+    --fuji-transition: .25s ease;
+    --fuji-radius-lg: 16px;
+    --fuji-radius-md: 10px;
+    --fuji-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+    --fuji-shadow-hover: 0 8px 40px rgba(0, 0, 0, .14);
+}
+
+/* ── Base ───────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--fuji-text);
+    padding-top: var(--fuji-navbar-height);
+}
+
+.text-fuji {
+    color: var(--fuji-primary) !important;
+}
+
+.text-fuji-accent {
+    color: var(--fuji-accent) !important;
+}
+
+/* ── Buttons ────────────────────────────────────── */
+.btn-fuji-primary {
+    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
+    border: none;
+    color: #fff;
+    border-radius: var(--fuji-radius-md);
+    font-weight: 500;
+    transition: opacity var(--fuji-transition), transform var(--fuji-transition);
+}
+
+.btn-fuji-primary:hover {
+    color: #fff;
+    opacity: .9;
+    transform: translateY(-2px);
+}
+
+.btn-fuji-primary:active {
+    transform: translateY(0);
+}
+
+.btn-fuji-outline {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, .65);
+    color: #fff;
+    border-radius: var(--fuji-radius-md);
+    font-weight: 500;
+    transition: all var(--fuji-transition);
+}
+
+.btn-fuji-outline:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border-color: #fff;
+}
+
+/* ── Navbar ─────────────────────────────────────── */
+.fuji-navbar {
+    height: var(--fuji-navbar-height);
+    background: rgba(26, 26, 46, .92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    transition: background var(--fuji-transition), box-shadow var(--fuji-transition);
+}
+
+.fuji-navbar.scrolled {
+    background: rgba(26, 26, 46, .98);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, .25);
+}
+
+.fuji-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.fuji-brand-icon {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.fuji-brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.3px;
+}
+
+.fuji-nav-link {
+    color: rgba(255, 255, 255, .8) !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 14px !important;
+    border-radius: 8px;
+    transition: color var(--fuji-transition), background var(--fuji-transition);
+}
+
+.fuji-nav-link:hover {
+    color: #fff !important;
+    background: rgba(255, 255, 255, .08);
+}
+
+/* ── Hero ───────────────────────────────────────── */
+.fuji-hero {
+    position: relative;
+    min-height: calc(100vh - var(--fuji-navbar-height));
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.fuji-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%),
+        center/cover no-repeat;
+    background-blend-mode: multiply;
+}
+
+.fuji-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+            rgba(26, 26, 46, .3) 0%,
+            rgba(26, 26, 46, .6) 100%);
+    z-index: 1;
+}
+
+.fuji-hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 80px 0;
+}
+
+.fuji-hero-eyebrow {
+    display: inline-block;
+    background: rgba(232, 184, 109, .15);
+    border: 1px solid rgba(232, 184, 109, .4);
+    color: var(--fuji-accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+}
+
+.fuji-hero-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+    margin-bottom: 20px;
+}
+
+.fuji-hero-desc {
+    font-size: 17px;
+    color: rgba(255, 255, 255, .75);
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 36px;
+}
+
+.fuji-hero-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.fuji-hero-scroll {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: rgba(255, 255, 255, .45);
+    font-size: 20px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    50% {
+        transform: translateX(-50%) translateY(8px);
+    }
+}
+
+/* ── Info Strip ─────────────────────────────────── */
+.fuji-strip {
+    background: var(--fuji-dark);
+    padding: 0;
+}
+
+.fuji-strip-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 32px;
+    border-right: 1px solid rgba(255, 255, 255, .07);
+}
+
+.fuji-strip-item:last-child {
+    border-right: none;
+}
+
+.fuji-strip-center {
+    border-left: 1px solid rgba(255, 255, 255, .07);
+    border-right: 1px solid rgba(255, 255, 255, .07);
+}
+
+.fuji-strip-icon {
+    font-size: 28px;
+    color: var(--fuji-accent);
+    flex-shrink: 0;
+}
+
+.fuji-strip-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: rgba(255, 255, 255, .45);
+    margin-bottom: 2px;
+}
+
+.fuji-strip-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ── Sub-page Header (About, Menu, v.v.) ────────── */
+.fuji-page-header {
+    position: relative;
+    padding: 120px 0 72px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    overflow: hidden;
+}
+
+.fuji-page-header-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .25);
+}
+
+.fuji-page-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.fuji-page-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.5px;
+    margin: 8px 0;
+}
+
+.fuji-page-subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, .65);
+    margin: 0;
+}
+
+/* ── Generic Section ────────────────────────────── */
+.fuji-section {
+    padding: 96px 0;
+}
+
+.fuji-section--gray {
+    background: var(--fuji-gray-bg);
+}
+
+.fuji-section-eyebrow {
+    display: inline-block;
+    color: var(--fuji-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.fuji-section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: var(--fuji-dark);
+    letter-spacing: -.3px;
+    margin-bottom: 0;
+}
+
+.fuji-section-header {
+    margin-bottom: 8px;
+}
+
+/* ── Feature Cards ──────────────────────────────── */
+.fuji-feature-card {
+    background: #fff;
+    border: 1px solid #eeebe5;
+    border-radius: var(--fuji-radius-lg);
+    padding: 36px 28px;
+    height: 100%;
+    text-align: center;
+    transition: box-shadow var(--fuji-transition), transform var(--fuji-transition);
+}
+
+.fuji-feature-card:hover {
+    box-shadow: var(--fuji-shadow-hover);
+    transform: translateY(-4px);
+}
+
+.fuji-feature-card--highlight {
+    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
+    border-color: transparent;
+}
+
+.fuji-feature-card--highlight .fuji-feature-icon,
+.fuji-feature-card--highlight .fuji-feature-title,
+.fuji-feature-card--highlight .fuji-feature-desc {
+    color: #fff;
+}
+
+.fuji-feature-icon {
+    font-size: 40px;
+    color: var(--fuji-primary);
+    margin-bottom: 20px;
+    display: block;
+}
+
+.fuji-feature-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fuji-dark);
+    margin-bottom: 12px;
+}
+
+.fuji-feature-desc {
+    font-size: 14px;
+    color: var(--fuji-text-muted);
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* ── Dish Cards ─────────────────────────────────── */
+.fuji-dish-card {
+    background: #fff;
+    border: 1px solid #eeebe5;
+    border-radius: var(--fuji-radius-lg);
+    padding: 32px 20px;
+    text-align: center;
+    height: 100%;
+    transition: box-shadow var(--fuji-transition), transform var(--fuji-transition);
+}
+
+.fuji-dish-card:hover {
+    box-shadow: var(--fuji-shadow-hover);
+    transform: translateY(-4px);
+}
+
+.fuji-dish-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #fdf0ee, #fae0dc);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+    color: var(--fuji-primary);
+}
+
+.fuji-dish-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--fuji-dark);
+    margin-bottom: 8px;
+}
+
+.fuji-dish-desc {
+    font-size: 13px;
+    color: var(--fuji-text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ── CTA Section ────────────────────────────────── */
+.fuji-cta {
+    position: relative;
+    padding: 100px 0;
+    background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+    overflow: hidden;
+}
+
+.fuji-cta-overlay {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.fuji-cta-content {
+    position: relative;
+    z-index: 1;
+}
+
+.fuji-cta-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+}
+
+.fuji-cta-desc {
+    font-size: 16px;
+    color: rgba(255, 255, 255, .7);
+    max-width: 520px;
+    margin: 0 auto 36px;
+    line-height: 1.7;
+}
+
+/* ── Footer ─────────────────────────────────────── */
+.fuji-footer {
+    background: var(--fuji-dark);
+    padding: 64px 0 32px;
+}
+
+.fuji-footer-brand {
+    display: flex;
+    align-items: center;
+}
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 768px) {
+    .fuji-strip-item {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .fuji-strip-center {
+        border-left: none;
+    }
+
+    .fuji-hero-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .fuji-hero-actions .btn {
+        width: 100%;
+        max-width: 320px;
+    }
+}
