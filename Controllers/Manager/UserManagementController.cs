@@ -29,11 +29,13 @@ public class UserManagementController : Controller
     }
 
     // GET /usermanagement/create
+    // GET /usermanagement/create – chỉ phục vụ AJAX cho popup tạo tài khoản
     public IActionResult Create()
     {
-        ViewData["Title"] = "Tạo tài khoản mới";
-        return View("~/Views/Manager/UserManagement/Create.cshtml",
-            new CreateUserViewModel());
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/UserManagement/_CreateFormPartial.cshtml", new CreateUserViewModel());
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /usermanagement/create
@@ -41,23 +43,67 @@ public class UserManagementController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateUserViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            ViewData["Title"] = "Tạo tài khoản mới";
-            return View("~/Views/Manager/UserManagement/Create.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/UserManagement/_CreateFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _userService.CreateUserAsync(vm);
-            TempData["Success"] =
-                $"Đã tạo tài khoản '{vm.Username}' thành công.";
+            if (isAjax) return Json(new { success = true });
+
+            TempData["Success"] = $"Đã tạo tài khoản '{vm.Username}' thành công.";
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            ViewData["Title"] = "Tạo tài khoản mới";
-            return View("~/Views/Manager/UserManagement/Create.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/UserManagement/_CreateFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    // GET /usermanagement/edit/5 – chỉ phục vụ AJAX cho popup chỉnh sửa
+    public async Task<IActionResult> Edit(int id)
+    {
+        var vm = await _userService.GetEditViewModelAsync(id);
+        if (vm is null) return NotFound();
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/UserManagement/_EditFormPartial.cshtml", vm);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST /usermanagement/edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(EditUserViewModel vm)
+    {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
+        if (!ModelState.IsValid)
+        {
+            if (isAjax) return PartialView("~/Views/Manager/UserManagement/_EditFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            await _userService.UpdateUserAsync(vm, CurrentUserId);
+            if (isAjax) return Json(new { success = true });
+            TempData["Success"] = "Đã cập nhật tài khoản.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 

@@ -6,9 +6,9 @@
     'use strict';
 
     function bindToggle(btnId, inputId, iconId) {
-        var btn   = document.getElementById(btnId);
+        var btn = document.getElementById(btnId);
         var input = document.getElementById(inputId);
-        var icon  = document.getElementById(iconId);
+        var icon = document.getElementById(iconId);
         if (!btn || !input || !icon) return;
 
         btn.addEventListener('click', function () {
@@ -22,10 +22,7 @@
         });
     }
 
-    // Create user page
-    bindToggle('togglePwd',    'passwordInput', 'eyeIcon');
-
     // Reset password page
-    bindToggle('toggleNewPwd', 'newPwdInput',   'eyeIconNew');
+    bindToggle('toggleNewPwd', 'newPwdInput', 'eyeIconNew');
 
 }());

@@ -1,0 +1,139 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.MenuItemEditViewModel
+
+<div class="mm-head">
+    <div class="mm-head-title">
+        <span class="mm-icon-badge"><i class="bi bi-@(Model.IsNew ? "plus-circle" : "pencil")"></i></span>
+        @(Model.IsNew ? "Thêm món ăn" : $"Sửa món {Model.Name}")
+    </div>
+    <button type="button" class="mm-head-close" id="btnCloseItemModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form id="itemForm"
+      asp-controller="MenuManagement"
+      asp-action="@(Model.IsNew ? "CreateItem" : "EditItem")"
+      method="post"
+      enctype="multipart/form-data"
+      class="mm-form-body">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MenuItemId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mm-form-cols">
+
+        @* ── Cột trái: thông tin chính ── *@
+        <div class="mm-col">
+            <div class="mm-field">
+                <label class="mm-field-label">Tên món ăn</label>
+                <div class="mm-input-wrap">
+                    <i class="bi bi-egg-fried mm-field-icon"></i>
+                    <input asp-for="Name" placeholder="Ví dụ: Gỏi cuốn tôm thịt" />
+                </div>
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mm-row-2">
+                <div class="mm-field">
+                    <label class="mm-field-label">Danh mục</label>
+                    <div class="gz-select-wrap" data-select>
+                        <input type="hidden" asp-for="CategoryId" id="categoryIdHidden" />
+                        <button type="button" class="gz-select-btn">
+                            <i class="bi bi-folder2 gz-select-icon"></i>
+                            <span class="gz-select-value">
+                                @(Model.Categories.FirstOrDefault(c => c.CategoryId == Model.CategoryId)?.CategoryName ?? "Chọn danh mục")
+                            </span>
+                            <i class="bi bi-chevron-down gz-select-caret"></i>
+                        </button>
+                        <div class="gz-select-list">
+                            @foreach (var c in Model.Categories)
+                            {
+                                <div class="gz-select-option @(c.CategoryId == Model.CategoryId ? "is-selected" : "")"
+                                     data-value="@c.CategoryId">@c.CategoryName</div>
+                            }
+                        </div>
+                    </div>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+
+                <div class="mm-field">
+                    <label class="mm-field-label">Giá (VNĐ)</label>
+                    <div class="mm-input-wrap">
+                        <i class="bi bi-cash mm-field-icon"></i>
+                        <input type="number" name="Price" id="Price" min="0" step="1000"
+                               value="@(Model.Price == 0 ? "" : Model.Price.ToString())"
+                               placeholder="85000" />
+                        <span class="mm-unit-suffix">₫</span>
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mm-field mb-0">
+                <label class="mm-field-label">Mô tả (tuỳ chọn)</label>
+                <div class="mm-textarea-wrap">
+                    <textarea asp-for="Description" rows="4" placeholder="Mô tả ngắn về món ăn..."></textarea>
+                </div>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+        </div>
+
+        @* ── Cột phải: hiển thị + ảnh ── *@
+        <div class="mm-col">
+            <div class="mm-field">
+                <label class="mm-field-label">Hiển thị</label>
+                <div class="mm-visibility-row">
+                    <div class="form-check fuji-radio-card">
+                        <input class="form-check-input" type="radio" asp-for="IsVisible" value="true" id="mmItemVisTrue" />
+                        <label class="form-check-label w-100" for="mmItemVisTrue">
+                            <i class="bi bi-eye me-2"></i>Hiển thị
+                        </label>
+                    </div>
+                    <div class="form-check fuji-radio-card">
+                        <input class="form-check-input" type="radio" asp-for="IsVisible" value="false" id="mmItemVisFalse" />
+                        <label class="form-check-label w-100" for="mmItemVisFalse">
+                            <i class="bi bi-eye-slash me-2"></i>Ẩn
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mm-field mb-0">
+                <label class="mm-field-label">Ảnh món ăn (tuỳ chọn)</label>
+
+                @if (!string.IsNullOrEmpty(Model.ExistingImage))
+                {
+                    <div class="mm-img-preview mb-2">
+                        <img src="@Model.ExistingImage" alt="Ảnh hiện tại" id="imgPreview" />
+                        <span class="mm-img-label">Ảnh hiện tại</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="mm-img-preview mb-2 mm-img-placeholder">
+                        <img src="" alt="" id="imgPreview" style="display:none" />
+                        <i class="bi bi-card-image" id="imgPlaceholderIcon"></i>
+                        <span class="mm-img-label" id="imgPlaceholderText">Chưa có ảnh</span>
+                    </div>
+                }
+
+                <div class="mm-upload-row">
+                    <label class="mm-upload-btn" for="imageFileInput">
+                        <i class="bi bi-upload"></i>Chọn ảnh
+                    </label>
+                    <span class="mm-upload-hint">JPG, PNG, WebP · Tối đa 5MB</span>
+                </div>
+                <input type="file" asp-for="ImageFile" accept="image/jpeg,image/png,image/webp"
+                       id="imageFileInput" style="display:none" />
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mm-btn-row">
+        <button type="button" class="mm-btn-cancel" id="btnCancelItemForm">Huỷ</button>
+        <button type="submit" class="mm-btn-submit">
+            <i class="bi bi-check-circle"></i>@(Model.IsNew ? "Thêm món" : "Lưu thay đổi")
+        </button>
+    </div>
+</form>

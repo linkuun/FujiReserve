@@ -1,0 +1,111 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingEditViewModel
+
+<div class="cb-head">
+    <div class="cb-head-title">
+        <span class="cb-icon-badge"><i class="bi bi-pencil-square"></i></span>
+        Chỉnh sửa Booking #@Model.BookingId.ToString("D4")
+    </div>
+    <button type="button" class="cb-head-close" id="btnCloseEditModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form id="editBookingForm" class="cb-body" asp-controller="BookingManagement" asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="BookingId" />
+
+    <div class="cb-row-2">
+        <div class="cb-field">
+            <label class="cb-label">Tên khách</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-person cb-field-icon"></i>
+                <input asp-for="GuestName" />
+            </div>
+            <span asp-validation-for="GuestName" class="text-danger small"></span>
+        </div>
+        <div class="cb-field">
+            <label class="cb-label">Số điện thoại</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-telephone cb-field-icon"></i>
+                <input asp-for="GuestPhone" type="tel" />
+            </div>
+            <span asp-validation-for="GuestPhone" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="cb-row-2">
+        <div class="cb-field">
+            <label class="cb-label">Email</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-envelope cb-field-icon"></i>
+                <input asp-for="GuestEmail" type="email" />
+            </div>
+            <span asp-validation-for="GuestEmail" class="text-danger small"></span>
+        </div>
+        <div class="cb-field">
+            <label class="cb-label">Số khách</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-people cb-field-icon"></i>
+                <input asp-for="PartySize" type="number" min="1" max="100" />
+            </div>
+            <span asp-validation-for="PartySize" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="cb-row-2">
+        <div class="cb-field">
+            <label class="cb-label">Ngày đặt</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-calendar3 cb-field-icon"></i>
+                <input asp-for="BookingDate" type="date" />
+            </div>
+            <span asp-validation-for="BookingDate" class="text-danger small"></span>
+        </div>
+        <div class="cb-field">
+            <label class="cb-label">Giờ đặt</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-clock cb-field-icon"></i>
+                <select asp-for="BookingSlot">
+                    @foreach (var slot in Model.AvailableSlots)
+                    {
+                        <option value="@slot.ToString("HH:mm:ss")" selected="@(slot == Model.BookingSlot)">
+                            @slot.ToString("HH:mm")
+                        </option>
+                    }
+                </select>
+            </div>
+            <span asp-validation-for="BookingSlot" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="cb-field">
+        <label class="cb-label">Bàn</label>
+        <div class="cb-input-wrap">
+            <i class="bi bi-grid-3x3-gap cb-field-icon"></i>
+            <select asp-for="TableId">
+                @foreach (var t in Model.AvailableTables)
+                {
+                    <option value="@t.TableId" selected="@(t.TableId == Model.TableId)">
+                        @t.Display
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="cb-field">
+        <label class="cb-label">Ghi chú <span class="cb-opt">(tuỳ chọn)</span></label>
+        <div class="cb-input-wrap">
+            <i class="bi bi-chat-left-text cb-field-icon"></i>
+            <textarea asp-for="Notes" rows="3"></textarea>
+        </div>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+
+    <div class="cb-btn-row">
+        <button type="button" class="cb-btn-cancel" id="btnCancelEdit">Huỷ</button>
+        <button type="submit" class="cb-btn-submit">
+            <i class="bi bi-check-circle"></i>Lưu thay đổi
+        </button>
+    </div>
+</form>

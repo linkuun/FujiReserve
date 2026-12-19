@@ -30,31 +30,37 @@ public class MenuManagementController : Controller
     // GET /menumanagement/createcategory
     public IActionResult CreateCategory()
     {
-        ViewData["Title"] = "Thêm danh mục";
-        return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml",
-            new CategoryEditViewModel());
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/MenuManagement/_CategoryFormPartial.cshtml",
+                new CategoryEditViewModel());
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /menumanagement/createcategory
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateCategory(CategoryEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            ViewData["Title"] = "Thêm danh mục";
-            return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/MenuManagement/_CategoryFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _menuService.CreateCategoryAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = $"Đã thêm danh mục '{vm.CategoryName}'.";
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            ViewData["Title"] = "Thêm danh mục";
-            return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -63,30 +69,37 @@ public class MenuManagementController : Controller
     {
         var vm = await _menuService.GetCategoryEditAsync(id);
         if (vm is null) return NotFound();
-        ViewData["Title"] = $"Sửa danh mục – {vm.CategoryName}";
-        return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml", vm);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/MenuManagement/_CategoryFormPartial.cshtml", vm);
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /menumanagement/editcategory/5
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> EditCategory(CategoryEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            ViewData["Title"] = "Sửa danh mục";
-            return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/MenuManagement/_CategoryFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _menuService.UpdateCategoryAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = "Đã cập nhật danh mục.";
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            ViewData["Title"] = "Sửa danh mục";
-            return View("~/Views/Manager/MenuManagement/CategoryEdit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -111,35 +124,41 @@ public class MenuManagementController : Controller
     // GET /menumanagement/createitem?categoryId=2
     public async Task<IActionResult> CreateItem(int? categoryId = null)
     {
-        ViewData["Title"] = "Thêm món ăn";
         var vm = await _menuService.GetItemEditAsync(null);
         if (categoryId.HasValue) vm.CategoryId = categoryId.Value;
-        return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/MenuManagement/_ItemFormPartial.cshtml", vm);
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /menumanagement/createitem
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateItem(MenuItemEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            vm.Categories = (await _menuService.GetCategoriesAsync());
-            ViewData["Title"] = "Thêm món ăn";
-            return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+            vm.Categories = await _menuService.GetCategoriesAsync();
+            if (isAjax) return PartialView("~/Views/Manager/MenuManagement/_ItemFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _menuService.CreateItemAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = $"Đã thêm món '{vm.Name}'.";
-            return RedirectToAction(nameof(Index),
-                new { categoryId = vm.CategoryId });
+            return RedirectToAction(nameof(Index), new { categoryId = vm.CategoryId });
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             vm.Categories = await _menuService.GetCategoriesAsync();
-            ViewData["Title"] = "Thêm món ăn";
-            return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -148,33 +167,39 @@ public class MenuManagementController : Controller
     {
         var vm = await _menuService.GetItemEditAsync(id);
         if (vm.MenuItemId == 0) return NotFound();
-        ViewData["Title"] = $"Sửa món – {vm.Name}";
-        return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/MenuManagement/_ItemFormPartial.cshtml", vm);
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /menumanagement/edititem/5
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> EditItem(MenuItemEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
             vm.Categories = await _menuService.GetCategoriesAsync();
-            ViewData["Title"] = "Sửa món ăn";
-            return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/MenuManagement/_ItemFormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _menuService.UpdateItemAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = "Đã cập nhật món ăn.";
-            return RedirectToAction(nameof(Index),
-                new { categoryId = vm.CategoryId });
+            return RedirectToAction(nameof(Index), new { categoryId = vm.CategoryId });
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             vm.Categories = await _menuService.GetCategoriesAsync();
-            ViewData["Title"] = "Sửa món ăn";
-            return View("~/Views/Manager/MenuManagement/ItemEdit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -208,5 +233,35 @@ public class MenuManagementController : Controller
             TempData["Error"] = ex.Message;
         }
         return RedirectToAction(nameof(Index), new { categoryId });
+    }
+
+    // POST /menumanagement/reordercategories
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReorderCategories(List<int> categoryIds)
+    {
+        try
+        {
+            await _menuService.ReorderCategoriesAsync(categoryIds);
+            return Json(new { success = true });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, error = ex.Message });
+        }
+    }
+
+    // POST /menumanagement/reorderitems
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReorderItems(int categoryId, List<int> itemIds)
+    {
+        try
+        {
+            await _menuService.ReorderItemsAsync(categoryId, itemIds);
+            return Json(new { success = true });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, error = ex.Message });
+        }
     }
 }

@@ -1,132 +1,85 @@
+@using FujiReserve.Web.Models.Enums
 @model (List<FujiReserve.Web.Models.ViewModels.Manager.TableRowDto> Tables, string Title)
 @{
     var tables = Model.Tables;
     var title  = Model.Title;
 }
 
-<div class="fuji-card mb-4">
-    <div class="fuji-card-header">
-        <h5 class="fuji-card-title">
-            <i class="bi bi-building me-1"></i>@title
-            <span class="badge bg-secondary ms-1 fw-500">@tables.Count bàn</span>
-        </h5>
-        <span class="text-muted small">
-            @tables.Count(t => t.IsActive) hoạt động
-        </span>
-    </div>
-    @if (!tables.Any())
-    {
-        <div class="fuji-empty py-4">
-            <i class="bi bi-inbox"></i>
-            <p>Chưa có bàn nào ở @title</p>
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="fuji-table">
-                <thead>
-                    <tr>
-                        <th>Tên bàn</th>
-                        <th class="text-center">Sức chứa</th>
-                        <th class="text-center">Trạng thái</th>
-                        <th class="text-center">Hiển thị</th>
-                        <th class="text-center">Booking active</th>
-                        <th class="text-end">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var t in tables)
-                    {
-                        <tr class="@(!t.IsActive ? "opacity-50" : "")">
-                            <td>
-                                <div class="fw-700">@t.TableName</div>
-                                <div class="text-muted small">Tầng @t.Floor</div>
-                            </td>
-                            <td class="text-center">
-                                <i class="bi bi-people text-muted me-1"></i>
-                                @t.Capacity người
-                            </td>
-                            <td class="text-center">
-                                <span class="fuji-status-badge @t.StatusClass">
-                                    @t.StatusLabel
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                @if (t.IsActive)
-                                {
-                                    <span class="badge text-bg-success">
-                                        <i class="bi bi-eye me-1"></i>Hiện
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge text-bg-secondary">
-                                        <i class="bi bi-eye-slash me-1"></i>Ẩn
-                                    </span>
-                                }
-                            </td>
-                            <td class="text-center">
-                                @if (t.HasActiveBooking)
-                                {
-                                    <span class="badge text-bg-warning">
-                                        <i class="bi bi-calendar-check me-1"></i>Có booking
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">—</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                <div class="d-flex gap-1 justify-content-end">
-
-                                    @* Edit *@
-                                    <a asp-action="Edit"
-                                       asp-route-id="@t.TableId"
-                                       class="btn btn-staff-outline btn-sm"
-                                       title="Chỉnh sửa">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-
-                                    @* Toggle Maintenance *@
-                                    <form asp-action="ToggleMaintenance"
-                                          asp-route-id="@t.TableId"
-                                          method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit"
-                                                class="btn btn-sm @(t.Status == FujiReserve.Web.Models.Enums.TableStatus.Maintenance
-                                                    ? "btn-warning" : "btn-staff-outline")"
-                                                title="@(t.Status == FujiReserve.Web.Models.Enums.TableStatus.Maintenance
-                                                    ? "Bỏ bảo trì" : "Đặt bảo trì")"
-                                                @(t.HasActiveBooking && t.Status != FujiReserve.Web.Models.Enums.TableStatus.Maintenance
-                                                    ? "disabled" : "")>
-                                            <i class="bi bi-tools"></i>
-                                        </button>
-                                    </form>
-
-                                    @* Toggle Active *@
-                                    <form asp-action="ToggleActive"
-                                          asp-route-id="@t.TableId"
-                                          method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit"
-                                                class="btn btn-sm @(t.IsActive
-                                                    ? "btn-staff-outline"
-                                                    : "btn-success")"
-                                                title="@(t.IsActive ? "Ẩn bàn" : "Hiện bàn")"
-                                                @(t.HasActiveBooking && t.IsActive
-                                                    ? "disabled" : "")>
-                                            <i class="bi bi-@(t.IsActive ? "eye-slash" : "eye")"></i>
-                                        </button>
-                                    </form>
-
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+<div class="tm-section-title">
+    <span class="tm-section-badge"><i class="bi bi-building"></i></span>
+    @title
+    <span class="tm-section-count">@tables.Count bàn</span>
 </div>
+
+@if (!tables.Any())
+{
+    <div class="tm-empty">
+        <i class="bi bi-inbox"></i>
+        <span>Chưa có bàn nào ở @title</span>
+    </div>
+}
+else
+{
+    <div class="tm-grid" data-floor="@tables[0].Floor">
+        @foreach (var t in tables)
+        {
+            var toneClass = t.Status switch
+            {
+                TableStatus.Available   => "tone-available",
+                TableStatus.Reserved    => "tone-reserved",
+                TableStatus.Seated      => "tone-seated",
+                TableStatus.Maintenance => "tone-maintenance",
+                _                       => "tone-available"
+            };
+            var canToggleMaintenance = !(t.HasActiveBooking && t.Status != TableStatus.Maintenance);
+            var canToggleActive      = !(t.HasActiveBooking && t.IsActive);
+
+            <div class="tm-card @toneClass @(!t.IsActive ? "inactive" : "")" draggable="true" data-id="@t.TableId">
+                <div class="tm-card-top">
+                    <div>
+                        <div class="tm-name">@t.TableName</div>
+                        <div class="tm-cap"><i class="bi bi-people"></i>@t.Capacity người</div>
+                    </div>
+                    <button type="button" class="tm-action-btn js-open-edit-table" data-id="@t.TableId" title="Chỉnh sửa">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </div>
+
+                <div class="tm-status-row">
+                    <div class="tm-status-label">@t.StatusLabel</div>
+                    @if (t.HasActiveBooking)
+                    {
+                        <div class="tm-booking-flag"><i class="bi bi-calendar-check"></i>Có booking</div>
+                    }
+                </div>
+
+                <div class="tm-actions">
+                    <form asp-action="ToggleMaintenance" asp-route-id="@t.TableId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="tm-action-btn @(t.Status == TableStatus.Maintenance ? "is-on" : "")"
+                                title="@(t.Status == TableStatus.Maintenance ? "Bỏ bảo trì" : "Đặt bảo trì")"
+                                @(canToggleMaintenance ? "" : "disabled")>
+                            <i class="bi bi-tools"></i>
+                        </button>
+                    </form>
+                    <form asp-action="ToggleActive" asp-route-id="@t.TableId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="tm-action-btn @(!t.IsActive ? "is-on" : "")"
+                                title="@(t.IsActive ? "Ẩn bàn" : "Hiện bàn")"
+                                @(canToggleActive ? "" : "disabled")>
+                            <i class="bi bi-@(t.IsActive ? "eye-slash" : "eye")"></i>
+                        </button>
+                    </form>
+                    <form asp-action="Delete" asp-route-id="@t.TableId" method="post"
+                          class="js-confirm-form"
+                          data-confirm-msg="Xoá bàn @t.TableName? Hành động này không thể hoàn tác.">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="tm-action-btn" title="Xoá bàn">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

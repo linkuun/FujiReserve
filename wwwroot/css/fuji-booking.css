@@ -1,185 +1,541 @@
-/* ════════════════════════════════════════════
-   FUJI RESTAURANT – Booking & Confirmation
-════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   FUJI RESTAURANT — Trang Đặt bàn + Xác nhận (nền đen, ảnh sấy khói)
+   Bố cục: [cột trái: chữ Hán + ghi chú] [ảnh giữa] [form phải] + dải thông tin ở đáy
+════════════════════════════════════════════════════════════ */
 
-/* ── Booking Card ───────────────────────── */
-.fuji-booking-card {
-    background: #fff;
-    border: 1px solid #eeebe5;
-    border-radius: 16px;
+.fx-book {
+    position: relative;
+    min-height: 100vh;
     overflow: hidden;
-    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    padding: calc(var(--fx-nav-h) + 6px) 0 clamp(96px, 15vh, 130px);
 }
 
-.fuji-booking-card-header {
+.fx-book::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 38% 45%, rgba(40, 70, 100, .3), transparent 60%);
+    pointer-events: none;
+}
+
+.fx-book-photo {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 19%;
+    width: min(560px, 40vw);
+    background-size: cover;
+    background-position: center 52%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+    pointer-events: none;
+}
+
+.fx-book-inner {
+    position: relative;
+    z-index: 3;
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 24px 28px;
-    background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
-    color: #fff;
+    align-items: flex-start;
+    gap: 40px;
 }
-.fuji-booking-header-icon {
-    font-size: 32px;
-    color: #e8b86d;
-    flex-shrink: 0;
+
+/* ── Cột trái ── */
+.fx-book-side {
+    position: relative;
+    flex: 0 0 280px;
+    padding-top: clamp(4px, 2vh, 20px);
 }
-.fuji-booking-card-title {
-    font-size: 17px;
-    font-weight: 700;
-    margin: 0 0 2px;
-    color: #fff;
+
+.fx-book-kanji span {
+    display: block;
+    font-family: var(--fx-jp);
+    font-weight: 900;
+    font-size: clamp(80px, 14vh, 150px);
+    line-height: 1.02;
+    letter-spacing: .02em;
 }
-.fuji-booking-card-subtitle {
-    font-size: 13px;
-    color: rgba(255,255,255,.65);
+
+.fx-book-kanji span:last-child {
+    color: var(--fx-red-text);
+}
+
+.fx-book-vk {
+    position: absolute;
+    left: clamp(130px, 21vh, 215px);
+    top: 28px;
+    writing-mode: vertical-rl;
+    font-family: var(--fx-jp);
+    font-weight: 500;
+    font-size: clamp(20px, 3.2vh, 26px);
+    letter-spacing: .35em;
+    color: var(--fx-cream-2);
+}
+
+.fx-book-quote {
+    margin-top: clamp(14px, 3vh, 36px);
+}
+
+.fx-book-quote .jp {
+    font-family: var(--fx-jp);
+    font-weight: 500;
+    font-size: 21px;
+    letter-spacing: .14em;
+    color: var(--fx-cream-2);
+}
+
+.fx-book-quote i {
+    display: block;
+    width: 36px;
+    height: 2px;
+    background: var(--fx-red);
+    margin: 14px 0;
+}
+
+.fx-book-quote p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(255, 248, 230, .76);
     margin: 0;
 }
 
-/* ── Form Sections ──────────────────────── */
-.fuji-form-section {
-    padding: 24px 28px;
-    border-bottom: 1px solid #f0ede6;
+.fx-book-notes {
+    list-style: none;
+    padding: 0;
+    margin: clamp(14px, 3vh, 30px) 0 0;
+    width: 250px;
 }
-.fuji-form-section--last { border-bottom: none; }
 
-.fuji-form-section-title {
+.fx-book-notes li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(8px, 1.6vh, 14px) 0;
+    border-top: 1px solid rgba(255, 248, 230, .14);
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 248, 230, .85);
+}
+
+.fx-book-notes i {
+    color: var(--fx-red-soft);
+    font-size: 18px;
+}
+
+/* ── Form ── */
+.fx-book-form {
+    margin-left: auto;
+    width: min(620px, 100%);
+}
+
+.fx-card {
+    margin-top: clamp(10px, 2vh, 22px);
+    padding: clamp(14px, 2.6vh, 26px) clamp(18px, 2.4vw, 30px);
+    background: rgba(8, 12, 16, .8);
+    border: 1px solid rgba(255, 248, 230, .14);
+    border-radius: 24px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.fx-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+}
+
+.fx-field {
+    margin-bottom: clamp(8px, 1.6vh, 16px);
+}
+
+.fx-label {
+    display: block;
+    margin-bottom: clamp(4px, .9vh, 8px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255, 248, 230, .6);
+}
+
+.fx-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: clamp(40px, 6.4vh, 52px);
+    padding: 0 16px;
+    background: var(--fx-surface-2);
+    border: 1px solid rgba(255, 248, 230, .15);
+    border-radius: 14px;
+    transition: border-color .2s ease, opacity .2s ease;
+}
+
+.fx-input:focus-within {
+    border-color: var(--fx-red-soft);
+}
+
+.fx-input>i {
+    color: rgba(232, 119, 106, .9);
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.fx-input input,
+.fx-input select,
+.fx-input textarea {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--fx-cream);
+    font-family: var(--fx-sans);
+    font-size: 15px;
+}
+
+.fx-input input::placeholder,
+.fx-input textarea::placeholder {
+    color: rgba(255, 248, 230, .4);
+}
+
+/* dropdown giờ */
+.fx-input--select select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-right: 22px;
+}
+
+.fx-input--select select option {
+    background: #181818;
+    color: var(--fx-cream);
+}
+
+.fx-chev {
+    position: absolute;
+    right: 16px;
+    font-size: 14px !important;
+    color: rgba(255, 248, 230, .7) !important;
+    pointer-events: none;
+}
+
+.fx-input--area {
+    height: auto;
+    align-items: flex-start;
+    padding-top: clamp(9px, 1.6vh, 15px);
+}
+
+.fx-input--area textarea {
+    height: auto;
+    min-height: clamp(36px, 6vh, 64px);
+    resize: vertical;
+}
+
+.fx-input.is-disabled {
+    opacity: .45;
+}
+
+.fx-input input:disabled {
+    cursor: not-allowed;
+}
+
+.fx-label-hint {
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fx-red-soft);
+}
+
+.fx-err {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #ff8a7a;
+}
+
+.fx-count {
+    text-align: right;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--fx-faint);
+}
+
+.fx-hint {
+    margin: -4px 0 10px;
+    font-size: 13px;
+    color: var(--fx-faint);
+}
+
+.fx-hint--warn {
+    color: #f3b36b;
+}
+
+.fx-alert {
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 14px;
+}
+
+.fx-alert--danger {
+    background: rgba(192, 57, 43, .16);
+    border: 1px solid rgba(232, 119, 106, .5);
+    color: var(--fx-cream);
+}
+
+.fx-sms {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1a1a2e;
-    margin-bottom: 16px;
+    margin: clamp(10px, 2vh, 22px) 0 clamp(8px, 1.4vh, 14px);
+    font-size: 13px;
+    color: rgba(255, 248, 230, .75);
 }
 
-.fuji-step-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #c0392b, #96281b);
-    color: #fff;
+.fx-sms i {
+    color: var(--fx-red-soft);
+    font-size: 16px;
+}
+
+.fx-submit {
+    min-height: clamp(44px, 7vh, 56px);
+}
+
+/* ── Dải thông tin ở đáy ── */
+.fx-book-strip-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    z-index: 4;
+}
+
+.fx-book-strip {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 248, 230, .14);
+    font-size: 14px;
+}
+
+.fx-book-strip .jp {
+    display: inline-block;
+    margin-right: 14px;
+    font-family: var(--fx-jp);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 500;
+    letter-spacing: .3em;
+    color: var(--fx-red-soft);
+}
+
+/* ── Ô ngày: dùng lịch mặc định của trình duyệt, chỉ cho tối màu ── */
+.fx-input input[type=date] {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.fx-input input[type=date]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .75;
+}
+
+.fx-input select {
+    color-scheme: dark;
+}
+
+/* ── Chrome tự điền / dán từ gợi ý: giữ nền tối, không bị trắng ── */
+.fx-input input:-webkit-autofill,
+.fx-input input:-webkit-autofill:hover,
+.fx-input input:-webkit-autofill:focus,
+.fx-input input:autofill,
+.fx-input textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--fx-cream);
+    caret-color: var(--fx-cream);
+    -webkit-box-shadow: 0 0 0 1000px var(--fx-surface-2) inset;
+    box-shadow: 0 0 0 1000px var(--fx-surface-2) inset;
+    transition: background-color 99999s ease-in-out 0s;
+}
+
+/* ── Số người: bỏ nút lên/xuống mặc định, thay bằng nút − / + tròn ── */
+.fx-input input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.fx-input input[type=number]::-webkit-inner-spin-button,
+.fx-input input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.fx-input--stepper {
+    padding-right: 8px;
+    gap: 12px;
+}
+
+.fx-step {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-}
-
-/* ── Input styles ───────────────────────── */
-.input-group-text {
-    background: #f8f6f2;
-    border-right: none;
-    color: #6c757d;
-}
-.input-group .form-control,
-.input-group .form-select {
-    border-left: none;
-}
-.form-control:focus,
-.form-select:focus {
-    border-color: #c0392b;
-    box-shadow: 0 0 0 3px rgba(192,57,43,.10);
-}
-.input-group:focus-within .input-group-text {
-    border-color: #c0392b;
-}
-
-/* ── Submit area ────────────────────────── */
-.fuji-booking-submit {
-    padding: 20px 28px 28px;
-}
-.text-fuji { color: #c0392b !important; }
-
-/* ── Info notes ─────────────────────────── */
-.fuji-booking-info {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.fuji-booking-info-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: #6c757d;
-    padding: 10px 14px;
-    background: #f8f6f2;
-    border-radius: 8px;
-    border: 1px solid #eeebe5;
-}
-.fuji-booking-info-item i { font-size: 16px; flex-shrink: 0; }
-
-/* ── Confirmation Card ──────────────────── */
-.fuji-confirm-card {
-    background: #fff;
-    border: 1px solid #eeebe5;
-    border-radius: 16px;
-    padding: 40px 36px;
-    text-align: center;
-    box-shadow: 0 4px 24px rgba(0,0,0,.06);
-}
-
-.fuji-confirm-icon {
-    font-size: 64px;
-    color: #1D9E75;
-    margin-bottom: 20px;
-    line-height: 1;
-}
-.fuji-confirm-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: #1a1a2e;
-    margin-bottom: 8px;
-}
-.fuji-confirm-subtitle {
-    font-size: 15px;
-    color: #6c757d;
-    margin-bottom: 0;
-}
-
-.fuji-confirm-details {
-    background: #f8f6f2;
-    border-radius: 12px;
-    padding: 6px 0;
-    margin-top: 28px;
-    text-align: left;
-}
-.fuji-confirm-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 20px;
-    border-bottom: 1px solid #eeebe5;
-    flex-wrap: wrap;
-}
-.fuji-confirm-row:last-child { border-bottom: none; }
-.fuji-confirm-label {
-    font-size: 13px;
-    color: #6c757d;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-.fuji-confirm-value {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1a1a2e;
-    text-align: right;
-}
-.fuji-confirm-code {
-    font-family: 'Courier New', monospace;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 248, 230, .25);
+    background: transparent;
+    color: var(--fx-cream);
     font-size: 16px;
-    color: #c0392b;
-    letter-spacing: .05em;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
 }
 
-/* ── Responsive ─────────────────────────── */
-@media (max-width: 576px) {
-    .fuji-booking-card-header,
-    .fuji-form-section,
-    .fuji-booking-submit { padding-left: 20px; padding-right: 20px; }
+.fx-step:hover:not(:disabled) {
+    background: rgba(255, 248, 230, .1);
+    border-color: var(--fx-red-soft);
+}
 
-    .fuji-confirm-card { padding: 28px 20px; }
+.fx-step:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* ── Màn hẹp ── */
+@media (max-width: 1199.98px) {
+    .fx-book-side {
+        display: none;
+    }
+
+    .fx-book-photo {
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(560px, 90vw);
+        opacity: .28;
+    }
+
+    .fx-book-form {
+        margin: 0 auto;
+    }
+
+    .fx-book-strip-wrap {
+        position: static;
+        margin-top: 40px;
+    }
+
+    .fx-book {
+        padding-bottom: 60px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .fx-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-card {
+        padding: 22px 18px;
+    }
+}
+
+/* ═══════════════ XÁC NHẬN ĐẶT BÀN ═══════════════ */
+.fx-confirm {
+    position: relative;
+    overflow: hidden;
+    padding: calc(var(--fx-nav-h) + clamp(6px, 2vh, 28px)) 0 clamp(20px, 4vh, 60px);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+.fx-confirm-card {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: clamp(18px, 3.4vh, 36px) clamp(22px, 3vw, 40px);
+    text-align: center;
+    background: var(--fx-surface);
+    border: 1px solid rgba(255, 248, 230, .12);
+    border-radius: 24px;
+    width: 100%;
+}
+
+.fx-confirm-icon {
+    width: clamp(46px, 8vh, 68px);
+    height: clamp(46px, 8vh, 68px);
+    margin: 0 auto clamp(8px, 1.6vh, 16px);
+    border-radius: 50%;
+    border: 1px solid rgba(34, 197, 94, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(22px, 3.8vh, 30px);
+    color: #4ade80;
+    background: rgba(34, 197, 94, .1);
+}
+
+.fx-confirm-title {
+    font-family: var(--fx-serif);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 4.6vh, 2.1rem);
+    margin: 0 0 4px;
+}
+
+.fx-confirm-sub {
+    color: var(--fx-muted);
+    margin: 0 0 clamp(10px, 2.2vh, 22px);
+    font-size: 14px;
+}
+
+.fx-confirm-list {
+    text-align: left;
+    margin: 0 0 clamp(10px, 2vh, 18px);
+}
+
+.fx-confirm-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(7px, 1.4vh, 12px) 0;
+    border-top: 1px solid rgba(255, 248, 230, .12);
+    align-items: center;
+}
+
+.fx-confirm-row span:first-child {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--fx-faint);
+}
+
+.fx-confirm-row b {
+    font-weight: 500;
+    text-align: right;
+    font-size: 15px;
+}
+
+.fx-confirm-note {
+    text-align: left;
+    padding: clamp(8px, 1.6vh, 14px) 16px;
+    margin-bottom: clamp(12px, 2.4vh, 22px);
+    background: rgba(192, 57, 43, .12);
+    border: 1px solid rgba(232, 119, 106, .35);
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.fx-confirm-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.fx-confirm-note strong,
+.fx-confirm-sub strong {
+    font-weight: 600;
 }

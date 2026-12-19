@@ -31,7 +31,10 @@ public class ReportService : IReportService
 
         // ── KPI summary ────────────────────────────────────
         var total      = bookings.Count;
-        var seated     = bookings.Count(b => b.Status == BookingStatus.Seated);
+        // "Đã seated" = booking đã được xếp bàn (khách đã ngồi vào bàn), tính cả khách online đã tới
+        // và khách walk-in. Gồm cả booking ĐÃ checkout — nếu chỉ đếm Status == Seated thì ngày cũ luôn bằng 0.
+        var seated     = bookings.Count(b =>
+            b.Status == BookingStatus.Seated || b.Status == BookingStatus.CheckedOut);
         var checkedOut = bookings.Count(b => b.Status == BookingStatus.CheckedOut);
         var cancelled  = bookings.Count(b => b.Status == BookingStatus.Cancelled);
         var noShow     = bookings.Count(b => b.Status == BookingStatus.NoShow);
@@ -72,7 +75,8 @@ public class ReportService : IReportService
                     Total       = dayTotal,
                     Online      = day.Count(b => b.BookingType == BookingType.Online),
                     WalkIn      = day.Count(b => b.BookingType == BookingType.WalkIn),
-                    Seated      = day.Count(b => b.Status == BookingStatus.Seated),
+                    Seated      = day.Count(b =>
+                        b.Status == BookingStatus.Seated || b.Status == BookingStatus.CheckedOut),
                     Cancelled   = day.Count(b => b.Status == BookingStatus.Cancelled),
                     NoShow      = dayNoShow,
                     TotalGuests = day.Sum(b => b.PartySize),

@@ -27,6 +27,18 @@ public class ManagerDashboardController : Controller
     public async Task<IActionResult> Data()
     {
         var vm = await _dashboardService.GetDashboardAsync();
+
+        if (Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+            return RedirectToAction(nameof(Index));
+
         return PartialView("~/Views/Manager/Dashboard/_DashboardContent.cshtml", vm);
+    }
+
+    // GET /manager/trend?period=week|month
+    [HttpGet]
+    public async Task<IActionResult> Trend(string period = "week")
+    {
+        var points = await _dashboardService.GetTrendAsync(period);
+        return Json(points);
     }
 }

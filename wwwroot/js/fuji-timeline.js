@@ -188,11 +188,11 @@
                         if (data.occupied) {
                             showOccupiedToast(tableName);
                         } else {
-                            window.location.href = '/walkin?tableId=' + tableId;
+                            openWalkInModal(tableId);
                         }
                     })
                     .catch(function () {
-                        window.location.href = '/walkin?tableId=' + tableId;
+                        openWalkInModal(tableId);
                     });
             });
         });
@@ -206,6 +206,81 @@
             var toast = bootstrap.Toast.getOrCreateInstance(toastEl);
             toast.show();
         }
+    }
+
+    // ══════════════════════════════════════════
+    // MODAL WALK-IN (mở khi click ô bàn trống)
+    // ══════════════════════════════════════════
+    var walkInModalEl = document.getElementById('walkInModal');
+    var walkInModalBody = document.getElementById('walkInModalBody');
+    var bsWalkInModal = walkInModalEl ? new bootstrap.Modal(walkInModalEl) : null;
+
+    function openWalkInModal(tableId) {
+        if (!bsWalkInModal) {
+            window.location.href = '/walkin?tableId=' + tableId;
+            return;
+        }
+        walkInModalBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+        bsWalkInModal.show();
+        fetch('/walkin?tableId=' + tableId, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                walkInModalBody.innerHTML = html;
+                bindWalkInForm();
+            });
+    }
+
+    function bindWalkInForm() {
+        var form = walkInModalBody.querySelector('#walkInForm');
+        var btnCancel = walkInModalBody.querySelector('#btnCancelWalkIn');
+        var btnClose = walkInModalBody.querySelector('#btnCloseWalkInModal');
+        if (btnCancel) btnCancel.addEventListener('click', function () { bsWalkInModal.hide(); });
+        if (btnClose) btnClose.addEventListener('click', function () { bsWalkInModal.hide(); });
+
+        // Stepper +/- cho ô Số người
+        var partyInput = walkInModalBody.querySelector('#partySizeInput');
+        var btnMinus = walkInModalBody.querySelector('#btnPartyMinus');
+        var btnPlus = walkInModalBody.querySelector('#btnPartyPlus');
+        if (partyInput && btnMinus && btnPlus) {
+            var step = function (delta) {
+                var min = parseInt(partyInput.min, 10) || 1;
+                var max = parseInt(partyInput.max, 10) || 999;
+                var val = (parseInt(partyInput.value, 10) || min) + delta;
+                if (val < min) val = min;
+                if (val > max) val = max;
+                partyInput.value = val;
+            };
+            btnMinus.addEventListener('click', function () { step(-1); });
+            btnPlus.addEventListener('click', function () { step(1); });
+        }
+
+        if (!form) return;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var fd = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            }).then(function (res) {
+                var ct = res.headers.get('content-type') || '';
+                if (ct.indexOf('application/json') !== -1) {
+                    return res.json().then(function (data) {
+                        if (data.success) {
+                            bsWalkInModal.hide();
+                            window.location.reload();
+                        } else {
+                            alert(data.error || 'Có lỗi xảy ra.');
+                        }
+                    });
+                }
+                return res.text().then(function (html) {
+                    walkInModalBody.innerHTML = html;
+                    bindWalkInForm();
+                });
+            });
+        });
     }
 
 }());

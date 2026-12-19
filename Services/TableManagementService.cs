@@ -29,7 +29,7 @@ public class TableManagementService : ITableManagementService
 
         var tables = await _db.Tables
             .OrderBy(t => t.Floor)
-            .ThenBy(t => t.Capacity)
+            .ThenBy(t => t.DisplayOrder)
             .ThenBy(t => t.TableName)
             .Select(t => new TableRowDto
             {
@@ -75,13 +75,19 @@ public class TableManagementService : ITableManagementService
             throw new InvalidOperationException(
                 $"Tên bàn '{vm.TableName}' đã tồn tại.");
 
+        var maxOrder = await _db.Tables
+            .Where(t => t.Floor == vm.Floor)
+            .Select(t => (int?)t.DisplayOrder)
+            .MaxAsync() ?? 0;
+
         _db.Tables.Add(new Table
         {
-            TableName = vm.TableName.Trim(),
-            Capacity  = vm.Capacity,
-            Floor     = vm.Floor,
-            Status    = TableStatus.Available,
-            IsActive  = true
+            TableName    = vm.TableName.Trim(),
+            Capacity     = vm.Capacity,
+            Floor        = vm.Floor,
+            DisplayOrder = maxOrder + 1,
+            Status       = TableStatus.Available,
+            IsActive     = true
         });
         await _db.SaveChangesAsync();
     }
@@ -168,6 +174,39 @@ public class TableManagementService : ITableManagementService
         }
 
         table.IsActive = !table.IsActive;
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task DeleteTableAsync(int tableId)
+    {
+        var table = await _db.Tables.FindAsync(tableId)
+            ?? throw new KeyNotFoundException("Không tìm thấy bàn.");
+
+        // Bàn đã từng gắn với booking (kể cả đã checkout/huỷ) thì không xoá
+        // cứng được — xoá sẽ làm mất lịch sử. Dùng nút "Ẩn" thay vì xoá.
+        var hasBookingHistory = await _db.BookingTables
+            .AnyAsync(bt => bt.TableId == tableId);
+        if (hasBookingHistory)
+            throw new InvalidOperationException(
+                $"Bàn {table.TableName} đã có lịch sử đặt bàn, không thể xoá. " +
+                "Dùng nút ẩn bàn nếu muốn ngừng sử dụng.");
+
+        _db.Tables.Remove(table);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task ReorderTablesAsync(int floor, List<int> orderedTableIds)
+    {
+        var tables = await _db.Tables
+            .Where(t => t.Floor == floor && orderedTableIds.Contains(t.TableId))
+            .ToListAsync();
+
+        for (int i = 0; i < orderedTableIds.Count; i++)
+        {
+            var table = tables.FirstOrDefault(t => t.TableId == orderedTableIds[i]);
+            if (table is not null) table.DisplayOrder = i;
+        }
+
         await _db.SaveChangesAsync();
     }
 }

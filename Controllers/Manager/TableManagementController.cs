@@ -26,9 +26,11 @@ public class TableManagementController : Controller
     // GET /tablemanagement/create
     public IActionResult Create()
     {
-        ViewData["Title"] = "Thêm bàn mới";
-        return View("~/Views/Manager/TableManagement/Edit.cshtml",
-            new TableEditViewModel());
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/TableManagement/_FormPartial.cshtml",
+                new TableEditViewModel());
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /tablemanagement/create
@@ -36,22 +38,26 @@ public class TableManagementController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TableEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            ViewData["Title"] = "Thêm bàn mới";
-            return View("~/Views/Manager/TableManagement/Edit.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/TableManagement/_FormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _tableService.CreateTableAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = $"Đã thêm bàn {vm.TableName} thành công.";
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            ViewData["Title"] = "Thêm bàn mới";
-            return View("~/Views/Manager/TableManagement/Edit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -61,8 +67,10 @@ public class TableManagementController : Controller
         var vm = await _tableService.GetEditViewModelAsync(id);
         if (vm is null) return NotFound();
 
-        ViewData["Title"] = $"Sửa bàn {vm.TableName}";
-        return View("~/Views/Manager/TableManagement/Edit.cshtml", vm);
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Manager/TableManagement/_FormPartial.cshtml", vm);
+
+        return RedirectToAction(nameof(Index));
     }
 
     // POST /tablemanagement/edit/5
@@ -70,22 +78,26 @@ public class TableManagementController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(TableEditViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
-            ViewData["Title"] = "Sửa thông tin bàn";
-            return View("~/Views/Manager/TableManagement/Edit.cshtml", vm);
+            if (isAjax) return PartialView("~/Views/Manager/TableManagement/_FormPartial.cshtml", vm);
+            return RedirectToAction(nameof(Index));
         }
         try
         {
             await _tableService.UpdateTableAsync(vm);
+            if (isAjax) return Json(new { success = true });
             TempData["Success"] = "Đã cập nhật thông tin bàn.";
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            ViewData["Title"] = "Sửa thông tin bàn";
-            return View("~/Views/Manager/TableManagement/Edit.cshtml", vm);
+            if (isAjax) return Json(new { success = false, error = ex.Message });
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 
@@ -121,5 +133,38 @@ public class TableManagementController : Controller
             TempData["Error"] = ex.Message;
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    // POST /tablemanagement/delete/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            await _tableService.DeleteTableAsync(id);
+            TempData["Success"] = "Đã xoá bàn.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST /tablemanagement/reorder
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reorder(int floor, List<int> tableIds)
+    {
+        try
+        {
+            await _tableService.ReorderTablesAsync(floor, tableIds);
+            return Json(new { success = true });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, error = ex.Message });
+        }
     }
 }

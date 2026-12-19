@@ -1,0 +1,98 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.CreateUserViewModel
+
+<div class="um-head">
+    <div class="um-head-title">
+        <span class="um-icon-badge"><i class="bi bi-person-plus"></i></span>
+        Tạo tài khoản mới
+    </div>
+    <button type="button" class="um-head-close" id="btnCloseCreateUserModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form asp-controller="UserManagement" asp-action="Create" method="post" id="createUserForm" class="um-body">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="um-row-2">
+        <div class="um-field">
+            <label class="um-label">Họ và tên</label>
+            <div class="um-input-wrap">
+                <i class="bi bi-person um-field-icon"></i>
+                <input asp-for="FullName" placeholder="Nguyễn Văn A" autofocus />
+            </div>
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <div class="um-field">
+            <label class="um-label">Tên đăng nhập</label>
+            <div class="um-input-wrap">
+                <i class="bi bi-at um-field-icon"></i>
+                <input asp-for="Username" placeholder="staff01" autocomplete="off" />
+            </div>
+            <span asp-validation-for="Username" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="um-field">
+        <label class="um-label">Số điện thoại</label>
+        <div class="um-input-wrap">
+            <i class="bi bi-telephone um-field-icon"></i>
+            <input asp-for="PhoneNumber" placeholder="09xxxxxxxx" />
+        </div>
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="um-row-2">
+        <div class="um-field">
+            <label class="um-label">Mật khẩu</label>
+            <div class="um-input-wrap">
+                <i class="bi bi-lock um-field-icon"></i>
+                <input asp-for="Password" type="password" placeholder="Tối thiểu 8 ký tự"
+                       id="createPasswordInput" autocomplete="new-password" />
+                <button type="button" class="um-input-toggle" id="toggleCreatePwd">
+                    <i class="bi bi-eye" id="createEyeIcon"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="um-field">
+            <label class="um-label">Xác nhận mật khẩu</label>
+            <div class="um-input-wrap">
+                <i class="bi bi-lock-fill um-field-icon"></i>
+                <input asp-for="ConfirmPassword" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" />
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="um-field">
+        <label class="um-label">Vai trò</label>
+        <div class="um-role-row">
+            <div class="um-role-card">
+                <input type="radio" asp-for="Role" value="Staff" id="roleStaff" checked />
+                <label for="roleStaff" class="um-role-label">
+                    <i class="bi bi-person-badge"></i>
+                    <span class="um-role-name">Staff</span>
+                    <span class="um-role-desc">Quản lý booking & bàn</span>
+                </label>
+            </div>
+            <div class="um-role-card">
+                <input type="radio" asp-for="Role" value="Manager" id="roleManager" />
+                <label for="roleManager" class="um-role-label">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="um-role-name">Manager</span>
+                    <span class="um-role-desc">Toàn quyền hệ thống</span>
+                </label>
+            </div>
+        </div>
+        <span asp-validation-for="Role" class="text-danger small"></span>
+    </div>
+
+    <div class="um-btn-row">
+        <button type="button" class="um-btn-cancel js-create-user-cancel">Huỷ</button>
+        <button type="submit" class="um-btn-submit">
+            <i class="bi bi-check-lg"></i>Tạo tài khoản
+        </button>
+    </div>
+</form>

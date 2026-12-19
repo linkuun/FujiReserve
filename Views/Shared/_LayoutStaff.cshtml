@@ -1,3 +1,19 @@
+@inject FujiReserve.Web.Services.Interfaces.IRestaurantService RestaurantSvc
+@{
+    // Giờ mở/đóng cửa cho thanh giờ trên topbar (render sẵn từ server, JS chỉ tính tiến độ)
+    var topbarOpen = "08:00";
+    var topbarClose = "23:00";
+    try
+    {
+        var topbarInfo = await RestaurantSvc.GetInfoAsync();
+        if (topbarInfo != null)
+        {
+            topbarOpen = topbarInfo.OpenTime.ToString("HH:mm");
+            topbarClose = topbarInfo.CloseTime.ToString("HH:mm");
+        }
+    }
+    catch { /* giữ giá trị mặc định */ }
+}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -6,12 +22,19 @@
     <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} – " : "")Fuji Staff</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/fuji-tokens.css" />
     <link rel="stylesheet" href="~/css/fuji-staff.css" />
 
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png" />
+
+    @* Chặn vẽ trang mới tới khi thanh trên cùng sẵn sàng → chuyển trang mượt (Chrome/Edge 124+) *@
+    <link rel="expect" href="#fujiTopbarReady" blocking="render" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -29,7 +52,7 @@
     @* Brand *@
     <div class="fuji-sidebar-brand">
         <div class="fuji-sidebar-logo">
-            <i class="bi bi-shop"></i>
+            <img src="~/apple-touch-icon.png" alt="Fuji Restaurant" class="fuji-sidebar-logo-img" width="40" height="40" />
         </div>
         <div class="fuji-sidebar-brand-text">
             <span class="fuji-sidebar-brand-name">Fuji</span>
@@ -127,28 +150,62 @@
 
     @* ── Topbar ── *@
     <header class="fuji-topbar">
-        <button class="fuji-topbar-toggle d-lg-none"
-                id="sidebarOpen"
-                aria-label="Mở sidebar">
-            <i class="bi bi-list"></i>
-        </button>
+        @* Cột trái: nút mở sidebar (mobile) + tiêu đề trang *@
+        <div class="fuji-topbar-left">
+            <button class="fuji-topbar-toggle d-lg-none"
+                    id="sidebarOpen"
+                    aria-label="Mở sidebar">
+                <i class="bi bi-list"></i>
+            </button>
 
-        <div class="fuji-topbar-title">
-            @(ViewData["Title"]?.ToString() ?? "Dashboard")
+            <div class="fuji-topbar-title">
+                @(ViewData["Title"]?.ToString() ?? "Dashboard")
+            </div>
         </div>
 
-        <div class="fuji-topbar-right">
-            <div class="fuji-topbar-time" id="topbarClock">
-                <i class="bi bi-clock me-1"></i>
-                <span id="clockDisplay"></span>
+        @* Cột giữa: giờ mở cửa — luôn nằm chính giữa thanh, không phụ thuộc độ dài tiêu đề *@
+        @* Giờ mở cửa: thanh tiến độ trong ngày làm việc (giờ render từ server, tiến độ vẽ bởi fuji-staff.js) *@
+        <div class="fuji-topbar-hours" id="topbarHours" data-open="@topbarOpen" data-close="@topbarClose">
+            <div class="fuji-topbar-hours-top">
+                <i class="fuji-topbar-dot" id="hoursDot"></i>
+                <b id="hoursState"></b>
+                <span class="fuji-topbar-hours-range" id="hoursRange"></span>
+                <span id="hoursLeft"></span>
             </div>
-            <a href="/" target="_blank"
-               class="fuji-topbar-btn"
-               title="Xem website">
-                <i class="bi bi-box-arrow-up-right"></i>
-            </a>
+            <div class="fuji-topbar-hours-bar">
+                <i id="hoursFill"></i>
+                <b id="hoursMark"></b>
+            </div>
+        </div>
+
+        @* Cột phải: số liệu nhanh + đồng hồ + nút xem website *@
+        <div class="fuji-topbar-end">
+            @* Số liệu nhanh: bàn trống & booking sắp tới (cập nhật mỗi 30 giây) *@
+            <div class="fuji-topbar-stats" id="topbarStats">
+                <span class="fuji-topbar-pill"><i class="fuji-topbar-dot is-ok"></i><b id="statTables">–</b>bàn trống</span>
+                <span class="fuji-topbar-pill"><i class="fuji-topbar-dot is-primary"></i><b id="statUpcoming">–</b>booking sắp tới</span>
+            </div>
+
+            <div class="fuji-topbar-divider"></div>
+
+            <div class="fuji-topbar-right">
+                <div class="fuji-topbar-time" id="topbarClock">
+                    <i class="bi bi-clock"></i>
+                    <div>
+                        <div class="fuji-topbar-time-main"><span id="clockTime"></span></div>
+                        <div class="fuji-topbar-time-date" id="clockDate"></div>
+                    </div>
+                </div>
+                <a href="/" target="_blank"
+                   class="fuji-topbar-btn"
+                   title="Xem website">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </div>
         </div>
     </header>
+    <script src="~/js/fuji-topbar.js" asp-append-version="true"></script>
+    <i id="fujiTopbarReady" hidden></i>
 
     @* ── Page content ── *@
     <main class="fuji-main-content">

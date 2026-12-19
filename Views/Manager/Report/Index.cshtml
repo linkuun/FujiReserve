@@ -2,38 +2,30 @@
 @{
     ViewData["Title"] = "Báo cáo";
     Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+    Func<double, string> f = v => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 }
 
-@* ── Page header ── *@
-<div class="fuji-page-header-staff d-flex align-items-start
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Báo cáo</h1>
-        <p>@Model.PeriodLabel · @Model.DateRangeDays ngày</p>
-    </div>
-</div>
-
 @* ── Date range filter ── *@
-<div class="fuji-card mb-4">
+<div class="fuji-card rpt-filter-card mb-4">
     <div class="fuji-card-body">
-        <form method="get" class="row g-2 align-items-end">
-            <div class="col-sm-4 col-lg-3">
-                <label class="form-label small fw-500 text-muted mb-1">Từ ngày</label>
+        <form method="get" class="rpt-filter">
+            <div>
+                <label class="rpt-filter-label">Từ ngày</label>
                 <input type="date"
                        name="from"
                        value="@Model.FromDate.ToString("yyyy-MM-dd")"
                        max="@Model.ToDate.ToString("yyyy-MM-dd")"
-                       class="form-control form-control-sm" />
+                       class="rpt-date-input" />
             </div>
-            <div class="col-sm-4 col-lg-3">
-                <label class="form-label small fw-500 text-muted mb-1">Đến ngày</label>
+            <div>
+                <label class="rpt-filter-label">Đến ngày</label>
                 <input type="date"
                        name="to"
                        value="@Model.ToDate.ToString("yyyy-MM-dd")"
                        max="@DateTime.Today.ToString("yyyy-MM-dd")"
-                       class="form-control form-control-sm" />
+                       class="rpt-date-input" />
             </div>
-            <div class="col-auto d-flex gap-2">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-staff-primary btn-sm px-4">
                     <i class="bi bi-search me-1"></i>Xem báo cáo
                 </button>
@@ -52,86 +44,100 @@
 </div>
 
 @* ════════════════════════════════════════
-   ROW 1 – KPI Summary cards
+   ROW 1 – 2 card số liệu (xếp dọc) + 3 card vòng tròn
 ════════════════════════════════════════ *@
-<div class="row g-3 mb-4">
+@{
+    var noShowWarn = Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent;
+    var nsColor = noShowWarn ? "var(--fuji-danger)" : "var(--fuji-success-dark)";
 
-    <div class="col-6 col-lg-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--blue">
-                <i class="bi bi-calendar3-week"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.TotalBookings</div>
-                <div class="fuji-stat-label">Tổng booking</div>
-                <div class="d-flex gap-1 mt-2 flex-wrap">
-                    <span class="fuji-stat-badge fuji-stat-badge--neu">
-                        @Model.TotalOnline Online
-                    </span>
-                    <span class="fuji-stat-badge fuji-stat-badge--neu">
-                        @Model.TotalWalkIn Walk-in
-                    </span>
-                </div>
-            </div>
+    // Đường biểu đồ nhỏ: điểm (x,y) trong khung 280×36
+    Func<IEnumerable<int>, string> spark = vals =>
+    {
+        var a = vals.ToList();
+        if (a.Count < 2) return string.Empty;
+        int max = Math.Max(a.Max(), 1);
+        return string.Join(" ", a.Select((v, i) => f(280.0 * i / (a.Count - 1)) + "," + f(32 - 28.0 * v / max)));
+    };
+    var sparkBookings = spark(Model.DailyBreakdown.Select(d => d.Total));
+    var sparkGuests = spark(Model.DailyBreakdown.Select(d => d.TotalGuests));
+
+    var ringDone = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+    {
+        Title = "Tỷ lệ hoàn thành",
+        Percent = Model.OccupancyRate,
+        Color = "var(--fuji-success-dark)",
+        CenterBig = $"{Model.OccupancyRate}%",
+        CenterSmall = $"{Model.TotalCheckedOut} / {Model.TotalBookings} booking",
+        Legend =
+        {
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TotalCheckedOut} hoàn thành", "var(--fuji-success-dark)"),
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TotalBookings - Model.TotalCheckedOut} chưa hoàn thành", "var(--fuji-gray-300)")
+        }
+    };
+    var ringNoShow = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+    {
+        Title = "Tỷ lệ no-show",
+        Percent = Model.NoShowRate,
+        Color = nsColor,
+        CenterBig = $"{Model.NoShowRate}%",
+        CenterSmall = $"{Model.TotalNoShow} / {Model.TotalBookings} booking",
+        Legend =
+        {
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TotalNoShow} no-show", nsColor),
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TotalBookings - Model.TotalNoShow} còn lại", "var(--fuji-gray-300)")
+        }
+    };
+
+    // Nguồn booking: vòng 2 màu (Online = cung màu chủ đạo, Walk-in = phần còn lại)
+    var totalOW = Model.TotalOnline + Model.TotalWalkIn;
+    int onlinePct = totalOW == 0 ? 0 : (int)Math.Round((double)Model.TotalOnline / totalOW * 100);
+    int walkinPct = totalOW == 0 ? 0 : 100 - onlinePct;
+    var ringSource = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+    {
+        Title = "Nguồn booking",
+        Percent = onlinePct,
+        Color = "var(--fuji-primary)",
+        TrackColor = totalOW == 0 ? "var(--fuji-gray-200)" : "var(--fuji-navy)",
+        CenterBig = totalOW.ToString(),
+        CenterSmall = "booking",
+        Legend =
+        {
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"Online · {Model.TotalOnline} ({onlinePct}%)", "var(--fuji-primary)"),
+            new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"Walk-in · {Model.TotalWalkIn} ({walkinPct}%)", "var(--fuji-navy)")
+        }
+    };
+}
+<div class="rpt-top mb-4">
+
+    <div class="rpt-kpi-stack">
+        <div class="fuji-kpi-card">
+            <div class="fuji-kpi-top"><span class="fuji-kpi-label">Tổng booking</span></div>
+            <div class="fuji-kpi-value">@Model.TotalBookings</div>
+            @if (sparkBookings.Length > 0)
+            {
+                <svg class="fuji-kpi-spark" viewBox="0 0 280 36" preserveAspectRatio="none" role="img" aria-label="Booking theo ngày"><polyline points="@sparkBookings" /></svg>
+            }
+            <div class="fuji-kpi-foot">@Model.DateRangeDays ngày gần nhất</div>
+        </div>
+        <div class="fuji-kpi-card">
+            <div class="fuji-kpi-top"><span class="fuji-kpi-label">Tổng lượt khách</span></div>
+            <div class="fuji-kpi-value">@Model.TotalGuests</div>
+            @if (sparkGuests.Length > 0)
+            {
+                <svg class="fuji-kpi-spark" viewBox="0 0 280 36" preserveAspectRatio="none" role="img" aria-label="Lượt khách theo ngày"><polyline points="@sparkGuests" /></svg>
+            }
+            <div class="fuji-kpi-foot">@Model.DateRangeDays ngày gần nhất</div>
         </div>
     </div>
 
-    <div class="col-6 col-lg-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--green">
-                <i class="bi bi-people"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.TotalGuests</div>
-                <div class="fuji-stat-label">Tổng lượt khách</div>
-                <span class="fuji-stat-badge fuji-stat-badge--neu mt-2">
-                    TB @Model.AvgPartySize người/booking
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--amber">
-                <i class="bi bi-percent"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.OccupancyRate<span class="fs-5">%</span></div>
-                <div class="fuji-stat-label">Tỷ lệ hoàn thành</div>
-                <span class="fuji-stat-badge mt-2
-                    @(Model.OccupancyRate >= 70
-                        ? "fuji-stat-badge--up"
-                        : "fuji-stat-badge--neu")">
-                    @Model.TotalCheckedOut / @Model.TotalBookings hoàn tất
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon @(Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent
-                ? "fuji-stat-icon--red" : "fuji-stat-icon--purple")">
-                <i class="bi bi-person-x"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.NoShowRate<span class="fs-5">%</span></div>
-                <div class="fuji-stat-label">Tỷ lệ no-show</div>
-                <span class="fuji-stat-badge mt-2
-                    @(Model.NoShowRate > FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent
-                        ? "fuji-stat-badge--down"
-                        : "fuji-stat-badge--up")">
-                    @Model.TotalNoShow / @Model.TotalBookings booking
-                </span>
-            </div>
-        </div>
-    </div>
+    <partial name="_RingCard" model="ringDone" />
+    <partial name="_RingCard" model="ringNoShow" />
+    <partial name="_RingCard" model="ringSource" />
 
 </div>
 
 @* ════════════════════════════════════════
-   ROW 2 – Bar chart
+   ROW 2 – Bar + line chart (SVG)
 ════════════════════════════════════════ *@
 <div class="fuji-card mb-4">
     <div class="fuji-card-header">
@@ -139,7 +145,7 @@
             <i class="bi bi-bar-chart-line"></i>
             Booking theo ngày
         </h5>
-        <span class="text-muted small">@Model.PeriodLabel</span>
+        <span class="text-muted small">@Model.PeriodLabel · @Model.DateRangeDays ngày</span>
     </div>
     <div class="fuji-card-body">
         @if (!Model.DailyBreakdown.Any(d => d.Total > 0))
@@ -151,47 +157,100 @@
         }
         else
         {
-            <div class="rpt-chart-wrap">
-                @foreach (var day in Model.DailyBreakdown)
+            var days = Model.DailyBreakdown;
+                int n = days.Count;
+                double chartW = 900, chartH = 220;
+                double leftPad = 40, baseline = 180, topY = 20;
+                double plotW = chartW - leftPad - 20;
+                double plotH = baseline - topY;
+                int rawMax = Math.Max(1, Math.Max(
+                    days.Max(d => d.Total),
+                    days.Any() ? days.Max(d => d.Seated) : 0));
+                int niceMax = ((rawMax + 9) / 10) * 10;
+                double step = n > 0 ? plotW / n : plotW;
+                double barW = Math.Max(4, Math.Min(44, step * 0.55));
+                var today = DateOnly.FromDateTime(DateTime.Today);
+
+                var bars = "";
+                var axisLabels = "";
+                var points = new List<(double x, double y)>();
+
+                for (int i = 0; i < n; i++)
                 {
-                    var pct = (int)((double)day.Total / Model.ChartMax * 100);
-                    var isToday = day.Date == DateOnly.FromDateTime(DateTime.Today);
-                    <div class="rpt-chart-col @(isToday ? "rpt-chart-today" : "")">
-                        <div class="rpt-chart-value">
-                            @(day.Total > 0 ? day.Total.ToString() : "")
-                        </div>
-                        <div class="rpt-chart-bar-wrap"
-                             title="@day.DateDisplay: @day.Total booking · @day.TotalGuests khách · No-show @day.NoShowRate%">
-                            <div class="rpt-chart-bar" style="height:@pct%">
-                                @if (day.NoShow > 0 && day.Total > 0)
-                                {
-                                    var nsPct = (int)((double)day.NoShow / day.Total * 100);
-                                    <div class="rpt-chart-noshow"
-                                         style="height:@nsPct%"></div>
-                                }
-                            </div>
-                        </div>
-                        <div class="rpt-chart-day">@day.DayOfWeekDisplay</div>
-                        <div class="rpt-chart-date">
-                            @(Model.DateRangeDays <= 14
-                                ? day.Date.ToString("dd/MM")
-                                : (day.Date.Day == 1 ? day.Date.ToString("dd/MM") : ""))
-                        </div>
-                    </div>
+                    var day = days[i];
+                    double cx = leftPad + step * i + step / 2;
+                    double barH = (day.Total / (double)niceMax) * plotH;
+                    double barY = baseline - barH;
+                    double barX = cx - barW / 2;
+                    bool isToday = day.Date == today;
+                    var barColor = isToday ? "var(--fuji-coral-dark)" : "var(--fuji-coral)";
+                    bars += $"<rect x=\"{f(barX)}\" y=\"{f(barY)}\" width=\"{f(barW)}\" height=\"{f(barH)}\" rx=\"4\" fill=\"{barColor}\"><title>{day.DateDisplay}: {day.Total} booking</title></rect>";
+
+                    double lineY = baseline - (day.Seated / (double)niceMax) * plotH;
+                    points.Add((cx, lineY));
+
+                    bool showLabel = Model.DateRangeDays <= 14 || day.Date.Day == 1;
+                    if (showLabel)
+                    {
+                        var labelColor = isToday ? "var(--fuji-coral)" : "var(--fuji-gray-600)";
+                        var labelWeight = isToday ? "700" : "600";
+                        axisLabels += $"<text x=\"{f(cx)}\" y=\"202\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"{labelWeight}\" fill=\"{labelColor}\">{day.Date:dd/MM}</text>";
+                    }
                 }
-            </div>
-            <div class="d-flex gap-3 mt-3 flex-wrap">
-                <span class="small text-muted d-flex align-items-center gap-1">
-                    <span class="rpt-legend-dot" style="background:#3b82f6"></span>
+
+                var linePath = "";
+                var dots = "";
+                if (points.Count >= 2)
+                {
+                    linePath = $"M{f(points[0].x)},{f(points[0].y)}";
+                    for (int i = 0; i < points.Count - 1; i++)
+                    {
+                        var p0 = i == 0 ? points[0] : points[i - 1];
+                        var p1 = points[i];
+                        var p2 = points[i + 1];
+                        var p3 = i + 2 < points.Count ? points[i + 2] : points[i + 1];
+                        double c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+                        double c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+                        // Kẹp điểm điều khiển giữa 2 đầu đoạn: đường cong mượt nhưng không lẹm xuống dưới 0
+                        double segTop = Math.Min(p1.y, p2.y), segBottom = Math.Max(p1.y, p2.y);
+                        c1y = Math.Clamp(c1y, segTop, segBottom);
+                        c2y = Math.Clamp(c2y, segTop, segBottom);
+                        linePath += $" C{f(c1x)},{f(c1y)} {f(c2x)},{f(c2y)} {f(p2.x)},{f(p2.y)}";
+                    }
+                }
+                foreach (var p in points)
+                {
+                    dots += $"<circle cx=\"{f(p.x)}\" cy=\"{f(p.y)}\" r=\"3\" fill=\"var(--fuji-navy)\"/>";
+                }
+
+                var gridLabels = "";
+                for (int g = 0; g <= 3; g++)
+                {
+                    double gy = baseline - plotH * g / 3.0;
+                    int gv = niceMax * g / 3;
+                    gridLabels += $"<line x1=\"{f(leftPad)}\" y1=\"{f(gy)}\" x2=\"{f(chartW - 20)}\" y2=\"{f(gy)}\" stroke=\"#eef1f5\" stroke-width=\"1\"/>";
+                    gridLabels += $"<text x=\"{f(leftPad - 6)}\" y=\"{f(gy + 4)}\" text-anchor=\"end\" font-size=\"12\" fill=\"var(--fuji-gray-600)\">{gv}</text>";
+                }
+            <svg viewBox="0 0 900 220" width="100%" height="260" role="img"
+                 aria-label="Biểu đồ cột tổng booking và đường khách đã seated theo @Model.PeriodLabel">
+                @Html.Raw(gridLabels)
+                @Html.Raw(bars)
+                @if (!string.IsNullOrEmpty(linePath))
+                {
+                    <path d="@linePath" fill="none" stroke="var(--fuji-navy)" stroke-width="2.5" stroke-linecap="round"/>
+                }
+                @Html.Raw(dots)
+                @Html.Raw(axisLabels)
+            </svg>
+            <div class="rpt-chart-legend">
+                <span class="d-flex align-items-center gap-1">
+                    <span class="rpt-legend-dot" style="background:var(--fuji-coral)"></span>
                     Tổng booking
                 </span>
-                <span class="small text-muted d-flex align-items-center gap-1">
-                    <span class="rpt-legend-dot" style="background:#f87171"></span>
-                    No-show (chồng lên)
-                </span>
-                <span class="small text-muted d-flex align-items-center gap-1">
-                    <span class="rpt-legend-dot" style="background:#c0392b"></span>
-                    Hôm nay
+                <span class="d-flex align-items-center gap-1"
+                      title="Đã seated = booking đã được xếp bàn (khách thực sự ngồi vào bàn), gồm cả khách online đã tới và khách walk-in, kể cả khi đã checkout.">
+                    <span class="rpt-legend-line"></span>
+                    Đã seated
                 </span>
             </div>
         }
@@ -244,7 +303,7 @@
                                 <div class="text-muted small">@day.DayOfWeekDisplay
                                     @if (isToday)
                                     {
-                                        <span class="badge bg-danger ms-1">Hôm nay</span>
+                                        <span class="rpt-badge-today ms-1">Hôm nay</span>
                                     }
                                 </div>
                             </td>
@@ -252,24 +311,10 @@
                                 @(day.Total > 0 ? day.Total.ToString() : "—")
                             </td>
                             <td class="text-center">
-                                @if (day.Online > 0)
-                                {
-                                    <span class="badge bg-light text-dark border">@day.Online</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
+                                @(day.Online > 0 ? day.Online.ToString() : "—")
                             </td>
                             <td class="text-center">
-                                @if (day.WalkIn > 0)
-                                {
-                                    <span class="badge bg-secondary">@day.WalkIn</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
+                                @(day.WalkIn > 0 ? day.WalkIn.ToString() : "—")
                             </td>
                             <td class="text-center">
                                 @if (day.Seated > 0)
@@ -343,5 +388,6 @@
 </div>
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/fuji-dashboard-kpi.css" />
     <link rel="stylesheet" href="~/css/fuji-report.css" />
 }

@@ -4,16 +4,18 @@
     Layout = "~/Views/Shared/_LayoutStaff.cshtml";
 }
 
-<div class="fuji-page-header-staff">
-    <h1>Dashboard</h1>
-    <p>@Model.TodayLabel · Cập nhật lúc <span id="lastUpdated"></span></p>
-</div>
-
 <div id="dashboardContent">
     @await Html.PartialAsync("~/Views/Staff/Dashboard/_DashboardContent.cshtml", Model)
 </div>
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-dashboard-kpi.css" />
+    <link rel="stylesheet" href="~/css/fuji-dashboard-flow.css" />
+    <link rel="stylesheet" href="~/css/fuji-dashboard-trend.css" />
+}
+
 @section Scripts {
+<script src="~/js/fuji-dashboard-trend.js"></script>
 <script>
     function setLastUpdatedNow() {
         var el = document.getElementById('lastUpdated');
@@ -25,7 +27,7 @@
     setLastUpdatedNow();
 
     function refreshDashboard() {
-        fetch('/staff/data')
+        fetch('/staff/data', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (res) {
                 if (!res.ok) throw new Error('Refresh failed: ' + res.status);
                 return res.text();
@@ -33,6 +35,7 @@
             .then(function (html) {
                 document.getElementById('dashboardContent').innerHTML = html;
                 setLastUpdatedNow();
+                if (window.fujiInitTrendCharts) window.fujiInitTrendCharts();
             })
             .catch(function (err) {
                 console.warn('[Dashboard] auto-refresh failed:', err);

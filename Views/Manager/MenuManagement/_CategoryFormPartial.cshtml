@@ -1,0 +1,55 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.CategoryEditViewModel
+
+<div class="mm-head">
+    <div class="mm-head-title">
+        <span class="mm-icon-badge"><i class="bi bi-@(Model.IsNew ? "folder-plus" : "pencil")"></i></span>
+        @(Model.IsNew ? "Thêm danh mục" : $"Sửa danh mục {Model.CategoryName}")
+    </div>
+    <button type="button" class="mm-head-close" id="btnCloseCategoryModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form id="categoryForm"
+      asp-controller="MenuManagement"
+      asp-action="@(Model.IsNew ? "CreateCategory" : "EditCategory")"
+      method="post"
+      class="mm-form-body">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CategoryId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mm-field">
+        <label class="mm-field-label">Tên danh mục</label>
+        <div class="mm-input-wrap">
+            <i class="bi bi-folder2 mm-field-icon"></i>
+            <input asp-for="CategoryName" placeholder="Ví dụ: Khai vị, Món chính, Tráng miệng..." />
+        </div>
+        <span asp-validation-for="CategoryName" class="text-danger small"></span>
+    </div>
+
+    <div class="mm-field">
+        <label class="mm-field-label">Hiển thị</label>
+        <div class="mm-visibility-row">
+            <div class="form-check fuji-radio-card">
+                <input class="form-check-input" type="radio" asp-for="IsVisible" value="true" id="mmCatVisTrue" />
+                <label class="form-check-label w-100" for="mmCatVisTrue">
+                    <i class="bi bi-eye me-2"></i>Hiển thị
+                </label>
+            </div>
+            <div class="form-check fuji-radio-card">
+                <input class="form-check-input" type="radio" asp-for="IsVisible" value="false" id="mmCatVisFalse" />
+                <label class="form-check-label w-100" for="mmCatVisFalse">
+                    <i class="bi bi-eye-slash me-2"></i>Ẩn
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mm-btn-row">
+        <button type="button" class="mm-btn-cancel" id="btnCancelCategoryForm">Huỷ</button>
+        <button type="submit" class="mm-btn-submit">
+            <i class="bi bi-check-circle"></i>@(Model.IsNew ? "Thêm danh mục" : "Lưu thay đổi")
+        </button>
+    </div>
+</form>

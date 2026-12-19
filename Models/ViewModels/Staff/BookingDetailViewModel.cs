@@ -26,7 +26,7 @@ public class BookingDetailViewModel
     public bool IsMerged => AssignedTables.Count > 1;
 
     // ── Allowed actions ─────────────────────────────────────
-    public bool CanSeat        => Status == BookingStatus.Confirmed;
+    public bool CanSeat        => Status == BookingStatus.Confirmed && DateTime.Now >= BookingTime;
     public bool CanCheckout    => Status == BookingStatus.Seated;
     public bool CanCancel      => Status == BookingStatus.Confirmed;
     public bool CanEdit        => Status == BookingStatus.Confirmed;
@@ -115,6 +115,7 @@ public class BookingCreateViewModel
     public string? Notes       { get; set; }
 
     // Populate on GET
+    public List<TableOptionDto> AvailableTables { get; set; } = [];
     public List<TimeOnly>       AvailableSlots  { get; set; } = [];
 }
 

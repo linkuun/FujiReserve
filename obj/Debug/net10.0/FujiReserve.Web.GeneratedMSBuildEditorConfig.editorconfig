@@ -71,16 +71,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxEYXNoYm9hcmRcX0Rhc2hib2FyZENvbnRlbnQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[F:/CODE/FujiReserve.Web/Views/Manager/MenuManagement/CategoryEdit.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxNZW51TWFuYWdlbWVudFxDYXRlZ29yeUVkaXQuY3NodG1s
-build_metadata.AdditionalFiles.CssScope = 
-
 [F:/CODE/FujiReserve.Web/Views/Manager/MenuManagement/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxNZW51TWFuYWdlbWVudFxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[F:/CODE/FujiReserve.Web/Views/Manager/MenuManagement/ItemEdit.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxNZW51TWFuYWdlbWVudFxJdGVtRWRpdC5jc2h0bWw=
+[F:/CODE/FujiReserve.Web/Views/Manager/MenuManagement/_CategoryFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxNZW51TWFuYWdlbWVudFxfQ2F0ZWdvcnlGb3JtUGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Manager/MenuManagement/_ItemFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxNZW51TWFuYWdlbWVudFxfSXRlbUZvcm1QYXJ0aWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/Manager/Report/Index.cshtml]
@@ -91,10 +91,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxSZXN0YXVyYW50U2V0dGluZ3NcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[F:/CODE/FujiReserve.Web/Views/Manager/TableManagement/Edit.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxUYWJsZU1hbmFnZW1lbnRcRWRpdC5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
 [F:/CODE/FujiReserve.Web/Views/Manager/TableManagement/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxUYWJsZU1hbmFnZW1lbnRcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -103,8 +99,8 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxUYWJsZU1hbmFnZW1lbnRcX0Zsb29yU2VjdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[F:/CODE/FujiReserve.Web/Views/Manager/UserManagement/Create.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxVc2VyTWFuYWdlbWVudFxDcmVhdGUuY3NodG1s
+[F:/CODE/FujiReserve.Web/Views/Manager/TableManagement/_FormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxUYWJsZU1hbmFnZW1lbnRcX0Zvcm1QYXJ0aWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/Manager/UserManagement/Index.cshtml]
@@ -113,6 +109,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [F:/CODE/FujiReserve.Web/Views/Manager/UserManagement/ResetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxVc2VyTWFuYWdlbWVudFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Manager/UserManagement/_CreateFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxVc2VyTWFuYWdlbWVudFxfQ3JlYXRlRm9ybVBhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Manager/UserManagement/_EditFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxVc2VyTWFuYWdlbWVudFxfRWRpdEZvcm1QYXJ0aWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/Menu/Index.cshtml]
@@ -127,24 +131,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXRTdGFmZi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[F:/CODE/FujiReserve.Web/Views/Shared/_RingCard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9SaW5nQ2FyZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [F:/CODE/FujiReserve.Web/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcQ3JlYXRlLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/Detail.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcRGV0YWlsLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/Edit.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcRWRpdC5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/ExtendTime.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcRXh0ZW5kVGltZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/Index.cshtml]
@@ -163,6 +159,22 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcX0NyZWF0ZUZvcm1QYXJ0aWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/_DetailEditExtendModals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcX0RldGFpbEVkaXRFeHRlbmRNb2RhbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/_DetailFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcX0RldGFpbEZvcm1QYXJ0aWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/_EditFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcX0VkaXRGb3JtUGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/CODE/FujiReserve.Web/Views/Staff/BookingManagement/_ExtendTimeFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQm9va2luZ01hbmFnZW1lbnRcX0V4dGVuZFRpbWVGb3JtUGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [F:/CODE/FujiReserve.Web/Views/Staff/Dashboard/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcRGFzaGJvYXJkXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -179,8 +191,8 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcVGltZWxpbmVcX1RpbWVsaW5lUm93LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[F:/CODE/FujiReserve.Web/Views/Staff/WalkIn/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcV2Fsa0luXEluZGV4LmNzaHRtbA==
+[F:/CODE/FujiReserve.Web/Views/Staff/WalkIn/_WalkInFormPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcV2Fsa0luXF9XYWxrSW5Gb3JtUGFydGlhbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [F:/CODE/FujiReserve.Web/Views/_ViewImports.cshtml]

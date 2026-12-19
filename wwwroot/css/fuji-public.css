@@ -1,479 +1,769 @@
-/* ════════════════════════════════════════════════════
-   FUJI RESTAURANT – Public Stylesheet
-   Variables, Navbar, Hero, Sections, Footer
-════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   FUJI RESTAURANT — Trang khách (giao diện nền đen)
+   Dùng chung: biến màu, thanh menu, nút, chân trang.
+   Trang chủ + Giới thiệu nằm ở cuối file; Thực đơn / Đặt bàn có file riêng.
 
-/* ── Variables ──────────────────────────────────── */
+   ┌─ CÁCH CHỈNH NHANH ──────────────────────────────────────┐
+   │ • Màu đỏ chủ đạo : --fx-red, --fx-red-dark, --fx-red-soft │
+   │ • Font           : --fx-serif (tiêu đề), --fx-sans (chữ)  │
+   │ • Chữ Hán nền    : .fx-kanji (độ mờ ở rgba(...,.05))      │
+   └──────────────────────────────────────────────────────────┘
+════════════════════════════════════════════════════════════ */
+
 :root {
-    --fuji-primary: #c0392b;
-    --fuji-primary-dark: #96281b;
-    --fuji-accent: #e8b86d;
-    --fuji-dark: #1a1a2e;
-    --fuji-dark-2: #16213e;
-    --fuji-gray-bg: #f8f6f2;
-    --fuji-text: #2d2d2d;
-    --fuji-text-muted: #6c757d;
-    --fuji-navbar-height: 72px;
+    --fx-bg: #050505;
+    --fx-surface: #0e0e0e;
+    --fx-surface-2: #141414;
+    --fx-cream: #fff8e6;
+    --fx-cream-2: #e8d8bf;
+    --fx-muted: rgba(255, 248, 230, .72);
+    --fx-faint: rgba(255, 248, 230, .55);
+    --fx-line: rgba(255, 248, 230, .12);
+
+    --fx-red: #c0392b;
+    --fx-red-dark: #96281b;
+    --fx-red-soft: #e8776a;
+    --fx-red-text: #e0574a;
+    --fx-red-gradient: linear-gradient(135deg, var(--fx-red), var(--fx-red-dark));
+    --fx-red-shadow: 0 6px 24px rgba(192, 57, 43, .45);
+
+    --fx-serif: 'Playfair Display', 'Times New Roman', serif;
+    --fx-jp: 'Noto Serif JP', 'Yu Mincho', serif;
+    --fx-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+    --fx-nav-h: 84px;
+
+    /* Tên cũ — giữ để các file khác không vỡ */
+    --fuji-primary: var(--fx-red);
+    --fuji-primary-dark: var(--fx-red-dark);
+    --fuji-accent: var(--fx-red-soft);
+    --fuji-navbar-height: var(--fx-nav-h);
     --fuji-transition: .25s ease;
-    --fuji-radius-lg: 16px;
-    --fuji-radius-md: 10px;
-    --fuji-shadow: 0 4px 24px rgba(0, 0, 0, .08);
-    --fuji-shadow-hover: 0 8px 40px rgba(0, 0, 0, .14);
 }
 
-/* ── Base ───────────────────────────────────────── */
+/* ── Nền tảng ───────────────────────────────────── */
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    color: var(--fuji-text);
-    padding-top: var(--fuji-navbar-height);
+    background: var(--fx-bg);
+    color: var(--fx-cream);
+    font-family: var(--fx-sans);
+    -webkit-font-smoothing: antialiased;
+    padding-top: 0;
+}
+
+a {
+    color: inherit;
 }
 
 .text-fuji {
-    color: var(--fuji-primary) !important;
+    color: var(--fx-red-soft) !important;
 }
 
 .text-fuji-accent {
-    color: var(--fuji-accent) !important;
+    color: var(--fx-red-text) !important;
 }
 
-/* ── Buttons ────────────────────────────────────── */
+.text-muted,
+.text-white-50 {
+    color: var(--fx-faint) !important;
+}
+
+/* ── Nút ────────────────────────────────────────── */
+.btn-fuji-primary,
+.btn-fuji-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 999px;
+    font-family: var(--fx-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: opacity .25s ease, transform .25s ease, background .25s ease, border-color .25s ease;
+}
+
 .btn-fuji-primary {
-    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
-    border: none;
+    background: var(--fx-red-gradient);
+    border: 0;
     color: #fff;
-    border-radius: var(--fuji-radius-md);
-    font-weight: 500;
-    transition: opacity var(--fuji-transition), transform var(--fuji-transition);
+    box-shadow: var(--fx-red-shadow);
 }
 
 .btn-fuji-primary:hover {
     color: #fff;
-    opacity: .9;
+    opacity: .92;
     transform: translateY(-2px);
 }
 
-.btn-fuji-primary:active {
-    transform: translateY(0);
+.btn-fuji-primary:disabled {
+    opacity: .6;
+    transform: none;
 }
 
 .btn-fuji-outline {
     background: transparent;
-    border: 2px solid rgba(255, 255, 255, .65);
-    color: #fff;
-    border-radius: var(--fuji-radius-md);
-    font-weight: 500;
-    transition: all var(--fuji-transition);
+    border: 1.5px solid rgba(255, 248, 230, .45);
+    color: var(--fx-cream);
 }
 
 .btn-fuji-outline:hover {
-    background: rgba(255, 255, 255, .12);
-    color: #fff;
-    border-color: #fff;
+    background: rgba(255, 248, 230, .08);
+    border-color: var(--fx-cream);
+    color: var(--fx-cream);
 }
 
-/* ── Navbar ─────────────────────────────────────── */
+.btn-fuji-primary.btn-lg,
+.btn-fuji-outline.btn-lg {
+    min-height: 52px;
+}
+
+.btn-fuji-primary.btn-sm {
+    min-height: 40px;
+    padding: 0 20px;
+}
+
+/* ── Thanh menu ─────────────────────────────────── */
 .fuji-navbar {
-    height: var(--fuji-navbar-height);
-    background: rgba(26, 26, 46, .92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, .06);
-    transition: background var(--fuji-transition), box-shadow var(--fuji-transition);
+    height: var(--fx-nav-h);
+    background: transparent;
+    transition: background .25s ease, box-shadow .25s ease;
 }
 
-.fuji-navbar.scrolled {
-    background: rgba(26, 26, 46, .98);
-    box-shadow: 0 2px 20px rgba(0, 0, 0, .25);
+.fuji-navbar.scrolled,
+.fuji-navbar:has(.navbar-collapse.show) {
+    background: rgba(5, 5, 5, .9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--fx-line);
 }
 
 .fuji-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     text-decoration: none;
 }
 
-.fuji-brand-icon {
-    font-size: 24px;
-    line-height: 1;
-}
-
-.fuji-brand-name {
-    font-size: 18px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -.3px;
-}
-
-.fuji-nav-link {
-    color: rgba(255, 255, 255, .8) !important;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 8px 14px !important;
-    border-radius: 8px;
-    transition: color var(--fuji-transition), background var(--fuji-transition);
-}
-
-.fuji-nav-link:hover {
-    color: #fff !important;
-    background: rgba(255, 255, 255, .08);
-}
-
-/* ── Hero ───────────────────────────────────────── */
-.fuji-hero {
-    position: relative;
-    min-height: calc(100vh - var(--fuji-navbar-height));
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-}
-
-.fuji-hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%),
-        center/cover no-repeat;
-    background-blend-mode: multiply;
-}
-
-.fuji-hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom,
-            rgba(26, 26, 46, .3) 0%,
-            rgba(26, 26, 46, .6) 100%);
-    z-index: 1;
-}
-
-.fuji-hero-content {
-    position: relative;
-    z-index: 2;
-    padding: 80px 0;
-}
-
-.fuji-hero-eyebrow {
-    display: inline-block;
-    background: rgba(232, 184, 109, .15);
-    border: 1px solid rgba(232, 184, 109, .4);
-    color: var(--fuji-accent);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    padding: 6px 18px;
-    border-radius: 20px;
-    margin-bottom: 24px;
-}
-
-.fuji-hero-title {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.15;
-    letter-spacing: -.5px;
-    margin-bottom: 20px;
-}
-
-.fuji-hero-desc {
-    font-size: 17px;
-    color: rgba(255, 255, 255, .75);
-    line-height: 1.7;
-    max-width: 560px;
-    margin: 0 auto 36px;
-}
-
-.fuji-hero-actions {
-    display: flex;
-    gap: 14px;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.fuji-hero-scroll {
-    position: absolute;
-    bottom: 28px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    color: rgba(255, 255, 255, .45);
-    font-size: 20px;
-    animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-
-    0%,
-    100% {
-        transform: translateX(-50%) translateY(0);
-    }
-
-    50% {
-        transform: translateX(-50%) translateY(8px);
-    }
-}
-
-/* ── Info Strip ─────────────────────────────────── */
-.fuji-strip {
-    background: var(--fuji-dark);
-    padding: 0;
-}
-
-.fuji-strip-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 24px 32px;
-    border-right: 1px solid rgba(255, 255, 255, .07);
-}
-
-.fuji-strip-item:last-child {
-    border-right: none;
-}
-
-.fuji-strip-center {
-    border-left: 1px solid rgba(255, 255, 255, .07);
-    border-right: 1px solid rgba(255, 255, 255, .07);
-}
-
-.fuji-strip-icon {
-    font-size: 28px;
-    color: var(--fuji-accent);
-    flex-shrink: 0;
-}
-
-.fuji-strip-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: rgba(255, 255, 255, .45);
-    margin-bottom: 2px;
-}
-
-.fuji-strip-value {
-    font-size: 15px;
-    font-weight: 600;
-    color: #fff;
-}
-
-/* ── Sub-page Header (About, Menu, v.v.) ────────── */
-.fuji-page-header {
-    position: relative;
-    padding: 120px 0 72px;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
-    overflow: hidden;
-}
-
-.fuji-page-header-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, .25);
-}
-
-.fuji-page-header-content {
-    position: relative;
-    z-index: 1;
-}
-
-.fuji-page-title {
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 800;
-    color: #fff;
-    letter-spacing: -.5px;
-    margin: 8px 0;
-}
-
-.fuji-page-subtitle {
-    font-size: 16px;
-    color: rgba(255, 255, 255, .65);
-    margin: 0;
-}
-
-/* ── Generic Section ────────────────────────────── */
-.fuji-section {
-    padding: 96px 0;
-}
-
-.fuji-section--gray {
-    background: var(--fuji-gray-bg);
-}
-
-.fuji-section-eyebrow {
-    display: inline-block;
-    color: var(--fuji-primary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-}
-
-.fuji-section-title {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 800;
-    color: var(--fuji-dark);
-    letter-spacing: -.3px;
-    margin-bottom: 0;
-}
-
-.fuji-section-header {
-    margin-bottom: 8px;
-}
-
-/* ── Feature Cards ──────────────────────────────── */
-.fuji-feature-card {
-    background: #fff;
-    border: 1px solid #eeebe5;
-    border-radius: var(--fuji-radius-lg);
-    padding: 36px 28px;
-    height: 100%;
-    text-align: center;
-    transition: box-shadow var(--fuji-transition), transform var(--fuji-transition);
-}
-
-.fuji-feature-card:hover {
-    box-shadow: var(--fuji-shadow-hover);
-    transform: translateY(-4px);
-}
-
-.fuji-feature-card--highlight {
-    background: linear-gradient(135deg, var(--fuji-primary), var(--fuji-primary-dark));
-    border-color: transparent;
-}
-
-.fuji-feature-card--highlight .fuji-feature-icon,
-.fuji-feature-card--highlight .fuji-feature-title,
-.fuji-feature-card--highlight .fuji-feature-desc {
-    color: #fff;
-}
-
-.fuji-feature-icon {
-    font-size: 40px;
-    color: var(--fuji-primary);
-    margin-bottom: 20px;
+.fuji-brand-icon img {
+    width: auto;
+    height: 46px;
     display: block;
 }
 
-.fuji-feature-title {
-    font-size: 17px;
+.fuji-brand-name {
+    font-family: var(--fx-serif);
+    font-size: 20px;
     font-weight: 700;
-    color: var(--fuji-dark);
-    margin-bottom: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--fx-cream);
 }
 
-.fuji-feature-desc {
-    font-size: 14px;
-    color: var(--fuji-text-muted);
-    line-height: 1.7;
-    margin: 0;
+.fuji-nav-link {
+    color: rgba(255, 248, 230, .85) !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    padding: 8px 14px !important;
+    transition: color .25s ease;
 }
 
-/* ── Dish Cards ─────────────────────────────────── */
-.fuji-dish-card {
-    background: #fff;
-    border: 1px solid #eeebe5;
-    border-radius: var(--fuji-radius-lg);
-    padding: 32px 20px;
-    text-align: center;
-    height: 100%;
-    transition: box-shadow var(--fuji-transition), transform var(--fuji-transition);
+.fuji-nav-link:hover,
+.fuji-nav-link.active {
+    color: var(--fx-red-soft) !important;
+    background: transparent;
 }
 
-.fuji-dish-card:hover {
-    box-shadow: var(--fuji-shadow-hover);
-    transform: translateY(-4px);
+.fuji-navbar .navbar-toggler {
+    filter: invert(1);
 }
 
-.fuji-dish-icon {
-    width: 72px;
-    height: 72px;
-    background: linear-gradient(135deg, #fdf0ee, #fae0dc);
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 32px;
-    color: var(--fuji-primary);
+@media (max-width: 991.98px) {
+    .fuji-navbar .navbar-collapse {
+        background: rgba(5, 5, 5, .96);
+        margin: 0 -12px;
+        padding: 12px 24px 20px;
+        border-top: 1px solid var(--fx-line);
+    }
 }
 
-.fuji-dish-name {
+/* ── Thành phần dùng chung ──────────────────────── */
+.fx-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--fx-red-soft);
+}
+
+.fx-title {
+    font-family: var(--fx-serif);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    margin: 14px 0 0;
+}
+
+.fx-title em {
+    color: var(--fx-red-text);
+    font-style: italic;
+}
+
+.fx-h2 {
+    font-family: var(--fx-serif);
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.12;
+    margin: 14px 0 0;
+}
+
+.fx-sub {
     font-size: 16px;
-    font-weight: 700;
-    color: var(--fuji-dark);
-    margin-bottom: 8px;
+    color: var(--fx-muted);
+    margin-top: 14px;
 }
 
-.fuji-dish-desc {
-    font-size: 13px;
-    color: var(--fuji-text-muted);
-    line-height: 1.6;
-    margin: 0;
+/* chữ Hán lớn mờ làm nền */
+.fx-kanji {
+    position: absolute;
+    font-family: var(--fx-jp);
+    font-weight: 900;
+    font-size: clamp(260px, 36vw, 520px);
+    line-height: 1;
+    color: rgba(255, 255, 255, .05);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
 }
 
-/* ── CTA Section ────────────────────────────────── */
-.fuji-cta {
+.fx-section {
     position: relative;
-    padding: 100px 0;
-    background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+    padding: 110px 0;
     overflow: hidden;
 }
 
-.fuji-cta-overlay {
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+.fx-sec-head {
+    text-align: center;
+    margin-bottom: 56px;
 }
 
-.fuji-cta-content {
-    position: relative;
-    z-index: 1;
-}
-
-.fuji-cta-title {
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 800;
-    color: #fff;
-    margin-bottom: 16px;
-}
-
-.fuji-cta-desc {
-    font-size: 16px;
-    color: rgba(255, 255, 255, .7);
-    max-width: 520px;
-    margin: 0 auto 36px;
-    line-height: 1.7;
-}
-
-/* ── Footer ─────────────────────────────────────── */
+/* ── Chân trang ─────────────────────────────────── */
 .fuji-footer {
-    background: var(--fuji-dark);
-    padding: 64px 0 32px;
+    background: var(--fx-bg);
+    border-top: 1px solid var(--fx-line);
+    padding: 64px 0 28px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--fx-muted);
 }
 
-.fuji-footer-brand {
+.fuji-footer .fuji-brand-name {
+    color: var(--fx-cream);
+}
+
+.fx-foot-label {
+    display: block;
+    font-family: var(--fx-jp);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .3em;
+    color: var(--fx-red-soft);
+    margin-bottom: 10px;
+}
+
+.fuji-footer hr {
+    border-color: var(--fx-line) !important;
+    opacity: 1;
+}
+
+/* ═══════════════ TRANG CHỦ ═══════════════ */
+.fx-hero {
+    position: relative;
+    min-height: 100vh;
     display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: calc(var(--fx-nav-h) + 8px) 0 32px;
+}
+
+.fx-hero .fx-kanji {
+    left: -40px;
+    top: 14%;
+}
+
+.fx-hero-photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 66%;
+    background-size: cover;
+    background-position: 62% 48%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+    mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+
+.fx-hero-vk {
+    position: absolute;
+    right: 64px;
+    top: calc(var(--fx-nav-h) + 28px);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.fx-hero-vk span {
+    writing-mode: vertical-rl;
+    font-family: var(--fx-jp);
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: .3em;
+    color: rgba(255, 248, 230, .75);
+}
+
+.fx-hero-vk i {
+    width: 2px;
+    height: 44px;
+    background: linear-gradient(180deg, var(--fx-red), transparent);
+}
+
+.fx-hero-inner {
+    position: relative;
+    z-index: 3;
+}
+
+.fx-hero-title {
+    font-family: var(--fx-serif);
+    font-weight: 800;
+    font-size: clamp(2.4rem, min(6vw, 10.5vh), 4.75rem);
+    line-height: 1.02;
+    margin: 16px 0 0;
+}
+
+.fx-hero-title em {
+    color: var(--fx-red-text);
+    font-style: italic;
+}
+
+.fx-hero-desc {
+    max-width: 440px;
+    font-size: clamp(14px, 2.2vh, 16px);
+    line-height: 1.75;
+    color: var(--fx-muted);
+    margin: clamp(12px, 2.6vh, 22px) 0 clamp(18px, 3.6vh, 32px);
+}
+
+.fx-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+/* điểm nổi bật */
+.fx-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.fx-feat {
+    background: var(--fx-surface);
+    border: 1px solid rgba(255, 248, 230, .1);
+    border-radius: 20px;
+    padding: 36px 32px;
+}
+
+.fx-feat.is-on {
+    border-top: 3px solid var(--fx-red);
+    background: linear-gradient(180deg, #1c0b09, var(--fx-surface));
+}
+
+.fx-feat-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 119, 106, .5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fx-red-soft);
+    font-size: 22px;
+    margin-bottom: 22px;
+}
+
+.fx-feat h5 {
+    font-family: var(--fx-serif);
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.fx-feat p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--fx-muted);
+    margin: 0;
+}
+
+/* món đặc trưng */
+.fx-dish-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 540px) 1fr;
+    gap: 80px;
     align-items: center;
 }
 
-/* ── Responsive ─────────────────────────────────── */
-@media (max-width: 768px) {
-    .fuji-strip-item {
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, .07);
+.fx-dish-photo {
+    height: 560px;
+    border-radius: 24px;
+    background-size: cover;
+    background-position: center;
+}
+
+.fx-dish-row {
+    display: flex;
+    gap: 22px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(255, 248, 230, .14);
+}
+
+.fx-dish-row:last-of-type {
+    border-bottom: 1px solid rgba(255, 248, 230, .14);
+}
+
+.fx-dish-no {
+    width: 44px;
+    flex-shrink: 0;
+    font-family: var(--fx-serif);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--fx-red-text);
+}
+
+.fx-dish-name {
+    font-family: var(--fx-serif);
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0 0 6px;
+}
+
+.fx-dish-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--fx-muted);
+    margin: 0;
+}
+
+/* lời mời đặt bàn */
+.fx-cta {
+    position: relative;
+    overflow: hidden;
+    padding: 130px 0;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 130%, rgba(192, 57, 43, .4), transparent 60%);
+}
+
+.fx-cta .fx-kanji {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(220px, 30vw, 420px);
+    color: rgba(255, 255, 255, .035);
+}
+
+.fx-cta-inner {
+    position: relative;
+}
+
+.fx-cta p {
+    max-width: 560px;
+    margin: 22px auto 36px;
+    color: var(--fx-muted);
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+@media (max-width: 991.98px) {
+    .fx-hero {
+        padding-bottom: 60px;
     }
 
-    .fuji-strip-center {
-        border-left: none;
-    }
-
-    .fuji-hero-actions {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .fuji-hero-actions .btn {
+    .fx-hero-photo {
         width: 100%;
-        max-width: 320px;
+        opacity: .45;
+    }
+
+    .fx-hero-vk {
+        display: none;
+    }
+
+    .fx-feat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-dish-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .fx-dish-photo {
+        height: 320px;
+    }
+}
+
+/* ═══════════════ GIỚI THIỆU (vừa khít một màn hình) ═══════════════ */
+.fx-about {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--fx-nav-h) + 4px) 0 28px;
+}
+
+.fx-about>.container-xl {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.fx-about .fx-kanji {
+    left: -40px;
+    top: 28%;
+}
+
+.fx-about-head {
+    position: relative;
+    text-align: center;
+}
+
+.fx-about-head .fx-title {
+    font-size: clamp(2.2rem, min(5vw, 8vh), 3.5rem);
+    margin-top: 8px;
+}
+
+.fx-about-story {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(40px, 7vw, 100px);
+    align-items: center;
+    padding: clamp(18px, 3vh, 36px) clamp(0px, 8vw, 150px);
+}
+
+.fx-about-logo {
+    position: relative;
+    width: min(34vh, 360px);
+    height: min(34vh, 360px);
+}
+
+.fx-about-logo::before,
+.fx-about-logo::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 248, 230, .16);
+    inset: -18px;
+}
+
+.fx-about-logo::after {
+    inset: -38px;
+    border-color: rgba(255, 248, 230, .07);
+}
+
+.fx-about-logo img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.fx-about-name {
+    font-family: var(--fx-serif);
+    font-weight: 800;
+    font-size: clamp(2rem, min(4vw, 7vh), 3.2rem);
+    line-height: 1.1;
+}
+
+.fx-about-desc {
+    font-family: var(--fx-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(18px, 3.2vh, 24px);
+    line-height: 1.6;
+    color: var(--fx-cream-2);
+    margin: 16px 0 0;
+}
+
+.fx-about-bar {
+    width: 64px;
+    height: 3px;
+    background: var(--fx-red);
+    margin: clamp(16px, 3vh, 28px) 0;
+}
+
+.fx-about-bottom {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    height: clamp(190px, 31vh, 300px);
+}
+
+.fx-about-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 16px;
+}
+
+.fx-info-card {
+    background: var(--fx-surface);
+    border: 1px solid rgba(255, 248, 230, .1);
+    border-radius: 18px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.fx-info-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 119, 106, .5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fx-red-soft);
+    font-size: 17px;
+}
+
+.fx-info-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--fx-faint);
+}
+
+.fx-info-value {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-top: 3px;
+    color: var(--fx-cream);
+}
+
+.fx-info-value a {
+    text-decoration: none;
+}
+
+.fx-info-value.is-red {
+    color: var(--fx-red-soft);
+    font-weight: 600;
+}
+
+.fx-map {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 248, 230, .1);
+    background: #0c0c0c;
+    text-decoration: none;
+}
+
+.fx-map iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;   /* để bấm vào đâu trên bản đồ cũng mở Google Maps */
+    /* làm tối bản đồ cho hợp nền đen */
+    filter: invert(92%) hue-rotate(180deg) grayscale(.45) contrast(.9);
+}
+
+.fx-map-cap {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(5, 5, 5, .9);
+    border: 1px solid rgba(255, 248, 230, .14);
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+.fx-map-cap div {
+    flex: 1;
+}
+
+.fx-map-cap b {
+    display: block;
+    font-size: 14px;
+}
+
+.fx-map-cap small {
+    font-size: 12px;
+    color: var(--fx-muted);
+}
+
+@media (max-width: 991.98px) {
+    .fx-about {
+        min-height: 0;
+    }
+
+    .fx-about-story {
+        grid-template-columns: 1fr;
+        gap: 50px;
+        text-align: center;
+        justify-items: center;
+        padding: 40px 0;
+    }
+
+    .fx-about-logo {
+        width: 240px;
+        height: 240px;
+    }
+
+    .fx-about-bar {
+        margin: 22px auto;
+    }
+
+    .fx-about-bottom {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .fx-about-cards {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .fx-map {
+        height: 260px;
     }
 }

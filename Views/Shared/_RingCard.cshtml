@@ -1,0 +1,29 @@
+@model FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+@{
+    var pct = Math.Max(0, Math.Min(100, Model.Percent));
+    var p = pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+@* Card vòng tròn lớn (kiểu 2A): tiêu đề – vòng có số ở tâm – chú thích.
+   Dùng ở Dashboard (Manager/Staff) và Báo cáo. Chỉnh giao diện ở fuji-dashboard-kpi.css (.fuji-ring-*). *@
+<div class="fuji-ring-card">
+    <div class="fuji-ring-title">@Model.Title</div>
+    <svg class="fuji-ring-svg" viewBox="0 0 36 36" role="img" aria-label="@Model.Title: @Model.CenterBig">
+        <circle cx="18" cy="18" r="15.2" fill="none" stroke="@Model.TrackColor" stroke-width="3.4" />
+        @if (pct > 0)
+        {
+            <circle cx="18" cy="18" r="15.2" fill="none" stroke="@Model.Color" stroke-width="3.4"
+                    stroke-linecap="round" pathLength="100" stroke-dasharray="@p 100" transform="rotate(-90 18 18)" />
+        }
+        <text x="18" y="18.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fuji-gray-900)">@Model.CenterBig</text>
+        @if (!string.IsNullOrEmpty(Model.CenterSmall))
+        {
+            @Html.Raw($"<text x=\"18\" y=\"23.5\" text-anchor=\"middle\" font-size=\"3.2\" fill=\"var(--fuji-gray-600)\">{System.Net.WebUtility.HtmlEncode(Model.CenterSmall)}</text>")
+        }
+    </svg>
+    <div class="fuji-ring-legend">
+        @foreach (var item in Model.Legend)
+        {
+            <span><i class="fuji-ring-dot" style="background:@item.Color"></i>@item.Text</span>
+        }
+    </div>
+</div>

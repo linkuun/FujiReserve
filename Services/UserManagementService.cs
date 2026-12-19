@@ -23,12 +23,13 @@ public class UserManagementService : IUserManagementService
             .ThenBy(u => u.FullName)
             .Select(u => new AppUserDto
             {
-                UserId    = u.UserId,
-                FullName  = u.FullName,
-                Username  = u.Username,
-                Role      = u.Role,
-                IsActive  = u.IsActive,
-                CreatedAt = u.CreatedAt
+                UserId      = u.UserId,
+                FullName    = u.FullName,
+                Username    = u.Username,
+                PhoneNumber = u.PhoneNumber,
+                Role        = u.Role,
+                IsActive    = u.IsActive,
+                CreatedAt   = u.CreatedAt
             })
             .ToListAsync();
 
@@ -55,11 +56,44 @@ public class UserManagementService : IUserManagementService
         {
             FullName     = vm.FullName.Trim(),
             Username     = vm.Username.Trim().ToLower(),
+            PhoneNumber  = string.IsNullOrWhiteSpace(vm.PhoneNumber) ? null : vm.PhoneNumber.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(vm.Password, workFactor: 12),
             Role         = vm.Role,
             IsActive     = true,
             CreatedAt    = DateTime.Now
         });
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<EditUserViewModel?> GetEditViewModelAsync(int userId)
+    {
+        var user = await _db.AppUsers.FindAsync(userId);
+        if (user is null) return null;
+
+        return new EditUserViewModel
+        {
+            UserId      = user.UserId,
+            Username    = user.Username,
+            FullName    = user.FullName,
+            PhoneNumber = user.PhoneNumber,
+            Role        = user.Role
+        };
+    }
+
+    public async Task UpdateUserAsync(EditUserViewModel vm, int currentUserId)
+    {
+        // BR: Manager không thể tự hạ vai trò của chính mình (sẽ mất quyền truy cập trang này)
+        if (vm.UserId == currentUserId && vm.Role != UserRole.Manager)
+            throw new InvalidOperationException(
+                "Bạn không thể tự hạ vai trò của chính mình xuống Staff.");
+
+        var user = await _db.AppUsers.FindAsync(vm.UserId)
+            ?? throw new KeyNotFoundException("Không tìm thấy tài khoản.");
+
+        user.FullName    = vm.FullName.Trim();
+        user.PhoneNumber = string.IsNullOrWhiteSpace(vm.PhoneNumber) ? null : vm.PhoneNumber.Trim();
+        user.Role        = vm.Role;
 
         await _db.SaveChangesAsync();
     }

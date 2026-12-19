@@ -8,6 +8,7 @@ public class Table
     public string TableName { get; set; } = string.Empty;
     public int Capacity { get; set; }
     public int Floor { get; set; }
+    public int DisplayOrder { get; set; }
     public TableStatus Status { get; set; } = TableStatus.Available;
     public int? PositionX { get; set; }
     public int? PositionY { get; set; }

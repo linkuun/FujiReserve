@@ -1,0 +1,69 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.TableEditViewModel
+
+<div class="tm-head">
+    <div class="tm-head-title">
+        <span class="tm-icon-badge"><i class="bi bi-@(Model.IsNew ? "plus-circle" : "pencil")"></i></span>
+        @(Model.IsNew ? "Thêm bàn mới" : $"Sửa bàn {Model.TableName}")
+    </div>
+    <button type="button" class="tm-head-close" id="btnCloseTableModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form id="tableForm"
+      asp-controller="TableManagement"
+      asp-action="@(Model.IsNew ? "Create" : "Edit")"
+      method="post"
+      class="tm-form-body">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="TableId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="tm-field">
+        <label class="tm-field-label">Tên bàn</label>
+        <div class="tm-input-wrap">
+            <i class="bi bi-tag tm-field-icon"></i>
+            <input asp-for="TableName" placeholder="Ví dụ: T1-D01, T2-F1..." />
+        </div>
+        <span asp-validation-for="TableName" class="text-danger small"></span>
+        <div class="tm-hint-text">
+            Quy ước: T[tầng]-[loại][số]. D = đôi, F = 4 người, S = 6 người, E = 8 người.
+        </div>
+    </div>
+
+    <div class="tm-field">
+        <label class="tm-field-label">Sức chứa (người)</label>
+        <div class="tm-input-wrap">
+            <i class="bi bi-people tm-field-icon"></i>
+            <input asp-for="Capacity" type="number" min="1" max="20" placeholder="2" />
+            <span class="tm-unit-suffix">người</span>
+        </div>
+        <span asp-validation-for="Capacity" class="text-danger small"></span>
+    </div>
+
+    <div class="tm-field">
+        <label class="tm-field-label">Tầng</label>
+        <div class="tm-floor-row">
+            <div class="form-check fuji-radio-card">
+                <input class="form-check-input" type="radio" asp-for="Floor" value="1" id="tmFloor1" />
+                <label class="form-check-label w-100" for="tmFloor1">
+                    <i class="bi bi-building me-2"></i>Tầng 1
+                </label>
+            </div>
+            <div class="form-check fuji-radio-card">
+                <input class="form-check-input" type="radio" asp-for="Floor" value="2" id="tmFloor2" />
+                <label class="form-check-label w-100" for="tmFloor2">
+                    <i class="bi bi-building-up me-2"></i>Tầng 2
+                </label>
+            </div>
+        </div>
+        <span asp-validation-for="Floor" class="text-danger small"></span>
+    </div>
+
+    <div class="tm-btn-row">
+        <button type="button" class="tm-btn-cancel" id="btnCancelTableForm">Huỷ</button>
+        <button type="submit" class="tm-btn-submit">
+            <i class="bi bi-check-circle"></i>@(Model.IsNew ? "Thêm bàn" : "Lưu thay đổi")
+        </button>
+    </div>
+</form>

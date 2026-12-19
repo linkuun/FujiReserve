@@ -16,9 +16,10 @@
     <div class="tl-row-track" data-table-id="@Model.TableId">
         @foreach (var block in Model.Blocks)
         {
-            <a href="/bookingmanagement/detail/@block.BookingId?returnUrl=@Uri.EscapeDataString($"/timeline?date={ViewData["ViewDate"]}")"
-               class="tl-block @block.StatusClass"
+            <a href="/bookingmanagement/detail/@block.BookingId"
+               class="tl-block js-open-detail @block.StatusClass"
                style="left:@(block.LeftPercentCss)%;width:@(block.WidthPercentCss)%"
+               data-id="@block.BookingId"
                data-guest="@block.GuestName"
                data-phone="@block.GuestPhone"
                data-party="@block.PartySize"

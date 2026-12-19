@@ -1,0 +1,272 @@
+@* ══════════════════════════════════════════════════════════════
+   Modal Chi tiết / Chỉnh sửa / Sửa giờ kết thúc booking – dùng chung
+   Include từ bất kỳ trang staff nào cần mở popup chi tiết booking
+   (BookingManagement/Index.cshtml, Timeline/Index.cshtml, ...).
+   Chỉ cần gắn class "js-open-detail" + data-id="<bookingId>" vào
+   phần tử muốn click để mở popup.
+════════════════════════════════════════════════════════════════ *@
+
+@* ── Modal Chi tiết booking ── *@
+<div class="modal fade gz-modal" id="bookingDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:620px;">
+        <div class="modal-content" id="bookingDetailModalBody">
+            @* JS load nội dung (header + body) vào đây qua AJAX *@
+        </div>
+    </div>
+</div>
+
+@* ── Modal Chỉnh sửa booking ── *@
+<div class="modal fade gz-modal" id="editBookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:620px;">
+        <div class="modal-content" id="editBookingModalBody"></div>
+    </div>
+</div>
+
+@* ── Modal Sửa giờ kết thúc ── *@
+<div class="modal fade gz-modal" id="extendTimeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:480px;">
+        <div class="modal-content" id="extendTimeModalBody"></div>
+    </div>
+</div>
+
+<script>
+    (function () {
+
+        function refreshList() {
+            if (window.gzRefreshBoard) window.gzRefreshBoard();
+            else window.location.reload();
+        }
+
+        // ══════════════════════════════════════════
+        // MODAL CHI TIẾT BOOKING
+        // ══════════════════════════════════════════
+        var detailModalEl = document.getElementById('bookingDetailModal');
+        var detailBody    = document.getElementById('bookingDetailModalBody');
+        var bsDetailModal = detailModalEl ? new bootstrap.Modal(detailModalEl) : null;
+
+        function loadDetail(id) {
+            detailBody.innerHTML =
+                '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+            bsDetailModal.show();
+            fetch('/bookingmanagement/detail/' + id, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (res) { return res.text(); })
+                .then(function (html) {
+                    detailBody.innerHTML = html;
+                    bindDetailActions();
+                })
+                .catch(function () {
+                    detailBody.innerHTML =
+                        '<div class="text-danger p-3">Không tải được thông tin booking.</div>';
+                });
+        }
+        window.gzOpenBookingDetail = loadDetail;
+
+        function bindDetailActions() {
+            var token = detailBody.querySelector('input[name="__RequestVerificationToken"]');
+            var tokenValue = token ? token.value : '';
+            var bookingId = detailBody.querySelector('#gzBookingId');
+            var id = bookingId ? bookingId.value : null;
+
+            // Nút Huỷ booking -> hiện panel nhập lý do (không mở modal con)
+            var btnCancelToggle = detailBody.querySelector('.js-gz-cancel-toggle');
+            var cancelPanel = detailBody.querySelector('#gzCancelPanel');
+            var actionPanel = detailBody.querySelector('#gzActionPanel');
+            if (btnCancelToggle && cancelPanel) {
+                btnCancelToggle.addEventListener('click', function () {
+                    actionPanel.style.display = 'none';
+                    cancelPanel.classList.add('show');
+                });
+            }
+            var btnCancelBack = detailBody.querySelector('#gzCancelBack');
+            if (btnCancelBack) {
+                btnCancelBack.addEventListener('click', function () {
+                    cancelPanel.classList.remove('show');
+                    actionPanel.style.display = '';
+                });
+            }
+
+            // Seat / Checkout / Cancel – gọi AJAX, xong thì reload nội dung modal + refresh board
+            var actionButtons = detailBody.querySelectorAll('.js-gz-action');
+            actionButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var action = btn.dataset.action;
+                    var url = '/bookingmanagement/' + action + '/' + id;
+                    var body = new URLSearchParams();
+                    body.set('__RequestVerificationToken', tokenValue);
+
+                    if (action === 'cancel') {
+                        var reasonEl = detailBody.querySelector('#gzCancelReason');
+                        var reason = reasonEl ? reasonEl.value.trim() : '';
+                        if (!reason) {
+                            reasonEl.style.borderColor = '#ef4444';
+                            reasonEl.focus();
+                            return;
+                        }
+                        body.set('reason', reason);
+                    }
+
+                    btn.disabled = true;
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: body.toString()
+                    }).then(function (res) { return res.json(); })
+                        .then(function (data) {
+                            if (data.success) {
+                                refreshList();
+                                loadDetail(id); // tải lại nội dung modal cho đúng trạng thái mới
+                            } else {
+                                alert(data.error || 'Có lỗi xảy ra.');
+                                btn.disabled = false;
+                            }
+                        })
+                        .catch(function () {
+                            alert('Có lỗi xảy ra, vui lòng thử lại.');
+                            btn.disabled = false;
+                        });
+                });
+            });
+        }
+
+        // Event delegation: bấm vào bất kỳ phần tử nào có class js-open-detail
+        // (card trong board, block trong timeline, v.v...)
+        document.addEventListener('click', function (e) {
+            var card = e.target.closest('.js-open-detail');
+            if (!card || !bsDetailModal) return;
+            e.preventDefault();
+            loadDetail(card.dataset.id);
+        });
+
+        // ══════════════════════════════════════════
+        // MODAL CHỈNH SỬA BOOKING (mở từ Detail modal)
+        // ══════════════════════════════════════════
+        var editModalEl = document.getElementById('editBookingModal');
+        var editBody     = document.getElementById('editBookingModalBody');
+        var bsEditModal  = editModalEl ? new bootstrap.Modal(editModalEl) : null;
+
+        function loadEdit(id) {
+            editBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+            bsEditModal.show();
+            fetch('/bookingmanagement/edit/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.text(); })
+                .then(function (html) { editBody.innerHTML = html; bindEditForm(id); });
+        }
+
+        function bindEditForm(id) {
+            var form = editBody.querySelector('#editBookingForm');
+            var btnCancel = editBody.querySelector('#btnCancelEdit');
+            var btnClose  = editBody.querySelector('#btnCloseEditModal');
+            if (btnCancel) btnCancel.addEventListener('click', function () { bsEditModal.hide(); });
+            if (btnClose)  btnClose.addEventListener('click', function () { bsEditModal.hide(); });
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                }).then(function (res) {
+                    var ct = res.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) {
+                        return res.json().then(function (data) {
+                            if (data.success) {
+                                bsEditModal.hide();
+                                refreshList();
+                                editModalEl.addEventListener('hidden.bs.modal', function reopen() {
+                                    editModalEl.removeEventListener('hidden.bs.modal', reopen);
+                                    loadDetail(id);
+                                });
+                            }
+                        });
+                    }
+                    return res.text().then(function (html) {
+                        editBody.innerHTML = html;
+                        bindEditForm(id);
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.js-gz-open-edit');
+            if (!btn || !bsEditModal) return;
+            var id = btn.dataset.id;
+            bsDetailModal.hide();
+            detailModalEl.addEventListener('hidden.bs.modal', function openIt() {
+                detailModalEl.removeEventListener('hidden.bs.modal', openIt);
+                loadEdit(id);
+            });
+        });
+
+        // ══════════════════════════════════════════
+        // MODAL SỬA GIỜ KẾT THÚC (mở từ Detail modal)
+        // ══════════════════════════════════════════
+        var extendModalEl = document.getElementById('extendTimeModal');
+        var extendBody     = document.getElementById('extendTimeModalBody');
+        var bsExtendModal  = extendModalEl ? new bootstrap.Modal(extendModalEl) : null;
+
+        function loadExtend(id) {
+            extendBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+            bsExtendModal.show();
+            fetch('/bookingmanagement/extendtime/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.text(); })
+                .then(function (html) { extendBody.innerHTML = html; bindExtendForm(id); });
+        }
+
+        function bindExtendForm(id) {
+            var form = extendBody.querySelector('#extendTimeForm');
+            var btnCancel = extendBody.querySelector('#btnCancelExtend');
+            var btnClose  = extendBody.querySelector('#btnCloseExtendModal');
+            if (btnCancel) btnCancel.addEventListener('click', function () { bsExtendModal.hide(); });
+            if (btnClose)  btnClose.addEventListener('click', function () { bsExtendModal.hide(); });
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                }).then(function (res) {
+                    var ct = res.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) {
+                        return res.json().then(function (data) {
+                            if (data.success) {
+                                bsExtendModal.hide();
+                                refreshList();
+                                extendModalEl.addEventListener('hidden.bs.modal', function reopen() {
+                                    extendModalEl.removeEventListener('hidden.bs.modal', reopen);
+                                    loadDetail(id);
+                                });
+                            }
+                        });
+                    }
+                    return res.text().then(function (html) {
+                        extendBody.innerHTML = html;
+                        bindExtendForm(id);
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.js-gz-open-extend');
+            if (!btn || !bsExtendModal) return;
+            var id = btn.dataset.id;
+            bsDetailModal.hide();
+            detailModalEl.addEventListener('hidden.bs.modal', function openIt() {
+                detailModalEl.removeEventListener('hidden.bs.modal', openIt);
+                loadExtend(id);
+            });
+        });
+
+    }());
+</script>

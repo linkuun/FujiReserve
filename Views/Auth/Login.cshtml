@@ -10,7 +10,7 @@
         @* Logo & Header *@
         <div class="fuji-auth-header">
             <div class="fuji-auth-logo">
-                <span class="fuji-logo-icon">🍣</span>
+                <img src="~/apple-touch-icon.png" alt="Fuji Restaurant" width="72" height="72" class="fuji-auth-logo-img" />
             </div>
             <h1 class="fuji-auth-title">Fuji Restaurant</h1>
             <p class="fuji-auth-subtitle">Hệ thống quản lý nội bộ</p>
@@ -19,9 +19,20 @@
         @* Error summary *@
         @if (!ViewData.ModelState.IsValid)
         {
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                @Html.ValidationSummary(true, "", new { @class = "mb-0" })
+            var errorMessages = ViewData.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .ToList();
+
+            <div class="fuji-auth-alert alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fuji-auth-alert-icon"></i>
+                <div class="fuji-auth-alert-text">
+                    @foreach (var msg in errorMessages)
+                    {
+                        <div>@msg</div>
+                    }
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }
@@ -33,31 +44,27 @@
 
             <div class="mb-3">
                 <label asp-for="Username" class="form-label fw-medium"></label>
-                <div class="input-group">
-                    <span class="input-group-text bg-white">
-                        <i class="bi bi-person text-muted"></i>
-                    </span>
+                <div class="fuji-input-wrap">
+                    <i class="bi bi-person fuji-input-icon"></i>
                     <input asp-for="Username"
-                           class="form-control"
-                           placeholder="Nhập tên đăng nhập"
-                           autocomplete="username"
-                           autofocus />
+                        class="form-control fuji-input"
+                        placeholder="Nhập tên đăng nhập"
+                        autocomplete="username"
+                        autofocus />
                 </div>
                 <span asp-validation-for="Username" class="text-danger small"></span>
             </div>
 
             <div class="mb-4">
                 <label asp-for="Password" class="form-label fw-medium"></label>
-                <div class="input-group">
-                    <span class="input-group-text bg-white">
-                        <i class="bi bi-lock text-muted"></i>
-                    </span>
+                <div class="fuji-input-wrap">
+                    <i class="bi bi-lock fuji-input-icon"></i>
                     <input asp-for="Password"
-                           class="form-control"
-                           placeholder="Nhập mật khẩu"
-                           autocomplete="current-password"
-                           id="passwordInput" />
-                    <button class="btn btn-outline-secondary"
+                        class="form-control fuji-input"
+                        placeholder="Nhập mật khẩu"
+                        autocomplete="current-password"
+                        id="passwordInput" />
+                    <button class="fuji-input-toggle"
                             type="button"
                             id="togglePassword"
                             title="Hiện/ẩn mật khẩu">

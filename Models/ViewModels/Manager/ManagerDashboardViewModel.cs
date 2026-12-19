@@ -18,36 +18,31 @@ public class ManagerDashboardViewModel
     public int TableTotal      { get; set; }
     public int TableMaintenance { get; set; }
 
+    // ── So sánh hôm qua & tỷ lệ (dùng cho 4 KPI card) ───────
+    public int     YesterdayTotal        { get; set; }
+    public double? TrendPercent          { get; set; }
+    public double  ConfirmedToSeatedRate { get; set; }
+    public int     TableOccupied         { get; set; }
+    public double  TableOccupiedPercent  { get; set; }
+
     // ── No-show stats (today) ──────────────────────────────
     public int    TodayNoShow    { get; set; }
     public double NoShowRate     { get; set; }  // Percent
 
     public const double NoShowWarningThresholdPercent = 20;
 
-    // ── 7-day chart data ───────────────────────────────────
-    public List<DayChartDto> Last7Days { get; set; } = [];
-
     // ── Upcoming bookings (next 2h) ────────────────────────
     public List<UpcomingBookingDto> UpcomingBookings { get; set; } = [];
+
+    // ── Bàn đang Seated sắp hết giờ (trong 30 phút tới) ────
+    public List<EndingSoonDto> EndingSoonTables { get; set; } = [];
+
+    // ── Giờ cao điểm hôm nay (8h → 23h, 16 khung giờ) ──────
+    public int[] PeakHours { get; set; } = new int[16];
 
     // ── Helpers ────────────────────────────────────────────
     public string TodayLabel =>
         DateTime.Today.ToString("dddd, dd/MM/yyyy");
-
-    public int ChartMaxValue =>
-        Last7Days.Any()
-            ? Math.Max(Last7Days.Max(d => d.Total), 1)
-            : 1;
-}
-
-public class DayChartDto
-{
-    public string DayLabel  { get; set; } = string.Empty;  // "T2", "T3"...
-    public string DateLabel { get; set; } = string.Empty;  // "15/06"
-    public int    Total     { get; set; }
-    public int    NoShow    { get; set; }
-    public int    Guests    { get; set; }
-    public bool   IsToday   { get; set; }
 }
 
 // Reuse từ Staff
@@ -77,4 +72,27 @@ public class UpcomingBookingDto
             return $"{diff / 60}h{diff % 60:00} nữa";
         }
     }
+}
+
+// Bàn (booking đang Seated) sắp hết giờ dùng
+public class EndingSoonDto
+{
+    public int      BookingId { get; set; }
+    public string   TableName { get; set; } = string.Empty;
+    public int      Capacity  { get; set; }
+    public int      Floor     { get; set; }
+    public DateTime EndTime   { get; set; }
+
+    public int MinutesLeft => Math.Max(0, (int)(EndTime - DateTime.Now).TotalMinutes);
+
+    public string MinutesLeftDisplay =>
+        MinutesLeft < 60 ? $"~{MinutesLeft} phút" : $"~{MinutesLeft / 60}h{MinutesLeft % 60:00}";
+}
+
+// Một điểm dữ liệu trên biểu đồ xu hướng (theo Tuần hoặc Tháng)
+public class TrendPointDto
+{
+    public string Label        { get; set; } = string.Empty;
+    public int    BookingCount { get; set; }
+    public int    SeatedGuests { get; set; }
 }

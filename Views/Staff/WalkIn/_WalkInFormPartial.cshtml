@@ -1,0 +1,66 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.WalkInViewModel
+
+<div class="wi-head">
+    <div class="wi-head-title">
+        <span class="wi-icon-badge"><i class="bi bi-person-walking"></i></span>
+        Walk-in – @Model.TableName
+    </div>
+    <button type="button" class="wi-head-close" id="btnCloseWalkInModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<div class="wi-chip-strip">
+    <div class="wi-chip-row">
+        <div class="wi-chip"><span class="wi-chip-bar"></span>@Model.TableCapacity người</div>
+        <div class="wi-chip"><span class="wi-chip-bar"></span>Tầng @Model.Floor</div>
+        <div class="wi-chip"><span class="wi-chip-bar"></span>@Model.BookingTime.ToString("HH:mm") – @Model.BookingTime.AddHours(2).ToString("HH:mm")</div>
+    </div>
+</div>
+
+<div class="wi-body">
+    <form id="walkInForm" asp-controller="WalkIn" asp-action="Assign" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="TableId" />
+        <input type="hidden" asp-for="TableName" />
+        <input type="hidden" asp-for="TableCapacity" />
+        <input type="hidden" asp-for="Floor" />
+        <input type="hidden" asp-for="BookingTime" />
+
+        <div class="wi-row-2">
+            <div class="wi-field">
+                <label class="wi-label">Số người <span class="text-danger">*</span></label>
+                <div class="wi-stepper">
+                    <button type="button" class="wi-btn-step" id="btnPartyMinus">–</button>
+                    <input asp-for="PartySize" id="partySizeInput" class="wi-party-display"
+                           type="number" min="1" max="@Model.TableCapacity" inputmode="numeric" />
+                    <button type="button" class="wi-btn-step" id="btnPartyPlus">+</button>
+                </div>
+                <div class="wi-hint">Tối đa @Model.TableCapacity người</div>
+                <span asp-validation-for="PartySize" class="text-danger small"></span>
+            </div>
+            <div class="wi-field">
+                <label class="wi-label">SĐT <span class="wi-opt">(tuỳ chọn)</span></label>
+                <div class="wi-input-wrap">
+                    <i class="bi bi-telephone wi-field-icon"></i>
+                    <input asp-for="GuestPhone" type="tel" placeholder="Số điện thoại" />
+                </div>
+            </div>
+        </div>
+
+        <div class="wi-field">
+            <label class="wi-label">Tên khách <span class="wi-opt">(tuỳ chọn)</span></label>
+            <div class="wi-input-wrap">
+                <i class="bi bi-person wi-field-icon"></i>
+                <input asp-for="GuestName" placeholder="Để trống nếu không cần" />
+            </div>
+        </div>
+
+        <div class="wi-btn-row">
+            <button type="button" class="wi-btn-cancel" id="btnCancelWalkIn">Huỷ</button>
+            <button type="submit" class="wi-btn-confirm">
+                <i class="bi bi-check-lg"></i>Xác nhận – Xếp bàn ngay
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,49 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.ExtendTimeViewModel
+
+<div class="cb-head">
+    <div class="cb-head-title">
+        <span class="cb-icon-badge"><i class="bi bi-clock-history"></i></span>
+        @Model.GuestName – #@Model.BookingId.ToString("D4")
+    </div>
+    <button type="button" class="cb-head-close" id="btnCloseExtendModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<div class="cb-body">
+    <div class="gz-info-card mb-3">
+        <div class="gz-info-row">
+            <span class="gz-info-label">Giờ bắt đầu (không đổi)</span>
+            <span class="gz-info-value">@Model.BookingTime.ToString("HH:mm")</span>
+        </div>
+        <div class="gz-info-row">
+            <span class="gz-info-label">Giờ kết thúc hiện tại</span>
+            <span class="gz-info-value">@Model.CurrentEndTime.ToString("HH:mm")</span>
+        </div>
+    </div>
+
+    <form id="extendTimeForm" asp-controller="BookingManagement" asp-action="ExtendTime" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="BookingId" />
+        <input type="hidden" asp-for="GuestName" />
+        <input type="hidden" asp-for="BookingTime" />
+        <input type="hidden" asp-for="CurrentEndTime" />
+
+        <div class="cb-field">
+            <label class="cb-label">Giờ kết thúc mới</label>
+            <div class="cb-input-wrap">
+                <i class="bi bi-clock cb-field-icon"></i>
+                <input asp-for="NewEndTime" type="time" />
+            </div>
+            <span asp-validation-for="NewEndTime" class="text-danger small"></span>
+            <div class="text-muted small mt-1">Hệ thống sẽ kiểm tra trùng giờ với booking khác trên cùng bàn.</div>
+        </div>
+
+        <div class="cb-btn-row">
+            <button type="button" class="cb-btn-cancel" id="btnCancelExtend">Huỷ</button>
+            <button type="submit" class="cb-btn-submit">
+                <i class="bi bi-check-circle"></i>Cập nhật
+            </button>
+        </div>
+    </form>
+</div>

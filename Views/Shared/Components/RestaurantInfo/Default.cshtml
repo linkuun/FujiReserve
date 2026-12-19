@@ -1,34 +1,34 @@
 @model FujiReserve.Web.Models.Entities.RestaurantInfo
 
-<div class="col-lg-4">
-    <div class="fuji-footer-brand mb-3">
-        <span class="fuji-brand-icon me-2">
-            <i class="bi bi-shop"></i>
+@* Chân trang: cột giới thiệu + cột liên hệ (nhãn chữ Hán) *@
+<div class="col-lg-5">
+    <div class="fuji-brand mb-3">
+        <span class="fuji-brand-icon">
+            <img src="~/images/public/logo.png" alt="@(Model?.RestaurantName ?? "Fuji Restaurant")" style="height:42px" />
         </span>
-        <span class="fuji-brand-name text-white">
-            @(Model?.RestaurantName ?? "Fuji Restaurant")
-        </span>
+        <span class="fuji-brand-name">@(Model?.RestaurantName ?? "Fuji Restaurant")</span>
     </div>
-    <p class="text-white-50 small">
+    <p class="mb-0" style="max-width:420px">
         @(Model?.Description ??
             "Nhà hàng Sushi & Sashimi phong cách Nhật Bản. Hương vị truyền thống – Không gian tinh tế.")
     </p>
 </div>
+
 <div class="col-lg-4">
-    <h6 class="text-white fw-semibold mb-3">Liên hệ</h6>
-    <ul class="list-unstyled text-white-50 small">
-        <li class="mb-2">
-            <i class="bi bi-geo-alt me-2 text-fuji"></i>
-            @(Model?.Address ?? "Đang cập nhật")
+    <span class="fx-foot-label">営業時間 · 電話 · 住所</span>
+    <ul class="list-unstyled mb-0">
+        <li class="mb-1">
+            <i class="bi bi-clock me-2 text-fuji"></i>
+            @(Model?.OpenTime.ToString("HH:mm") ?? "08:00") –
+            @(Model?.CloseTime.ToString("HH:mm") ?? "23:00") mỗi ngày
         </li>
-        <li class="mb-2">
+        <li class="mb-1">
             <i class="bi bi-telephone me-2 text-fuji"></i>
             @(Model?.Phone ?? "Đang cập nhật")
         </li>
         <li>
-            <i class="bi bi-clock me-2 text-fuji"></i>
-            @(Model?.OpenTime.ToString("HH:mm") ?? "08:00") –
-            @(Model?.CloseTime.ToString("HH:mm") ?? "23:00") hàng ngày
+            <i class="bi bi-geo-alt me-2 text-fuji"></i>
+            @(Model?.Address ?? "Đang cập nhật")
         </li>
     </ul>
 </div>

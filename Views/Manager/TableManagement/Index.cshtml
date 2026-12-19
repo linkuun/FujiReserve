@@ -4,32 +4,20 @@
     Layout = "~/Views/Shared/_LayoutStaff.cshtml";
 }
 
-@* ── Page header ── *@
-<div class="fuji-page-header-staff d-flex align-items-start
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Quản lý bàn</h1>
-        <p>Tổng cộng @Model.Tables.Count bàn trong hệ thống</p>
-    </div>
-    <a asp-action="Create" class="btn btn-staff-primary">
-        <i class="bi bi-plus-lg me-2"></i>Thêm bàn mới
-    </a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-modal.css" />
+    <link rel="stylesheet" href="~/css/fuji-tablemanagement.css" />
+}
 
-@* ── Summary chips ── *@
-<div class="d-flex gap-2 mb-4 flex-wrap">
-    <span class="fuji-stat-badge fuji-stat-badge--up">
-        <i class="bi bi-check-circle me-1"></i>
-        @Model.TotalActive bàn hoạt động
-    </span>
-    <span class="fuji-stat-badge fuji-stat-badge--neu">
-        <i class="bi bi-tools me-1"></i>
-        @Model.TotalMaintenance bảo trì
-    </span>
-    <span class="fuji-stat-badge fuji-stat-badge--down">
-        <i class="bi bi-eye-slash me-1"></i>
-        @Model.TotalInactive ẩn
-    </span>
+<div class="tm-toolbar">
+    <div class="tm-toolbar-left">
+        <span class="tm-stat-chip tone-mint"><i class="bi bi-check-circle"></i>@Model.TotalActive hoạt động</span>
+        <span class="tm-stat-chip tone-gold"><i class="bi bi-tools"></i>@Model.TotalMaintenance bảo trì</span>
+        <span class="tm-stat-chip tone-slate"><i class="bi bi-eye-slash"></i>@Model.TotalInactive ẩn</span>
+    </div>
+    <button type="button" class="tm-btn-create" id="btnOpenCreateTable" data-url="@Url.Action("Create")">
+        <i class="bi bi-plus-lg"></i>Thêm bàn mới
+    </button>
 </div>
 
 @* ── Floor 1 ── *@
@@ -39,3 +27,195 @@
 @* ── Floor 2 ── *@
 @await Html.PartialAsync("~/Views/Manager/TableManagement/_FloorSection.cshtml",
     (Model.Tables.Where(t => t.Floor == 2).ToList(), "Tầng 2"))
+
+@* ── Modal Thêm/Sửa bàn (dùng chung 1 modal cho cả 2 action) ── *@
+<div class="modal fade gz-modal" id="tableFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px;">
+        <div class="modal-content" id="tableFormModalBody">
+            @* JS load form vào đây qua AJAX *@
+        </div>
+    </div>
+</div>
+
+@* ── Modal xác nhận (thay confirm() gốc trình duyệt) ── *@
+<div class="modal fade gz-modal" id="tmConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="tm-confirm-body">
+                <span class="tm-confirm-icon"><i class="bi bi-question-circle"></i></span>
+                <div class="tm-confirm-msg" id="tmConfirmMsg"></div>
+                <div class="tm-confirm-btn-row">
+                    <button type="button" class="tm-btn-cancel" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="button" class="tm-btn-confirm" id="tmConfirmYes">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var modalEl   = document.getElementById('tableFormModal');
+            var body       = document.getElementById('tableFormModalBody');
+            var bsModal    = modalEl ? new bootstrap.Modal(modalEl) : null;
+            var btnOpenCreate = document.getElementById('btnOpenCreateTable');
+
+            function loadForm(url) {
+                body.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+                bsModal.show();
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        body.innerHTML = html;
+                        bindForm();
+                    });
+            }
+
+            function bindForm() {
+                var form      = body.querySelector('#tableForm');
+                var btnCancel = body.querySelector('#btnCancelTableForm');
+                var btnClose  = body.querySelector('#btnCloseTableModal');
+                if (btnCancel) btnCancel.addEventListener('click', function () { bsModal.hide(); });
+                if (btnClose)  btnClose.addEventListener('click', function () { bsModal.hide(); });
+                if (!form) return;
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var fd = new FormData(form);
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: fd
+                    }).then(function (res) {
+                        var ct = res.headers.get('content-type') || '';
+                        if (ct.indexOf('application/json') !== -1) {
+                            return res.json().then(function (data) {
+                                if (data.success) {
+                                    window.location.reload();
+                                } else {
+                                    alert(data.error || 'Có lỗi xảy ra.');
+                                }
+                            });
+                        }
+                        return res.text().then(function (html) {
+                            body.innerHTML = html;
+                            bindForm();
+                        });
+                    });
+                });
+            }
+
+            if (btnOpenCreate && bsModal) {
+                btnOpenCreate.addEventListener('click', function () {
+                    loadForm(btnOpenCreate.dataset.url);
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.js-open-edit-table');
+                if (!btn || !bsModal) return;
+                loadForm('/tablemanagement/edit/' + btn.dataset.id);
+            });
+
+            // ══════════════════════════════════════════
+            // Modal xác nhận dùng chung (thay confirm() gốc)
+            // ══════════════════════════════════════════
+            var confirmModalEl = document.getElementById('tmConfirmModal');
+            var bsConfirmModal = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
+            var confirmMsgEl   = document.getElementById('tmConfirmMsg');
+            var confirmYesBtn  = document.getElementById('tmConfirmYes');
+            var pendingForm    = null;
+
+            document.querySelectorAll('.js-confirm-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    pendingForm = form;
+                    confirmMsgEl.textContent = form.dataset.confirmMsg || 'Bạn có chắc chắn?';
+                    bsConfirmModal.show();
+                });
+            });
+
+            if (confirmYesBtn) {
+                confirmYesBtn.addEventListener('click', function () {
+                    bsConfirmModal.hide();
+                    if (pendingForm) {
+                        pendingForm.submit();
+                        pendingForm = null;
+                    }
+                });
+            }
+
+            // ══════════════════════════════════════════
+            // Kéo-thả sắp xếp thứ tự bàn (trong cùng 1 tầng)
+            // ══════════════════════════════════════════
+            var antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]');
+
+            document.querySelectorAll('.tm-grid').forEach(function (grid) {
+                var draggingCard = null;
+
+                grid.addEventListener('dragstart', function (e) {
+                    var card = e.target.closest('.tm-card');
+                    if (!card) return;
+                    draggingCard = card;
+                    card.classList.add('is-dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                grid.addEventListener('dragend', function (e) {
+                    var card = e.target.closest('.tm-card');
+                    if (card) card.classList.remove('is-dragging');
+                    grid.querySelectorAll('.tm-card.drag-over').forEach(function (c) {
+                        c.classList.remove('drag-over');
+                    });
+                    draggingCard = null;
+                });
+
+                grid.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    var overCard = e.target.closest('.tm-card');
+                    if (!overCard || overCard === draggingCard) return;
+
+                    grid.querySelectorAll('.tm-card.drag-over').forEach(function (c) {
+                        c.classList.remove('drag-over');
+                    });
+                    overCard.classList.add('drag-over');
+
+                    var rect   = overCard.getBoundingClientRect();
+                    var before = (e.clientX - rect.left) < rect.width / 2;
+                    grid.insertBefore(draggingCard, before ? overCard : overCard.nextSibling);
+                });
+
+                grid.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    overCardCleanup();
+                    saveOrder(grid);
+                });
+
+                function overCardCleanup() {
+                    grid.querySelectorAll('.tm-card.drag-over').forEach(function (c) {
+                        c.classList.remove('drag-over');
+                    });
+                }
+            });
+
+            function saveOrder(grid) {
+                var floor = grid.dataset.floor;
+                var ids   = Array.prototype.map.call(grid.querySelectorAll('.tm-card'), function (c) {
+                    return c.dataset.id;
+                });
+
+                var fd = new FormData();
+                fd.append('floor', floor);
+                ids.forEach(function (id) { fd.append('tableIds', id); });
+                if (antiForgeryToken) fd.append('__RequestVerificationToken', antiForgeryToken.value);
+
+                fetch('/tablemanagement/reorder', {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                });
+            }
+        }());
+    </script>
+}

@@ -5,50 +5,35 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/fuji-modal.css" />
     <link rel="stylesheet" href="~/css/fuji-menu-mgmt.css" />
 }
 
-@* ── Page header ── *@
-<div class="fuji-page-header-staff d-flex align-items-start
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Quản lý thực đơn</h1>
-        <p>
-            @Model.TotalCategories danh mục ·
-            @Model.TotalItems món ·
-            @Model.TotalVisible đang hiển thị
-        </p>
-    </div>
-    <div class="d-flex gap-2 flex-wrap">
-        <a asp-action="CreateCategory"
-           class="btn btn-staff-outline">
-            <i class="bi bi-folder-plus me-2"></i>Thêm danh mục
-        </a>
-        <a asp-action="CreateItem"
-           asp-route-categoryId="@Model.SelectedCategoryId"
-           class="btn btn-staff-primary">
-            <i class="bi bi-plus-lg me-2"></i>Thêm món ăn
-        </a>
-    </div>
-</div>
+<div class="mm-page">
 
-<div class="row g-3">
+<div class="row gx-4 mm-layout">
 
     @* ── LEFT: Category list ── *@
     <div class="col-lg-3">
-        <div class="fuji-card">
-            <div class="fuji-card-header">
+        <div class="mm-card">
+            <div class="mm-card-head">
                 <h5 class="fuji-card-title">
                     <i class="bi bi-folder2"></i>
                     Danh mục
                 </h5>
+                <button type="button" class="mm-add-btn" id="btnOpenCreateCategory"
+                        data-url="@Url.Action("CreateCategory")" title="Thêm danh mục">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
             </div>
-            <div class="mm-category-list">
+            <div class="mm-category-list mm-card-scroll" id="categoryList">
                 @foreach (var cat in Model.Categories)
                 {
                     var isActive = cat.CategoryId == Model.SelectedCategoryId;
                     <div class="mm-category-item @(isActive ? "mm-category-item--active" : "")
-                                @(!cat.IsVisible ? "opacity-50" : "")">
+                                @(!cat.IsVisible ? "opacity-50" : "")"
+                         draggable="true" data-id="@cat.CategoryId">
+                        <i class="bi bi-grip-vertical mm-drag-handle"></i>
                         <a asp-action="Index"
                            asp-route-categoryId="@cat.CategoryId"
                            class="mm-category-link">
@@ -56,21 +41,20 @@
                             <span class="mm-category-count">@cat.ItemCount</span>
                         </a>
                         <div class="mm-category-actions">
-                            <a asp-action="EditCategory"
-                               asp-route-id="@cat.CategoryId"
-                               class="mm-action-btn" title="Sửa">
+                            <button type="button" class="mm-action-btn js-open-edit-category"
+                                    data-id="@cat.CategoryId" title="Sửa">
                                 <i class="bi bi-pencil"></i>
-                            </a>
+                            </button>
                             @if (cat.ItemCount == 0)
                             {
                                 <form asp-action="DeleteCategory"
                                       asp-route-id="@cat.CategoryId"
-                                      method="post" class="d-inline">
+                                      method="post" class="d-inline js-confirm-form"
+                                      data-confirm-msg="Xoá danh mục @cat.CategoryName?">
                                     @Html.AntiForgeryToken()
                                     <button type="submit"
                                             class="mm-action-btn mm-action-btn--danger"
-                                            title="Xoá danh mục"
-                                            onclick="return confirm('Xoá danh mục @cat.CategoryName?')">
+                                            title="Xoá danh mục">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
@@ -89,24 +73,23 @@
         </div>
     </div>
 
-    @* ── RIGHT: Items grid ── *@
+    @* ── RIGHT: Items table ── *@
     <div class="col-lg-9">
-        <div class="fuji-card">
-            <div class="fuji-card-header">
+        <div class="mm-card">
+            <div class="mm-card-head">
                 <h5 class="fuji-card-title">
                     <i class="bi bi-journal-text"></i>
                     @(Model.Categories.FirstOrDefault(c =>
                         c.CategoryId == Model.SelectedCategoryId)?.CategoryName
                       ?? "Món ăn")
-                    <span class="badge bg-secondary ms-1 fw-500">
+                    <span class="mm-count-chip">
                         @Model.Items.Count món
                     </span>
                 </h5>
-                <a asp-action="CreateItem"
-                   asp-route-categoryId="@Model.SelectedCategoryId"
-                   class="btn btn-staff-primary btn-sm">
+                <button type="button" class="btn btn-staff-primary" id="btnOpenCreateItem2"
+                        data-url="@Url.Action("CreateItem", new { categoryId = Model.SelectedCategoryId })">
                     <i class="bi bi-plus-lg me-1"></i>Thêm món
-                </a>
+                </button>
             </div>
 
             @if (!Model.Items.Any())
@@ -114,30 +97,31 @@
                 <div class="fuji-empty py-5">
                     <i class="bi bi-egg-fried"></i>
                     <p>Danh mục này chưa có món ăn nào</p>
-                    <a asp-action="CreateItem"
-                       asp-route-categoryId="@Model.SelectedCategoryId"
-                       class="btn btn-staff-primary btn-sm mt-2">
+                    <button type="button" class="btn btn-staff-primary mt-2" id="btnOpenCreateItem3"
+                            data-url="@Url.Action("CreateItem", new { categoryId = Model.SelectedCategoryId })">
                         <i class="bi bi-plus-lg me-1"></i>Thêm món đầu tiên
-                    </a>
+                    </button>
                 </div>
             }
             else
             {
-                <div class="table-responsive">
+                <div class="mm-card-scroll">
                     <table class="fuji-table">
                         <thead>
                             <tr>
+                                <th></th>
                                 <th>Món ăn</th>
                                 <th class="text-end">Giá</th>
-                                <th class="text-center">Thứ tự</th>
                                 <th class="text-center">Hiển thị</th>
                                 <th class="text-end">Thao tác</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="itemGrid" data-category="@Model.SelectedCategoryId">
                             @foreach (var item in Model.Items)
                             {
-                                <tr class="@(!item.IsVisible ? "opacity-50" : "")">
+                                <tr class="mm-item-row @(!item.IsVisible ? "opacity-50" : "")"
+                                    draggable="true" data-id="@item.MenuItemId">
+                                    <td style="width:28px;"><i class="bi bi-grip-vertical mm-drag-handle"></i></td>
                                     <td>
                                         <div class="d-flex align-items-center gap-3">
                                             @* Image thumbnail *@
@@ -164,11 +148,8 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="text-end fw-700 text-danger">
+                                    <td class="text-end mm-price">
                                         @item.PriceDisplay
-                                    </td>
-                                    <td class="text-center text-muted">
-                                        @item.SortOrder
                                     </td>
                                     <td class="text-center">
                                         <form asp-action="ToggleItem"
@@ -177,9 +158,7 @@
                                               method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
                                             <button type="submit"
-                                                    class="btn btn-sm @(item.IsVisible
-                                                        ? "btn-success"
-                                                        : "btn-staff-outline")"
+                                                    class="mm-toggle-btn @(item.IsVisible ? "is-on" : "")"
                                                     title="@(item.IsVisible
                                                         ? "Đang hiển thị – click để ẩn"
                                                         : "Đang ẩn – click để hiện")">
@@ -190,21 +169,19 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="d-flex gap-1 justify-content-end">
-                                            <a asp-action="EditItem"
-                                               asp-route-id="@item.MenuItemId"
-                                               class="btn btn-staff-outline btn-sm"
-                                               title="Sửa">
+                                            <button type="button" class="btn btn-staff-outline btn-sm btn-icon js-open-edit-item"
+                                                    data-id="@item.MenuItemId" title="Sửa">
                                                 <i class="bi bi-pencil"></i>
-                                            </a>
+                                            </button>
                                             <form asp-action="DeleteItem"
                                                   asp-route-id="@item.MenuItemId"
                                                   asp-route-categoryId="@item.CategoryId"
-                                                  method="post" class="d-inline">
+                                                  method="post" class="d-inline js-confirm-form"
+                                                  data-confirm-msg="Xoá món @item.Name?">
                                                 @Html.AntiForgeryToken()
                                                 <button type="submit"
-                                                        class="btn btn-sm btn-outline-danger"
-                                                        title="Xoá món"
-                                                        onclick="return confirm('Xoá món @item.Name?')">
+                                                        class="btn btn-sm btn-outline-danger btn-icon"
+                                                        title="Xoá món">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </form>
@@ -220,3 +197,337 @@
     </div>
 
 </div>
+
+</div>
+
+@* ── Modal Thêm/Sửa danh mục ── *@
+<div class="modal fade gz-modal" id="categoryFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+        <div class="modal-content" id="categoryFormModalBody"></div>
+    </div>
+</div>
+
+@* ── Modal Thêm/Sửa món ăn ── *@
+<div class="modal fade gz-modal" id="itemFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:760px;">
+        <div class="modal-content" id="itemFormModalBody"></div>
+    </div>
+</div>
+
+@* ── Modal xác nhận (thay confirm() gốc) ── *@
+<div class="modal fade gz-modal" id="mmConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="mm-confirm-body">
+                <span class="mm-confirm-icon"><i class="bi bi-question-circle"></i></span>
+                <div class="mm-confirm-msg" id="mmConfirmMsg"></div>
+                <div class="mm-confirm-btn-row">
+                    <button type="button" class="mm-btn-cancel" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="button" class="mm-btn-confirm" id="mmConfirmYes">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]');
+
+            // ══════════════════════════════════════════
+            // Modal Thêm/Sửa danh mục
+            // ══════════════════════════════════════════
+            var catModalEl = document.getElementById('categoryFormModal');
+            var catBody    = document.getElementById('categoryFormModalBody');
+            var bsCatModal = catModalEl ? new bootstrap.Modal(catModalEl) : null;
+
+            function loadCategoryForm(url) {
+                catBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+                bsCatModal.show();
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) { catBody.innerHTML = html; bindCategoryForm(); });
+            }
+
+            function bindCategoryForm() {
+                var form      = catBody.querySelector('#categoryForm');
+                var btnCancel = catBody.querySelector('#btnCancelCategoryForm');
+                var btnClose  = catBody.querySelector('#btnCloseCategoryModal');
+                if (btnCancel) btnCancel.addEventListener('click', function () { bsCatModal.hide(); });
+                if (btnClose)  btnClose.addEventListener('click', function () { bsCatModal.hide(); });
+                if (!form) return;
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: new FormData(form)
+                    }).then(function (res) {
+                        var ct = res.headers.get('content-type') || '';
+                        if (ct.indexOf('application/json') !== -1) {
+                            return res.json().then(function (data) {
+                                if (data.success) window.location.reload();
+                                else alert(data.error || 'Có lỗi xảy ra.');
+                            });
+                        }
+                        return res.text().then(function (html) { catBody.innerHTML = html; bindCategoryForm(); });
+                    });
+                });
+            }
+
+            var btnOpenCreateCategory = document.getElementById('btnOpenCreateCategory');
+            if (btnOpenCreateCategory) {
+                btnOpenCreateCategory.addEventListener('click', function () {
+                    loadCategoryForm(btnOpenCreateCategory.dataset.url);
+                });
+            }
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.js-open-edit-category');
+                if (!btn) return;
+                loadCategoryForm('/menumanagement/editcategory/' + btn.dataset.id);
+            });
+
+            // ══════════════════════════════════════════
+            // Modal Thêm/Sửa món ăn
+            // ══════════════════════════════════════════
+            var itemModalEl = document.getElementById('itemFormModal');
+            var itemBody    = document.getElementById('itemFormModalBody');
+            var bsItemModal = itemModalEl ? new bootstrap.Modal(itemModalEl) : null;
+
+            function loadItemForm(url) {
+                itemBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+                bsItemModal.show();
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) { itemBody.innerHTML = html; bindItemForm(); });
+            }
+
+            function initGzSelects(scope) {
+                scope.querySelectorAll('[data-select]').forEach(function (wrap) {
+                    var btn    = wrap.querySelector('.gz-select-btn');
+                    var valEl  = wrap.querySelector('.gz-select-value');
+                    var hidden = wrap.querySelector('input[type="hidden"]');
+                    var list   = wrap.querySelector('.gz-select-list');
+                    if (!btn || !hidden || !list) return;
+
+                    btn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        document.querySelectorAll('.gz-select-wrap.is-open').forEach(function (w) {
+                            if (w !== wrap) w.classList.remove('is-open');
+                        });
+                        wrap.classList.toggle('is-open');
+                    });
+
+                    list.querySelectorAll('.gz-select-option').forEach(function (opt) {
+                        opt.addEventListener('click', function () {
+                            hidden.value = opt.dataset.value;
+                            valEl.textContent = opt.textContent;
+                            list.querySelectorAll('.gz-select-option').forEach(function (o) {
+                                o.classList.remove('is-selected');
+                            });
+                            opt.classList.add('is-selected');
+                            wrap.classList.remove('is-open');
+                        });
+                    });
+                });
+
+                document.addEventListener('click', function () {
+                    document.querySelectorAll('.gz-select-wrap.is-open').forEach(function (w) {
+                        w.classList.remove('is-open');
+                    });
+                });
+            }
+
+            function bindItemForm() {
+                var form      = itemBody.querySelector('#itemForm');
+                var btnCancel = itemBody.querySelector('#btnCancelItemForm');
+                var btnClose  = itemBody.querySelector('#btnCloseItemModal');
+                if (btnCancel) btnCancel.addEventListener('click', function () { bsItemModal.hide(); });
+                if (btnClose)  btnClose.addEventListener('click', function () { bsItemModal.hide(); });
+
+                initGzSelects(itemBody);
+
+                // Preview ảnh khi chọn file
+                var fileInput   = itemBody.querySelector('#imageFileInput');
+                var imgPreview  = itemBody.querySelector('#imgPreview');
+                var placeholder = itemBody.querySelector('#imgPlaceholderIcon');
+                var placeholderText = itemBody.querySelector('#imgPlaceholderText');
+                if (fileInput && imgPreview) {
+                    fileInput.addEventListener('change', function () {
+                        var file = this.files[0];
+                        if (!file) return;
+                        var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+                        if (!allowed.includes(file.type)) {
+                            alert('Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.');
+                            this.value = '';
+                            return;
+                        }
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('Kích thước ảnh tối đa 5MB.');
+                            this.value = '';
+                            return;
+                        }
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            imgPreview.src = e.target.result;
+                            imgPreview.style.display = 'block';
+                            if (placeholder) placeholder.style.display = 'none';
+                            if (placeholderText) placeholderText.textContent = file.name;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                if (!form) return;
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: new FormData(form)
+                    }).then(function (res) {
+                        var ct = res.headers.get('content-type') || '';
+                        if (ct.indexOf('application/json') !== -1) {
+                            return res.json().then(function (data) {
+                                if (data.success) window.location.reload();
+                                else alert(data.error || 'Có lỗi xảy ra.');
+                            });
+                        }
+                        return res.text().then(function (html) { itemBody.innerHTML = html; bindItemForm(); });
+                    });
+                });
+            }
+
+            ['btnOpenCreateItem', 'btnOpenCreateItem2', 'btnOpenCreateItem3'].forEach(function (id) {
+                var btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', function () { loadItemForm(btn.dataset.url); });
+            });
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.js-open-edit-item');
+                if (!btn) return;
+                loadItemForm('/menumanagement/edititem/' + btn.dataset.id);
+            });
+
+            // ══════════════════════════════════════════
+            // Modal xác nhận dùng chung (thay confirm() gốc)
+            // ══════════════════════════════════════════
+            var confirmModalEl = document.getElementById('mmConfirmModal');
+            var bsConfirmModal = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
+            var confirmMsgEl   = document.getElementById('mmConfirmMsg');
+            var confirmYesBtn  = document.getElementById('mmConfirmYes');
+            var pendingForm    = null;
+
+            document.querySelectorAll('.js-confirm-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    pendingForm = form;
+                    confirmMsgEl.textContent = form.dataset.confirmMsg || 'Bạn có chắc chắn?';
+                    bsConfirmModal.show();
+                });
+            });
+            if (confirmYesBtn) {
+                confirmYesBtn.addEventListener('click', function () {
+                    bsConfirmModal.hide();
+                    if (pendingForm) { pendingForm.submit(); pendingForm = null; }
+                });
+            }
+
+            // ══════════════════════════════════════════
+            // Kéo-thả sắp xếp danh mục
+            // ══════════════════════════════════════════
+            var categoryList = document.getElementById('categoryList');
+            if (categoryList) {
+                var draggingCat = null;
+
+                categoryList.addEventListener('dragstart', function (e) {
+                    var item = e.target.closest('.mm-category-item');
+                    if (!item) return;
+                    draggingCat = item;
+                    item.classList.add('is-dragging');
+                });
+                categoryList.addEventListener('dragend', function () {
+                    if (draggingCat) draggingCat.classList.remove('is-dragging');
+                    categoryList.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+                    draggingCat = null;
+                });
+                categoryList.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    var over = e.target.closest('.mm-category-item');
+                    if (!over || over === draggingCat) return;
+                    categoryList.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+                    over.classList.add('drag-over');
+                    var rect   = over.getBoundingClientRect();
+                    var before = (e.clientY - rect.top) < rect.height / 2;
+                    categoryList.insertBefore(draggingCat, before ? over : over.nextSibling);
+                });
+                categoryList.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    categoryList.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+
+                    var ids = Array.prototype.map.call(
+                        categoryList.querySelectorAll('.mm-category-item'),
+                        function (c) { return c.dataset.id; }
+                    );
+                    var fd = new FormData();
+                    ids.forEach(function (id) { fd.append('categoryIds', id); });
+                    if (antiForgeryToken) fd.append('__RequestVerificationToken', antiForgeryToken.value);
+                    fetch('/menumanagement/reordercategories', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: fd
+                    });
+                });
+            }
+
+            // ══════════════════════════════════════════
+            // Kéo-thả sắp xếp món ăn (trong cùng danh mục)
+            // ══════════════════════════════════════════
+            var itemGrid = document.getElementById('itemGrid');
+            if (itemGrid) {
+                var draggingItem = null;
+
+                itemGrid.addEventListener('dragstart', function (e) {
+                    var row = e.target.closest('.mm-item-row');
+                    if (!row) return;
+                    draggingItem = row;
+                    row.classList.add('is-dragging');
+                });
+                itemGrid.addEventListener('dragend', function () {
+                    if (draggingItem) draggingItem.classList.remove('is-dragging');
+                    itemGrid.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+                    draggingItem = null;
+                });
+                itemGrid.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    var over = e.target.closest('.mm-item-row');
+                    if (!over || over === draggingItem) return;
+                    itemGrid.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+                    over.classList.add('drag-over');
+                    var rect   = over.getBoundingClientRect();
+                    var before = (e.clientY - rect.top) < rect.height / 2;
+                    itemGrid.insertBefore(draggingItem, before ? over : over.nextSibling);
+                });
+                itemGrid.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    itemGrid.querySelectorAll('.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+
+                    var ids = Array.prototype.map.call(
+                        itemGrid.querySelectorAll('.mm-item-row'),
+                        function (r) { return r.dataset.id; }
+                    );
+                    var fd = new FormData();
+                    fd.append('categoryId', itemGrid.dataset.category);
+                    ids.forEach(function (id) { fd.append('itemIds', id); });
+                    if (antiForgeryToken) fd.append('__RequestVerificationToken', antiForgeryToken.value);
+                    fetch('/menumanagement/reorderitems', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: fd
+                    });
+                });
+            }
+        }());
+    </script>
+}

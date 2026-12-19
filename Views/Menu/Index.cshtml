@@ -5,123 +5,92 @@
 
     var selected = Model.SelectedCategoryId
                    ?? Model.Categories.FirstOrDefault()?.CategoryId;
-
     var activeCategory = Model.Categories
                               .FirstOrDefault(c => c.CategoryId == selected);
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/fuji-menu.css" />
+    <link rel="stylesheet" href="~/css/fuji-menu.css" asp-append-version="true" />
 }
 
-@* ── Page Header ── *@
+<section class="fx-menu">
+    <div class="fx-kanji" aria-hidden="true" style="right:-30px;top:60px">富</div>
 
-<section class="fuji-page-header">
-    <div class="fuji-page-header-overlay"></div>
-    <div class="container fuji-page-header-content text-center">
-        <span class="fuji-section-eyebrow text-white opacity-75">
-            Khám phá ẩm thực Nhật Bản
-        </span>
-        <h1 class="fuji-page-title">Thực đơn</h1>
-        <p class="fuji-page-subtitle">
-            Được chế biến từ nguyên liệu tươi sống nhập khẩu hàng ngày
-        </p>
-    </div>
-</section>
-
-@* ── Menu Content ── *@
-<section class="fuji-section py-5">
-    <div class="container">
+    <div class="container-xl px-lg-4">
+        <div class="fx-menu-head">
+            <span class="fx-eyebrow">Khám phá ẩm thực Nhật Bản</span>
+            <h1 class="fx-title">Thực <em>đơn</em></h1>
+            <div class="fx-sub">Được chế biến từ nguyên liệu tươi sống nhập khẩu hàng ngày</div>
+        </div>
 
         @if (!Model.Categories.Any())
         {
-            <div class="text-center py-5">
-                <i class="bi bi-journal-x text-muted" style="font-size:3rem"></i>
-                <p class="text-muted mt-3">Thực đơn đang được cập nhật. Vui lòng quay lại sau.</p>
+            <div class="fx-menu-empty">
+                <i class="bi bi-journal-x"></i>
+                <p>Thực đơn đang được cập nhật. Vui lòng quay lại sau.</p>
             </div>
         }
         else
         {
-            @* Category tabs *@
-            <div class="fuji-menu-tabs-wrapper">
-                <ul class="fuji-menu-tabs" role="tablist">
+            <div class="fx-menu-layout">
+
+                @* Thanh danh mục dọc *@
+                <nav class="fx-menu-rail" aria-label="Danh mục thực đơn">
                     @foreach (var cat in Model.Categories)
                     {
-                        <li role="presentation">
-                            <a class="fuji-menu-tab @(cat.CategoryId == selected ? "active" : "")"
-                               asp-controller="Menu"
-                               asp-action="Index"
-                               asp-route-categoryId="@cat.CategoryId"
-                               role="tab">
-                                @cat.CategoryName
-                                <span class="fuji-menu-tab-count">@cat.Items.Count</span>
-                            </a>
-                        </li>
+                        <a class="fx-cat@(cat.CategoryId == selected ? " active" : "")"
+                           asp-controller="Menu"
+                           asp-action="Index"
+                           asp-route-categoryId="@cat.CategoryId">
+                            @cat.CategoryName
+                            <small>@cat.Items.Count</small>
+                        </a>
                     }
-                </ul>
-            </div>
+                    <a asp-controller="Booking" asp-action="Create"
+                       class="btn btn-fuji-primary fx-rail-cta">Đặt bàn ngay</a>
+                </nav>
 
-            @* Items grid *@
-            @if (activeCategory is not null)
-            {
-                <div class="row g-4 mt-2" id="menuGrid">
-                    @if (!activeCategory.Items.Any())
+                @* Danh sách món: 2 cột, ảnh tròn, giá nối bằng đường chấm *@
+                <div>
+                    @if (activeCategory is null || !activeCategory.Items.Any())
                     {
-                        <div class="col-12 text-center py-4">
-                            <p class="text-muted">Danh mục này chưa có món ăn.</p>
+                        <div class="fx-menu-empty">
+                            <i class="bi bi-egg-fried"></i>
+                            <p>Danh mục này chưa có món ăn.</p>
                         </div>
                     }
                     else
                     {
-                        @foreach (var item in activeCategory.Items)
-                        {
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="fuji-menu-card">
-                                    @* Image or placeholder *@
-                                    <div class="fuji-menu-card-img">
-                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
-                                        {
-                                            <img src="@item.ImageUrl"
-                                                 alt="@item.Name"
-                                                 loading="lazy" />
-                                        }
-                                        else
-                                        {
-                                            <div class="fuji-menu-card-placeholder">
-                                                <i class="bi bi-card-image"></i>
-                                            </div>
-                                        }
-                                    </div>
-
-                                    @* Content *@
-                                    <div class="fuji-menu-card-body">
-                                        <div class="fuji-menu-card-top">
-                                            <h6 class="fuji-menu-card-name">@item.Name</h6>
-                                            <span class="fuji-menu-card-price">
-                                                @item.Price.ToString("N0") ₫
-                                            </span>
+                        <div class="fx-menu-list" id="menuGrid">
+                            @foreach (var item in activeCategory.Items)
+                            {
+                                <div class="fx-item">
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img class="fx-item-img" src="@item.ImageUrl"
+                                             alt="@item.Name" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="fx-item-img fx-item-ph"><i class="bi bi-card-image"></i></div>
+                                    }
+                                    <div class="fx-item-body">
+                                        <div class="fx-item-top">
+                                            <h6 class="fx-item-name">@item.Name</h6>
+                                            <span class="fx-item-dots"></span>
+                                            <span class="fx-item-price">@item.Price.ToString("N0") ₫</span>
                                         </div>
                                         @if (!string.IsNullOrEmpty(item.Description))
                                         {
-                                            <p class="fuji-menu-card-desc">@item.Description</p>
+                                            <p class="fx-item-desc">@item.Description</p>
                                         }
                                     </div>
                                 </div>
-                            </div>
-                        }
+                            }
+                        </div>
                     }
                 </div>
-            }
+            </div>
         }
-    
-        @* CTA *@
-        <div class="text-center mt-5 pt-4 border-top">
-            <p class="text-muted mb-3">Thích những gì bạn thấy?</p>
-            <a asp-controller="Booking" asp-action="Create"
-               class="btn btn-fuji-primary px-5 py-2">
-                <i class="bi bi-calendar-check me-2"></i>Đặt bàn ngay
-            </a>
-        </div>
-
     </div>
 </section>

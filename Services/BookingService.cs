@@ -412,6 +412,9 @@ public class BookingService : IBookingService
         if (booking.Status != BookingStatus.Confirmed)
             throw new InvalidOperationException("Chỉ có thể seat booking ở trạng thái Confirmed.");
 
+        if (DateTime.Now < booking.BookingTime)
+            throw new InvalidOperationException("Chưa đến giờ đặt của booking này.");
+
         booking.Status   = BookingStatus.Seated;
         booking.SeatedAt = DateTime.Now;
 

@@ -46,6 +46,10 @@ namespace FujiReserve.Web.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -428,6 +432,9 @@ namespace FujiReserve.Web.Data.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
                     b.Property<int>("Floor")
                         .HasColumnType("int");
 
@@ -462,6 +469,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 1,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -471,6 +479,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 2,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -480,6 +489,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 3,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -489,6 +499,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 4,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -498,6 +509,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 5,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -507,6 +519,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 6,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -516,6 +529,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 7,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -525,6 +539,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 8,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -534,6 +549,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 9,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -543,6 +559,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 10,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -552,6 +569,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 11,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -561,6 +579,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 12,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -570,6 +589,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 13,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -579,6 +599,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 14,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -588,6 +609,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 15,
                             Capacity = 6,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -597,6 +619,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 16,
                             Capacity = 8,
+                            DisplayOrder = 0,
                             Floor = 1,
                             IsActive = true,
                             Status = "Available",
@@ -606,6 +629,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 17,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -615,6 +639,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 18,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -624,6 +649,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 19,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -633,6 +659,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 20,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -642,6 +669,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 21,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -651,6 +679,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 22,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -660,6 +689,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 23,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -669,6 +699,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 24,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -678,6 +709,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 25,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -687,6 +719,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 26,
                             Capacity = 2,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -696,6 +729,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 27,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -705,6 +739,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 28,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -714,6 +749,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 29,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -723,6 +759,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 30,
                             Capacity = 4,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -732,6 +769,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 31,
                             Capacity = 6,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",
@@ -741,6 +779,7 @@ namespace FujiReserve.Web.Data.Migrations
                         {
                             TableId = 32,
                             Capacity = 8,
+                            DisplayOrder = 0,
                             Floor = 2,
                             IsActive = true,
                             Status = "Available",

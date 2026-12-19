@@ -1,0 +1,60 @@
+@model FujiReserve.Web.Models.ViewModels.Manager.EditUserViewModel
+
+<div class="um-head">
+    <div class="um-head-title">
+        <span class="um-icon-badge"><i class="bi bi-pencil"></i></span>
+        Chỉnh sửa tài khoản
+    </div>
+    <button type="button" class="um-head-close" id="btnCloseEditUserModal">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<form id="editUserForm" asp-controller="UserManagement" asp-action="Edit" method="post" class="um-body">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="UserId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="um-field">
+        <label class="um-label">Tên đăng nhập</label>
+        <div class="um-input-wrap">
+            <i class="bi bi-at um-field-icon"></i>
+            <input value="@Model.Username" disabled />
+        </div>
+        <div class="um-hint-text">Không thể đổi tên đăng nhập</div>
+    </div>
+
+    <div class="um-field">
+        <label class="um-label">Họ và tên</label>
+        <div class="um-input-wrap">
+            <i class="bi bi-person um-field-icon"></i>
+            <input asp-for="FullName" />
+        </div>
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+
+    <div class="um-field">
+        <label class="um-label">Số điện thoại</label>
+        <div class="um-input-wrap">
+            <i class="bi bi-telephone um-field-icon"></i>
+            <input asp-for="PhoneNumber" placeholder="09xxxxxxxx" />
+        </div>
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="um-field">
+        <label class="um-label">Vai trò</label>
+        <div class="um-input-wrap">
+            <i class="bi bi-shield um-field-icon"></i>
+            <select asp-for="Role" asp-items="Html.GetEnumSelectList<FujiReserve.Web.Models.Enums.UserRole>()"></select>
+        </div>
+        <span asp-validation-for="Role" class="text-danger small"></span>
+    </div>
+
+    <div class="um-btn-row">
+        <button type="button" class="um-btn-cancel" id="btnCancelEditUser">Huỷ</button>
+        <button type="submit" class="um-btn-submit">
+            <i class="bi bi-check-circle"></i>Lưu thay đổi
+        </button>
+    </div>
+</form>

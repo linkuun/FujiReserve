@@ -20,4 +20,8 @@ public interface IMenuManagementService
     Task UpdateItemAsync(MenuItemEditViewModel vm);
     Task ToggleItemVisibilityAsync(int menuItemId);
     Task DeleteItemAsync(int menuItemId);
+
+    // ── Reorder (kéo-thả) ───────────────────────────────────
+    Task ReorderCategoriesAsync(List<int> orderedCategoryIds);
+    Task ReorderItemsAsync(int categoryId, List<int> orderedItemIds);
 }

@@ -4,165 +4,413 @@
     Layout = "~/Views/Shared/_LayoutStaff.cshtml";
 }
 
-@* ── Page header ── *@
-<div class="fuji-page-header-staff d-flex align-items-start
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Quản lý tài khoản</h1>
-        <p>Tổng cộng @Model.Users.Count tài khoản trong hệ thống</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-modal.css" />
+    <link rel="stylesheet" href="~/css/fuji-usermanagement.css" />
+}
+
+<div class="um-toolbar">
+    <div class="um-toolbar-left">
+        <button type="button" class="um-filter-chip tone-violet" data-filter-role="Manager">
+            <i class="bi bi-shield"></i>@Model.TotalManager Manager
+        </button>
+        <button type="button" class="um-filter-chip tone-sky" data-filter-role="Staff">
+            <i class="bi bi-person-badge"></i>@Model.TotalStaff Staff
+        </button>
+        @if (Model.TotalInactive > 0)
+        {
+            <button type="button" class="um-filter-chip tone-rose" data-filter-status="inactive">
+                <i class="bi bi-person-slash"></i>@Model.TotalInactive vô hiệu hoá
+            </button>
+        }
     </div>
-    <a asp-action="Create" class="btn btn-staff-primary">
-        <i class="bi bi-person-plus me-2"></i>Tạo tài khoản mới
-    </a>
+    <div class="um-toolbar-right">
+        <div class="um-search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" id="umSearchInput" placeholder="Tìm theo tên hoặc tên đăng nhập..." />
+        </div>
+        <button type="button" class="um-btn-create" id="btnOpenCreateUser" data-url="@Url.Action("Create")">
+            <i class="bi bi-person-plus"></i>Tạo tài khoản mới
+        </button>
+    </div>
 </div>
 
-@* ── Summary chips ── *@
-<div class="d-flex gap-2 mb-4 flex-wrap">
-    <span class="fuji-stat-badge fuji-stat-badge--neu">
-        <i class="bi bi-shield me-1"></i>
-        @Model.TotalManager Manager
-    </span>
-    <span class="fuji-stat-badge fuji-stat-badge--neu">
-        <i class="bi bi-person-badge me-1"></i>
-        @Model.TotalStaff Staff
-    </span>
-    @if (Model.TotalInactive > 0)
-    {
-        <span class="fuji-stat-badge fuji-stat-badge--down">
-            <i class="bi bi-person-slash me-1"></i>
-            @Model.TotalInactive vô hiệu hoá
-        </span>
-    }
-</div>
-
-@* ── User table ── *@
-<div class="fuji-card">
-    <div class="fuji-card-header">
-        <h5 class="fuji-card-title">
-            <i class="bi bi-people"></i>
-            Danh sách tài khoản
-        </h5>
-    </div>
+<div class="um-card">
     @if (!Model.Users.Any())
     {
-        <div class="fuji-empty py-5">
+        <div class="um-empty">
             <i class="bi bi-people"></i>
-            <p>Chưa có tài khoản nào</p>
+            <span>Chưa có tài khoản nào</span>
         </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="fuji-table">
-                <thead>
-                    <tr>
-                        <th>Tài khoản</th>
-                        <th>Tên đăng nhập</th>
-                        <th class="text-center">Vai trò</th>
-                        <th class="text-center">Trạng thái</th>
-                        <th class="text-center">Ngày tạo</th>
-                        <th class="text-end">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var u in Model.Users)
+        <div class="um-sort-row">
+            <span style="width:2.6rem;flex-shrink:0;"></span>
+            <span style="flex:1;">
+                <button type="button" class="um-sort-btn" data-sort="name">
+                    Tài khoản <i class="bi bi-arrow-down-up"></i>
+                </button>
+            </span>
+            <span style="width:6.5rem;flex-shrink:0;">Vai trò</span>
+            <span style="width:7.5rem;flex-shrink:0;">Trạng thái</span>
+            <span style="width:6.5rem;flex-shrink:0;text-align:center;">
+                <button type="button" class="um-sort-btn" data-sort="created">
+                    Ngày tạo <i class="bi bi-arrow-down-up"></i>
+                </button>
+            </span>
+            <span style="width:5rem;flex-shrink:0;"></span>
+        </div>
+
+        <div id="umRowList">
+            @foreach (var u in Model.Users)
+            {
+                var isSelf = u.UserId == Model.CurrentUserId;
+                var roleTone = u.Role == FujiReserve.Web.Models.Enums.UserRole.Manager ? "role-manager" : "role-staff";
+                <div class="um-row @(!u.IsActive ? "inactive" : "")"
+                     data-name="@u.FullName.ToLower() @u.Username.ToLower()"
+                     data-role="@u.Role"
+                     data-active="@u.IsActive.ToString().ToLower()"
+                     data-created="@u.CreatedAt.Ticks">
+                    <div class="um-avatar @roleTone">@u.FullName.First()</div>
+                    <div class="um-info">
+                        <div class="um-name">
+                            @u.FullName
+                            @if (isSelf)
+                            {
+                                <span class="um-you-badge">Bạn</span>
+                            }
+                        </div>
+                        <div class="um-username">@@@u.Username</div>
+                        @if (!string.IsNullOrWhiteSpace(u.PhoneNumber))
+                        {
+                            <div class="um-phone"><i class="bi bi-telephone"></i> @u.PhoneNumber</div>
+                        }
+                    </div>
+                    <span class="um-role @roleTone">@u.RoleDisplay</span>
+                    @if (u.IsActive)
                     {
-                        var isSelf = u.UserId == Model.CurrentUserId;
-                        <tr class="@(!u.IsActive ? "opacity-50" : "")">
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
-                                    @* Avatar *@
-                                    <div class="um-avatar
-                                        @(u.Role == FujiReserve.Web.Models.Enums.UserRole.Manager
-                                            ? "um-avatar--manager" : "um-avatar--staff")">
-                                        @u.FullName.First()
-                                    </div>
-                                    <div>
-                                        <div class="fw-600">
-                                            @u.FullName
-                                            @if (isSelf)
-                                            {
-                                                <span class="badge bg-primary ms-1 small">
-                                                    Bạn
-                                                </span>
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <code class="um-username">@u.Username</code>
-                            </td>
-                            <td class="text-center">
-                                <span class="@u.RoleBadgeClass">
-                                    @u.RoleDisplay
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                @if (u.IsActive)
-                                {
-                                    <span class="badge text-bg-success">
-                                        <i class="bi bi-check-circle me-1"></i>Hoạt động
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge text-bg-danger">
-                                        <i class="bi bi-x-circle me-1"></i>Vô hiệu hoá
-                                    </span>
-                                }
-                            </td>
-                            <td class="text-center text-muted small">
-                                @u.CreatedAtDisplay
-                            </td>
-                            <td class="text-end">
-                                <div class="d-flex gap-1 justify-content-end">
-
-                                    @* Reset password *@
-                                    <a asp-action="ResetPassword"
-                                       asp-route-id="@u.UserId"
-                                       class="btn btn-staff-outline btn-sm"
-                                       title="Reset mật khẩu">
-                                        <i class="bi bi-key"></i>
-                                    </a>
-
-                                    @* Toggle active – ẩn nút nếu là chính mình *@
-                                    @if (!isSelf)
-                                    {
-                                        <form asp-action="ToggleActive"
-                                              asp-route-id="@u.UserId"
-                                              method="post" class="d-inline">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit"
-                                                    class="btn btn-sm @(u.IsActive
-                                                        ? "btn-outline-danger"
-                                                        : "btn-success")"
-                                                    title="@(u.IsActive
-                                                        ? "Vô hiệu hoá" : "Kích hoạt lại")"
-                                                    onclick="return confirm('@(u.IsActive
-                                                        ? $"Vô hiệu hoá tài khoản {u.Username}?"
-                                                        : $"Kích hoạt lại tài khoản {u.Username}?")')">
-                                                <i class="bi bi-@(u.IsActive
-                                                    ? "person-slash" : "person-check")"></i>
-                                            </button>
-                                        </form>
-                                    }
-                                    else
-                                    {
-                                        @* Placeholder để layout không bị lệch *@
-                                        <span style="width:31px;display:inline-block"></span>
-                                    }
-
-                                </div>
-                            </td>
-                        </tr>
+                        <span class="um-status status-active"><i class="bi bi-check-circle"></i>Hoạt động</span>
                     }
-                </tbody>
-            </table>
+                    else
+                    {
+                        <span class="um-status status-inactive"><i class="bi bi-x-circle"></i>Vô hiệu hoá</span>
+                    }
+                    <span class="um-date">@u.CreatedAtDisplay</span>
+                    <div class="um-actions">
+                        <button type="button" class="um-action-btn js-open-edit-user"
+                                data-id="@u.UserId" title="Chỉnh sửa">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <a asp-action="ResetPassword" asp-route-id="@u.UserId"
+                           class="um-action-btn" title="Reset mật khẩu">
+                            <i class="bi bi-key"></i>
+                        </a>
+                        @if (!isSelf)
+                        {
+                            <form asp-action="ToggleActive" asp-route-id="@u.UserId" method="post" class="d-inline js-confirm-form"
+                                  data-confirm-msg="@(u.IsActive ? $"Vô hiệu hoá tài khoản {u.Username}?" : $"Kích hoạt lại tài khoản {u.Username}?")">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="um-action-btn danger"
+                                        title="@(u.IsActive ? "Vô hiệu hoá" : "Kích hoạt lại")">
+                                    <i class="bi bi-@(u.IsActive ? "person-slash" : "person-check")"></i>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="um-action-btn placeholder"></span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="um-empty" id="umNoResults" style="display:none;">
+            <i class="bi bi-search"></i>
+            <span>Không tìm thấy tài khoản phù hợp</span>
         </div>
     }
 </div>
 
-@section Styles {
-<link rel="stylesheet" href="~/css/fuji-user-mgmt.css" />
+@* ── Modal Chỉnh sửa tài khoản ── *@
+<div class="modal fade gz-modal" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px;">
+        <div class="modal-content" id="editUserModalBody">
+            @* JS load form vào đây qua AJAX *@
+        </div>
+    </div>
+</div>
+
+@* ── Modal Tạo tài khoản mới ── *@
+<div class="modal fade gz-modal" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:600px;">
+        <div class="modal-content" id="createUserModalBody">
+            @* JS load form vào đây qua AJAX *@
+        </div>
+    </div>
+</div>
+
+@* ── Modal xác nhận (thay confirm() gốc trình duyệt) ── *@
+<div class="modal fade gz-modal" id="umConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="um-confirm-body">
+                <span class="um-confirm-icon"><i class="bi bi-question-circle"></i></span>
+                <div class="um-confirm-msg" id="umConfirmMsg"></div>
+                <div class="um-confirm-btn-row">
+                    <button type="button" class="um-btn-cancel" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="button" class="um-btn-confirm" id="umConfirmYes">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        // ══════════════════════════════════════════
+        // Modal xác nhận dùng chung (thay confirm() gốc)
+        // ══════════════════════════════════════════
+        var confirmModalEl = document.getElementById('umConfirmModal');
+        var bsConfirmModal = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
+        var confirmMsgEl   = document.getElementById('umConfirmMsg');
+        var confirmYesBtn  = document.getElementById('umConfirmYes');
+        var pendingForm    = null;
+
+        document.querySelectorAll('.js-confirm-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                pendingForm = form;
+                confirmMsgEl.textContent = form.dataset.confirmMsg || 'Bạn có chắc chắn?';
+                bsConfirmModal.show();
+            });
+        });
+
+        confirmYesBtn.addEventListener('click', function () {
+            bsConfirmModal.hide();
+            if (pendingForm) {
+                pendingForm.submit();
+                pendingForm = null;
+            }
+        });
+
+        // ══════════════════════════════════════════
+        // Tìm kiếm + lọc + sắp xếp (client-side)
+        // ══════════════════════════════════════════
+        var searchInput = document.getElementById('umSearchInput');
+        var rowList     = document.getElementById('umRowList');
+        var noResults   = document.getElementById('umNoResults');
+        var filterChips = document.querySelectorAll('.um-filter-chip');
+        var sortBtns    = document.querySelectorAll('.um-sort-btn');
+
+        var activeRoleFilter   = null;
+        var activeStatusFilter = null;
+
+        function applyFilters() {
+            if (!rowList) return;
+            var rows = rowList.querySelectorAll('.um-row');
+            var keyword = (searchInput.value || '').toLowerCase().trim();
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var matchesSearch = !keyword || row.dataset.name.indexOf(keyword) !== -1;
+                var matchesRole   = !activeRoleFilter || row.dataset.role === activeRoleFilter;
+                var matchesStatus = !activeStatusFilter ||
+                    (activeStatusFilter === 'inactive' ? row.dataset.active === 'false' : true);
+
+                var show = matchesSearch && matchesRole && matchesStatus;
+                row.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+            if (noResults) noResults.style.display = visibleCount === 0 ? 'flex' : 'none';
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+        filterChips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                var role   = chip.dataset.filterRole;
+                var status = chip.dataset.filterStatus;
+
+                if (role) {
+                    activeRoleFilter = activeRoleFilter === role ? null : role;
+                }
+                if (status) {
+                    activeStatusFilter = activeStatusFilter === status ? null : status;
+                }
+
+                filterChips.forEach(function (c) { c.classList.remove('active'); });
+                if (activeRoleFilter) {
+                    var roleChip = document.querySelector('.um-filter-chip[data-filter-role="' + activeRoleFilter + '"]');
+                    if (roleChip) roleChip.classList.add('active');
+                }
+                if (activeStatusFilter) {
+                    var statusChip = document.querySelector('.um-filter-chip[data-filter-status="' + activeStatusFilter + '"]');
+                    if (statusChip) statusChip.classList.add('active');
+                }
+
+                applyFilters();
+            });
+        });
+
+        var sortState = {}; // { name: 'asc'|'desc', created: 'asc'|'desc' }
+
+        sortBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = btn.dataset.sort;
+                var dir = sortState[key] === 'asc' ? 'desc' : 'asc';
+                sortState = {};
+                sortState[key] = dir;
+
+                sortBtns.forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+
+                var rows = Array.prototype.slice.call(rowList.querySelectorAll('.um-row'));
+                rows.sort(function (a, b) {
+                    var va = key === 'created' ? parseInt(a.dataset.created, 10) : a.dataset.name;
+                    var vb = key === 'created' ? parseInt(b.dataset.created, 10) : b.dataset.name;
+                    if (va < vb) return dir === 'asc' ? -1 : 1;
+                    if (va > vb) return dir === 'asc' ? 1 : -1;
+                    return 0;
+                });
+                rows.forEach(function (row) { rowList.appendChild(row); });
+            });
+        });
+
+        // ══════════════════════════════════════════
+        // Modal Chỉnh sửa tài khoản
+        // ══════════════════════════════════════════
+        var editModalEl = document.getElementById('editUserModal');
+        var editBody     = document.getElementById('editUserModalBody');
+        var bsEditModal  = editModalEl ? new bootstrap.Modal(editModalEl) : null;
+
+        function loadEditUser(id) {
+            editBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+            bsEditModal.show();
+            fetch('/usermanagement/edit/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    editBody.innerHTML = html;
+                    bindEditUserForm();
+                });
+        }
+
+        function bindEditUserForm() {
+            var form = editBody.querySelector('#editUserForm');
+            var btnCancel = editBody.querySelector('#btnCancelEditUser');
+            var btnClose  = editBody.querySelector('#btnCloseEditUserModal');
+            if (btnCancel) btnCancel.addEventListener('click', function () { bsEditModal.hide(); });
+            if (btnClose)  btnClose.addEventListener('click', function () { bsEditModal.hide(); });
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                }).then(function (res) {
+                    var ct = res.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) {
+                        return res.json().then(function (data) {
+                            if (data.success) {
+                                window.location.reload();
+                            } else {
+                                alert(data.error || 'Có lỗi xảy ra.');
+                            }
+                        });
+                    }
+                    return res.text().then(function (html) {
+                        editBody.innerHTML = html;
+                        bindEditUserForm();
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.js-open-edit-user');
+            if (!btn || !bsEditModal) return;
+            loadEditUser(btn.dataset.id);
+        });
+
+        // ══════════════════════════════════════════
+        // Modal Tạo tài khoản mới
+        // ══════════════════════════════════════════
+        var createModalEl = document.getElementById('createUserModal');
+        var createBody     = document.getElementById('createUserModalBody');
+        var bsCreateModal  = createModalEl ? new bootstrap.Modal(createModalEl) : null;
+        var btnOpenCreate  = document.getElementById('btnOpenCreateUser');
+
+        function bindPasswordToggle() {
+            var btn   = createBody.querySelector('#toggleCreatePwd');
+            var input = createBody.querySelector('#createPasswordInput');
+            var icon  = createBody.querySelector('#createEyeIcon');
+            if (!btn || !input || !icon) return;
+            btn.addEventListener('click', function () {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('bi-eye', 'bi-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('bi-eye-slash', 'bi-eye');
+                }
+            });
+        }
+
+        function loadCreateUser() {
+            createBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border"></span></div>';
+            bsCreateModal.show();
+            fetch(btnOpenCreate.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    createBody.innerHTML = html;
+                    bindCreateUserForm();
+                });
+        }
+
+        function bindCreateUserForm() {
+            var form = createBody.querySelector('#createUserForm');
+            var btnCancel = createBody.querySelector('.js-create-user-cancel');
+            var btnClose  = createBody.querySelector('#btnCloseCreateUserModal');
+            if (btnCancel) btnCancel.addEventListener('click', function () { bsCreateModal.hide(); });
+            if (btnClose)  btnClose.addEventListener('click', function () { bsCreateModal.hide(); });
+            bindPasswordToggle();
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                }).then(function (res) {
+                    var ct = res.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) {
+                        return res.json().then(function (data) {
+                            if (data.success) {
+                                window.location.reload();
+                            } else {
+                                alert(data.error || 'Có lỗi xảy ra.');
+                            }
+                        });
+                    }
+                    return res.text().then(function (html) {
+                        createBody.innerHTML = html;
+                        bindCreateUserForm();
+                    });
+                });
+            });
+        }
+
+        if (btnOpenCreate && bsCreateModal) {
+            btnOpenCreate.addEventListener('click', loadCreateUser);
+        }
+    }());
+</script>
 }

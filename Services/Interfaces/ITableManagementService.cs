@@ -10,4 +10,6 @@ public interface ITableManagementService
     Task UpdateTableAsync(TableEditViewModel vm);
     Task ToggleMaintenanceAsync(int tableId);
     Task ToggleActiveAsync(int tableId);
+    Task DeleteTableAsync(int tableId);
+    Task ReorderTablesAsync(int floor, List<int> orderedTableIds);
 }

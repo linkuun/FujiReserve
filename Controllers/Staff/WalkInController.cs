@@ -32,6 +32,9 @@ public class WalkInController : Controller
 
         if (target is null)
         {
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return Json(new { success = false, error = "Bàn này không còn trống vào thời điểm đã chọn." });
+
             TempData["Error"] = "Bàn này không còn trống vào thời điểm đã chọn.";
             return RedirectToAction("Index", "Timeline");
         }
@@ -46,6 +49,9 @@ public class WalkInController : Controller
             PartySize     = 1
         };
 
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return PartialView("~/Views/Staff/WalkIn/_WalkInFormPartial.cshtml", vm);
+
         ViewData["Title"] = "Nhận khách walk-in";
         return View("~/Views/Staff/WalkIn/Index.cshtml", vm);
     }
@@ -55,8 +61,11 @@ public class WalkInController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Assign(WalkInViewModel vm)
     {
+        bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
         if (!ModelState.IsValid)
         {
+            if (isAjax) return PartialView("~/Views/Staff/WalkIn/_WalkInFormPartial.cshtml", vm);
             ViewData["Title"] = "Nhận khách walk-in";
             return View("~/Views/Staff/WalkIn/Index.cshtml", vm);
         }
@@ -67,6 +76,9 @@ public class WalkInController : Controller
         try
         {
             var bookingId = await _bookingService.AssignWalkInAsync(vm, userId);
+            if (isAjax)
+                return Json(new { success = true, bookingId });
+
             TempData["Success"] =
                 $"Đã xếp bàn {vm.TableName} cho {vm.PartySize} khách walk-in.";
             return RedirectToAction("Detail", "BookingManagement",
@@ -74,6 +86,9 @@ public class WalkInController : Controller
         }
         catch (InvalidOperationException ex)
         {
+            if (isAjax)
+                return Json(new { success = false, error = ex.Message });
+
             ModelState.AddModelError(string.Empty, ex.Message);
             ViewData["Title"] = "Nhận khách walk-in";
             return View("~/Views/Staff/WalkIn/Index.cshtml", vm);

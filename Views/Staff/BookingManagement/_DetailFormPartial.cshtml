@@ -1,0 +1,232 @@
+@model FujiReserve.Web.Models.ViewModels.Staff.BookingDetailViewModel
+@using FujiReserve.Web.Models.Enums
+@{
+    // ── Trạng thái hiển thị (chip) ──────────────────────────────
+    var due = Model.CanSeat;   // Confirmed và đã đến giờ hẹn
+    var (chipCls, chipLbl) = Model.Status switch
+    {
+        BookingStatus.Confirmed when due => ("is-due", "Đến giờ"),
+        BookingStatus.Confirmed          => ("is-ok", "Xác nhận"),
+        BookingStatus.Seated             => ("is-sit", "Đang ngồi"),
+        BookingStatus.CheckedOut         => ("is-ok", "Đã hoàn tất"),
+        BookingStatus.Cancelled          => ("is-bad", "Đã huỷ"),
+        BookingStatus.NoShow             => ("is-mute", "No-show"),
+        _                                => ("is-mute", Model.StatusDisplay)
+    };
+
+    // ── Thanh các bước (Label, Giờ, Kiểu: is-done | is-now | "" | is-bad | is-mute) ──
+    Func<DateTime?, string> hm = d => d.HasValue ? d.Value.ToString("HH:mm") : "—";
+    var steps = new List<(string Label, string Time, string Kind)>();
+    switch (Model.Status)
+    {
+        case BookingStatus.Confirmed:
+            steps.Add(("Đã xác nhận", hm(Model.CreatedAt), due ? "is-done" : "is-now"));
+            steps.Add(("Đến giờ", hm(Model.BookingTime), due ? "is-now" : ""));
+            steps.Add(("Đang ngồi", "—", ""));
+            steps.Add(("Hoàn tất", "—", ""));
+            break;
+        case BookingStatus.Seated:
+            steps.Add(("Đã xác nhận", hm(Model.CreatedAt), "is-done"));
+            steps.Add(("Đến giờ", hm(Model.BookingTime), "is-done"));
+            steps.Add(("Đang ngồi", hm(Model.SeatedAt), "is-now"));
+            steps.Add(("Hoàn tất", "—", ""));
+            break;
+        case BookingStatus.CheckedOut:
+            steps.Add(("Đã xác nhận", hm(Model.CreatedAt), "is-done"));
+            steps.Add(("Đến giờ", hm(Model.BookingTime), "is-done"));
+            steps.Add(("Đang ngồi", hm(Model.SeatedAt), "is-done"));
+            steps.Add(("Hoàn tất", hm(Model.CheckedOutAt), "is-done"));
+            break;
+        case BookingStatus.Cancelled:
+            steps.Add(("Đã xác nhận", hm(Model.CreatedAt), "is-done"));
+            steps.Add(("Đã huỷ", "—", "is-bad"));
+            break;
+        case BookingStatus.NoShow:
+            steps.Add(("Đã xác nhận", hm(Model.CreatedAt), "is-done"));
+            steps.Add(("Đến giờ", hm(Model.BookingTime), "is-done"));
+            steps.Add(("No-show", "—", "is-mute"));
+            break;
+        default:
+            steps.Add((Model.StatusDisplay, "—", "is-now"));
+            break;
+    }
+
+    // ── Bàn được xếp: bàn chính đứng đầu, nối bằng " + " ─────────
+    var tables = Model.AssignedTables.OrderByDescending(t => t.IsPrimary).ToList();
+    var tableNames = tables.Count > 0 ? string.Join(" + ", tables.Select(t => t.TableName)) : "—";
+    var floorText = tables.Count > 0
+        ? string.Join(" + ", tables.Select(t => t.Floor).Distinct().Select(f => "Tầng " + f))
+        : "—";
+    var capTotal = tables.Sum(t => t.Capacity);
+
+    var noAction = !Model.CanSeat && !Model.CanCheckout && !Model.CanEdit && !Model.CanCancel && !Model.CanExtendTime;
+    var endMsg = Model.Status switch
+    {
+        BookingStatus.CheckedOut => "Booking đã hoàn tất",
+        BookingStatus.Cancelled  => "Booking đã huỷ",
+        BookingStatus.NoShow     => "Booking đã đánh dấu no-show",
+        _                        => "Booking đã kết thúc"
+    };
+}
+@Html.AntiForgeryToken()
+<input type="hidden" id="gzBookingId" value="@Model.BookingId" />
+
+@* ── Header: tiêu đề + chú thích + chip trạng thái + nút đóng ── *@
+<div class="gzd-head">
+    <div class="gzd-head-main">
+        <div class="gzd-title">Booking #@Model.BookingId.ToString("D4")</div>
+        <div class="gzd-meta">
+            @Model.BookingTypeDisplay · Tạo lúc @Model.CreatedAt.ToString("HH:mm dd/MM/yyyy")
+            @if (Model.CreatedByName != null)
+            {
+                <span>· bởi <b>@Model.CreatedByName</b></span>
+            }
+        </div>
+    </div>
+    <span class="gzd-chip @chipCls"><i class="gzd-chip-dot"></i>@chipLbl</span>
+    <button type="button" class="gzd-close" data-bs-dismiss="modal" aria-label="Đóng"><i class="bi bi-x-lg"></i></button>
+</div>
+
+<div class="gzd-body">
+
+    @* ── Các bước của booking ── *@
+    <div class="gzd-steps">
+        @for (var i = 0; i < steps.Count; i++)
+        {
+            var s = steps[i];
+            <div class="gzd-step @s.Kind">
+                <span class="gzd-dot">
+                    @if (s.Kind == "is-done") { <i class="bi bi-check-lg"></i> }
+                    else if (s.Kind == "is-bad" || s.Kind == "is-mute") { <i class="bi bi-x-lg"></i> }
+                    else { <text>@(i + 1)</text> }
+                </span>
+                <span class="gzd-step-name">@s.Label</span>
+                <small>@s.Time</small>
+            </div>
+        }
+    </div>
+
+    @* ── Thông tin khách / thời gian / bàn ── *@
+    <div class="gzd-grid">
+        <div class="gzd-tile">
+            <small><i class="bi bi-person"></i>Họ tên</small>
+            <b>@Model.GuestName</b>
+        </div>
+        <div class="gzd-tile">
+            <small><i class="bi bi-telephone"></i>SĐT</small>
+            <b><a href="tel:@Model.GuestPhone">@Model.GuestPhone</a></b>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.GuestEmail))
+        {
+            <div class="gzd-tile gzd-wide">
+                <small><i class="bi bi-envelope"></i>Email</small>
+                <b>@Model.GuestEmail</b>
+            </div>
+        }
+        <div class="gzd-tile">
+            <small><i class="bi bi-clock"></i>Thời gian</small>
+            <b>@Model.TimeRangeDisplay</b>
+        </div>
+        <div class="gzd-tile">
+            <small><i class="bi bi-people"></i>Số người</small>
+            <b>@Model.PartySize người</b>
+        </div>
+
+        @* Một ô, chia đôi bằng đường kẻ dọc: tên bàn | tầng + số chỗ *@
+        <div class="gzd-tile gzd-wide gzd-split">
+            <div>
+                <small><i class="bi bi-grid-3x3-gap"></i>Bàn được xếp</small>
+                <b>@tableNames</b>
+            </div>
+            <i class="gzd-vline"></i>
+            <div>
+                <small><i class="bi bi-geo-alt"></i>Vị trí</small>
+                <b>@floorText</b>
+                @if (tables.Count > 0) { <span class="gzd-sub">@capTotal chỗ</span> }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="gzd-tile gzd-wide">
+                <small><i class="bi bi-chat-left-text"></i>Ghi chú</small>
+                <b class="gzd-normal">@Model.Notes</b>
+            </div>
+        }
+    </div>
+
+    @* ── Lý do huỷ / no-show ── *@
+    @if (!string.IsNullOrEmpty(Model.CancelReason))
+    {
+        <div class="gzd-note">
+            <i class="bi bi-info-circle"></i>
+            <div>
+                <small>@(Model.Status == BookingStatus.NoShow ? "Ghi chú hệ thống" : "Lý do huỷ")</small>
+                @Model.CancelReason
+            </div>
+        </div>
+    }
+
+    @* Cancel reason – inline, không mở thêm modal con (JS: gzCancelPanel / gzCancelBack / gzCancelReason) *@
+    @if (Model.CanCancel)
+    {
+        <div class="gz-cancel-panel" id="gzCancelPanel">
+            <div class="gz-col-title" style="color:#b91c1c;">
+                <svg class="gz-icon" viewBox="0 0 24 24" stroke="#dc2626"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                Xác nhận huỷ booking
+            </div>
+            <p style="font-size:var(--fuji-fs-sub);color:#64748b;margin-bottom:10px;">
+                Bàn sẽ được trả về Available ngay lập tức.
+            </p>
+            <textarea id="gzCancelReason" rows="3" placeholder="Lý do huỷ (bắt buộc)..."></textarea>
+            <div class="d-flex gap-2 justify-content-end mt-2">
+                <button type="button" class="gz-action-btn neutral" style="width:auto;" id="gzCancelBack">Đóng</button>
+                <button type="button" class="gz-action-btn danger js-gz-action" data-action="cancel" style="width:auto;">
+                    Xác nhận huỷ
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@* ── Thanh thao tác (id=gzActionPanel: JS ẩn đi khi mở khung nhập lý do huỷ) ── *@
+<div class="gzd-foot" id="gzActionPanel">
+    @if (noAction)
+    {
+        <span class="gzd-end"><i class="bi bi-check-lg"></i>@endMsg — không còn thao tác nào khả dụng.</span>
+        <span class="gzd-spacer"></span>
+        <button type="button" class="gzd-btn" data-bs-dismiss="modal">Đóng</button>
+    }
+    else
+    {
+        @if (Model.CanCancel)
+        {
+            <button type="button" class="gzd-btn is-danger js-gz-cancel-toggle">Huỷ booking</button>
+        }
+        <span class="gzd-spacer"></span>
+        @if (Model.CanEdit)
+        {
+            <button type="button" class="gzd-btn js-gz-open-edit" data-id="@Model.BookingId">
+                <i class="bi bi-pencil-square"></i>Chỉnh sửa
+            </button>
+        }
+        @if (Model.CanExtendTime)
+        {
+            <button type="button" class="gzd-btn js-gz-open-extend" data-id="@Model.BookingId">
+                <i class="bi bi-clock-history"></i>Sửa giờ kết thúc
+            </button>
+        }
+        @if (Model.CanSeat)
+        {
+            <button type="button" class="gzd-btn is-primary js-gz-action" data-action="seat">
+                <i class="bi bi-person-check"></i>Seat khách
+            </button>
+        }
+        @if (Model.CanCheckout)
+        {
+            <button type="button" class="gzd-btn is-primary js-gz-action" data-action="checkout">
+                <i class="bi bi-box-arrow-right"></i>Checkout
+            </button>
+        }
+    }
+</div>

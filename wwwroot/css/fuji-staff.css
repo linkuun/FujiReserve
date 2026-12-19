@@ -7,11 +7,11 @@
 :root {
     --staff-sidebar-w: 210px;
     --staff-topbar-h: 64px;
-    --staff-primary: #c0392b;
-    --staff-primary-dark: #96281b;
+    --staff-primary: var(--fuji-primary);
+    --staff-primary-dark: var(--fuji-primary-dark);
     --staff-sidebar-bg: #0f1923;
     --staff-sidebar-hover: rgba(255, 255, 255, .06);
-    --staff-sidebar-active: rgba(192, 57, 43, .18);
+    --staff-sidebar-active: rgba(var(--fuji-primary-rgb), .18);
     --staff-sidebar-border: rgba(255, 255, 255, .07);
     --staff-text: #1e293b;
     --staff-text-muted: #64748b;
@@ -31,12 +31,16 @@
     box-sizing: border-box;
 }
 
+html {
+    font-size: 12px;
+}
+
 body.fuji-staff-body {
     margin: 0;
     background: var(--staff-bg);
     color: var(--staff-text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: 14px;
+    font-family: var(--fuji-font);
+    font-size: var(--fuji-fs-body);
     line-height: 1.6;
 }
 
@@ -70,14 +74,21 @@ body.fuji-staff-body {
 .fuji-sidebar-logo {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, var(--staff-primary), var(--staff-primary-dark));
+    background: transparent;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    font-size: 18px;
+    font-size: 16px;
     flex-shrink: 0;
+}
+
+.fuji-sidebar-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
 }
 
 .fuji-sidebar-brand-text {
@@ -88,7 +99,7 @@ body.fuji-staff-body {
 }
 
 .fuji-sidebar-brand-name {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: #fff;
     line-height: 1.2;
@@ -165,7 +176,7 @@ body.fuji-staff-body {
 
 .fuji-sidebar-link.active {
     background: var(--staff-sidebar-active);
-    color: #ff8a7a;
+    color: var(--fuji-primary-soft);
     font-weight: 600;
 }
 
@@ -235,8 +246,8 @@ body.fuji-staff-body {
 }
 
 .fuji-sidebar-logout:hover {
-    color: #ff6b6b;
-    background: rgba(255, 107, 107, .1);
+    color: var(--fuji-primary-soft);
+    background: rgba(var(--fuji-primary-rgb), .1);
 }
 
 /* Backdrop */
@@ -266,15 +277,15 @@ body.fuji-staff-body {
 .fuji-topbar {
     height: var(--staff-topbar-h);
     background: #fff;
-    border-bottom: 1px solid var(--staff-border);
-    display: flex;
+    display: grid;
     align-items: center;
     gap: 16px;
     padding: 0 24px;
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 1px 0 var(--staff-border);
+    grid-template-columns: 220px 340px minmax(0, 1fr);
+    column-gap: 24px;
 }
 
 .fuji-topbar-toggle {
@@ -289,38 +300,227 @@ body.fuji-staff-body {
 }
 
 .fuji-topbar-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--staff-text);
-    flex: 1;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .fuji-topbar-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
 }
 
 .fuji-topbar-time {
-    font-size: 13px;
-    color: var(--staff-text-muted);
-    background: var(--staff-bg);
-    padding: 5px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--staff-border);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    padding: 0;
+    border-radius: 0;
+}
+
+.fuji-topbar-time-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--staff-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.fuji-topbar-time-date {
+    font-size: var(--fuji-fs-sub);
+    color: var(--fuji-gray-700);
+    font-weight: 500;
 }
 
 .fuji-topbar-btn {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: var(--fuji-radius-ctrl);
     color: var(--staff-text-muted);
     text-decoration: none;
     transition: background var(--transition), color var(--transition);
     border: 1px solid var(--staff-border);
+}
+
+/* ── Thanh trên cùng: icon đồng hồ, giây mờ ── */
+.fuji-topbar-time,
+.fuji-topbar-time div {
+    white-space: nowrap;
+}
+
+.fuji-topbar-time>i {
+    font-size: 20px;
+    color: var(--fuji-primary);
+    flex-shrink: 0;
+}
+
+.fuji-topbar-time-main small {
+    font-size: var(--fuji-fs-sub);
+    font-weight: 600;
+    color: var(--fuji-gray-400);
+}
+
+/* Thanh trên cùng = lưới 3 cột: [trái 220px: tiêu đề] [giữa 340px: thanh giờ] [phải: còn lại]
+   → thanh giờ luôn nằm đúng một chỗ (không dịch khi tiêu đề dài/ngắn khác nhau),
+   cột phải co giãn nên số liệu + đồng hồ không bị bóp. */
+.fuji-topbar-left {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.fuji-topbar-hours {
+    grid-column: 2;
+}
+
+.fuji-topbar-end {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    min-width: 0;
+}
+
+.fuji-topbar-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--staff-border);
+    flex-shrink: 0;
+}
+
+/* ── Giờ mở cửa ── */
+.fuji-topbar-hours {
+    width: 340px;
+    flex-shrink: 0;
+    visibility: visible;
+}
+
+.fuji-topbar-hours.is-ready {
+    visibility: visible;
+}
+
+.fuji-topbar-hours-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fuji-fs-sub);
+    color: var(--fuji-gray-600);
+    margin-bottom: 6px;
+    white-space: nowrap;
+}
+
+.fuji-topbar-hours-top b {
+    color: var(--fuji-gray-900);
+}
+
+.fuji-topbar-hours-range {
+    color: var(--fuji-gray-900);
+    font-weight: 600;
+}
+
+.fuji-topbar-hours-bar {
+    position: relative;
+    height: 6px;
+    border-radius: var(--fuji-radius-pill);
+    background: var(--fuji-gray-200);
+}
+
+.fuji-topbar-hours-bar i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: var(--fuji-radius-pill);
+    background: var(--fuji-primary-gradient);
+    transition: width .6s ease;
+}
+
+.fuji-topbar-hours-bar b {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--fuji-white);
+    border: 3px solid var(--fuji-primary);
+    transition: left .6s ease;
+}
+
+/* ── Số liệu nhanh ── */
+.fuji-topbar-stats {
+    display: flex;
+    gap: 10px;
+    visibility: visible;
+}
+
+.fuji-topbar-stats.is-ready {
+    visibility: visible;
+}
+
+.fuji-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--fuji-gray-100);
+    border-radius: var(--fuji-radius-pill);
+    padding: 6px 14px;
+    font-size: var(--fuji-fs-sub);
+    font-weight: 600;
+    color: var(--fuji-gray-900);
+    white-space: nowrap;
+}
+
+.fuji-topbar-pill b {
+    font-size: var(--fuji-fs-body);
+}
+
+.fuji-topbar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--fuji-gray-300);
+}
+
+.fuji-topbar-dot.is-ok {
+    background: var(--fuji-success);
+}
+
+.fuji-topbar-dot.is-primary {
+    background: var(--fuji-primary);
+}
+
+/* Màn hẹp: bỏ thanh giờ mở cửa để thanh không chật */
+@media (max-width: 1299.98px) {
+    .fuji-topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .fuji-topbar-hours {
+        display: none;
+    }
+
+    .fuji-topbar-end {
+        grid-column: 2;
+    }
 }
 
 .fuji-topbar-btn:hover {
@@ -341,14 +541,14 @@ body.fuji-staff-body {
 }
 
 .fuji-page-header-staff h1 {
-    font-size: 22px;
-    font-weight: 800;
+    font-size: var(--fuji-fs-title);
+    font-weight: 700;
     color: var(--staff-text);
     margin: 0 0 4px;
 }
 
 .fuji-page-header-staff p {
-    font-size: 14px;
+    font-size: var(--fuji-fs-sub);
     color: var(--staff-text-muted);
     margin: 0;
 }
@@ -360,7 +560,7 @@ body.fuji-staff-body {
     background: var(--staff-card-bg);
     border: 1px solid var(--staff-border);
     border-radius: var(--staff-radius);
-    padding: 20px 22px;
+    padding: 20px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -375,14 +575,19 @@ body.fuji-staff-body {
 }
 
 .fuji-stat-icon {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 18px;
     flex-shrink: 0;
+}
+
+.fuji-stat-icon--coral {
+    background: var(--fuji-coral-light);
+    color: var(--fuji-coral);
 }
 
 .fuji-stat-icon--blue {
@@ -416,20 +621,20 @@ body.fuji-staff-body {
 }
 
 .fuji-stat-value {
-    font-size: 28px;
-    font-weight: 800;
+    font-size: var(--fuji-fs-hero);
+    font-weight: 700;
     color: var(--staff-text);
     line-height: 1.1;
 }
 
 .fuji-stat-label {
-    font-size: 13px;
+    font-size: var(--fuji-fs-body);
     color: var(--staff-text-muted);
     margin-top: 2px;
 }
 
 .fuji-stat-badge {
-    font-size: 11px;
+    font-size: var(--fuji-fs-meta);
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 20px;
@@ -457,9 +662,9 @@ body.fuji-staff-body {
 ════════════════════════════════════════ */
 .fuji-card {
     background: var(--staff-card-bg);
-    border: 1px solid var(--staff-border);
-    border-radius: var(--staff-radius);
-    box-shadow: var(--staff-shadow);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--fuji-shadow);
     overflow: hidden;
 }
 
@@ -467,9 +672,9 @@ body.fuji-staff-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--staff-border);
-    background: #fafafa;
+    padding: 18px 20px 8px;
+    border-bottom: 0;
+    background: transparent;
 }
 
 .fuji-card-title {
@@ -487,7 +692,7 @@ body.fuji-staff-body {
 }
 
 .fuji-card-body {
-    padding: 20px;
+    padding: 12px 20px 20px;
 }
 
 /* ════════════════════════════════════════
@@ -514,7 +719,7 @@ body.fuji-staff-body {
 }
 
 .fuji-status-badge {
-    font-size: 11px;
+    font-size: var(--fuji-fs-meta);
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 20px;
@@ -529,18 +734,18 @@ body.fuji-staff-body {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 13px;
+    font-size: var(--fuji-fs-body);
 }
 
 .fuji-table thead th {
     padding: 10px 16px;
-    background: #f8fafc;
+    background: transparent;
     color: var(--staff-text-muted);
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--fuji-fs-meta);
     text-transform: uppercase;
     letter-spacing: .05em;
-    border-bottom: 1px solid var(--staff-border);
+    border-bottom: 1px solid #f1f5f9;
     white-space: nowrap;
 }
 
@@ -568,13 +773,13 @@ body.fuji-staff-body {
    BUTTONS
 ════════════════════════════════════════ */
 .btn-staff-primary {
-    background: linear-gradient(135deg, var(--staff-primary), var(--staff-primary-dark));
+    background: var(--fuji-primary-gradient);
     border: none;
     color: #fff;
-    border-radius: 8px;
-    font-weight: 500;
-    font-size: 13px;
-    padding: 7px 16px;
+    border-radius: var(--fuji-radius-pill);
+    font-weight: 600;
+    font-size: var(--fuji-fs-body);
+    padding: 9px 20px;
     transition: opacity var(--transition), transform var(--transition);
 }
 
@@ -592,9 +797,10 @@ body.fuji-staff-body {
     background: transparent;
     border: 1px solid var(--staff-border);
     color: var(--staff-text-muted);
-    border-radius: 8px;
-    font-size: 13px;
-    padding: 6px 14px;
+    border-radius: var(--fuji-radius-pill);
+    font-weight: 600;
+    font-size: var(--fuji-fs-body);
+    padding: 8px 18px;
     transition: all var(--transition);
 }
 
@@ -676,13 +882,13 @@ body.fuji-staff-body {
 }
 
 .fuji-booking-meta {
-    font-size: 12px;
+    font-size: var(--fuji-fs-sub);
     color: var(--staff-text-muted);
     margin-top: 2px;
 }
 
 .fuji-booking-table-chip {
-    font-size: 11px;
+    font-size: var(--fuji-fs-meta);
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 6px;
@@ -702,7 +908,7 @@ body.fuji-staff-body {
     color: var(--staff-text-muted);
 }
 
-.fuji-empty i {
+.fuji-empty > i {
     font-size: 40px;
     opacity: .4;
     display: block;
@@ -737,5 +943,146 @@ body.fuji-staff-body {
 
     .fuji-main-content {
         padding: 20px 16px 32px;
+    }
+}
+
+/* ════════════════════════════════════════
+   HÀI HOÀ BOOTSTRAP VỚI DESIGN SYSTEM
+   (nút cỡ nhỏ, nút xoá, badge, chữ phụ) — chỉnh cỡ ở fuji-tokens.css
+════════════════════════════════════════ */
+.btn {
+    --bs-btn-font-size: var(--fuji-fs-body);
+    --bs-btn-font-weight: 600;
+}
+
+/* cỡ nhỏ: chữ 12px, cao 32px */
+.btn-staff-primary.btn-sm,
+.btn-staff-outline.btn-sm,
+.btn-outline-danger.btn-sm {
+    font-size: var(--fuji-fs-sub);
+    padding: 6px 14px;
+    line-height: 1.5;
+}
+
+/* nút chỉ có icon (sửa / xoá): vuông 34×34 — thêm class "btn-icon" vào nút */
+.btn.btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--fuji-radius-ctrl);
+    font-size: var(--fuji-fs-body);
+}
+
+/* nút xoá: cùng form với nút outline, chỉ khác màu */
+.btn-outline-danger {
+    --bs-btn-color: var(--fuji-danger);
+    --bs-btn-border-color: var(--staff-border);
+    --bs-btn-hover-color: var(--fuji-danger-dark);
+    --bs-btn-hover-bg: var(--fuji-danger-light);
+    --bs-btn-hover-border-color: var(--fuji-danger);
+    --bs-btn-active-color: var(--fuji-danger-dark);
+    --bs-btn-active-bg: var(--fuji-danger-light);
+    --bs-btn-active-border-color: var(--fuji-danger);
+    border-radius: var(--fuji-radius-pill);
+}
+
+/* badge xám mặc định của Bootstrap -> xám nhạt của site */
+.badge.bg-secondary {
+    background-color: var(--fuji-gray-100) !important;
+    color: var(--staff-text-muted);
+    font-size: var(--fuji-fs-meta);
+    font-weight: 600;
+}
+
+/* ════════════════════════════════════════
+   THANH CUỘN NỔI CỦA TRANG
+   Ẩn thanh cuộn gốc (không chiếm chỗ) để mọi trang rộng bằng nhau dù có cuộn hay không.
+   Thanh nổi (.fuji-sb, tạo bởi fuji-staff.js) chỉ hiện khi cuộn hoặc rê chuột sát mép phải,
+   đè lên nội dung, độ đậm 70%. Chỉnh độ đậm ở rgba(...) bên dưới.
+════════════════════════════════════════ */
+html.fuji-overlay-scroll {
+    scrollbar-width: none;
+}
+
+html.fuji-overlay-scroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.fuji-sb {
+    position: fixed;
+    top: 0;
+    right: 3px;
+    width: 8px;
+    border-radius: 4px;
+    background: rgba(71, 85, 105, .7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+    z-index: 2000;
+    will-change: transform;
+}
+
+.fuji-sb.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+/* ════════════════════════════════════════
+   CHUYỂN TRANG MƯỢT (View Transitions)
+   Chia layout thành các phần có tên:
+     fuji-sidebar · fuji-topbar (thanh) · fuji-clock (đồng hồ)  → đứng yên, không nháy
+     root (nội dung trang)                                       → chuyển dịu
+   Chữ tiêu đề nằm trong thanh trên cùng nên xuất hiện ngay, không có hiệu ứng riêng.
+   Chrome/Edge 126+; trình duyệt khác tải trang như bình thường.
+════════════════════════════════════════ */
+@view-transition {
+    navigation: auto;
+}
+
+.fuji-sidebar {
+    view-transition-name: fuji-sidebar;
+}
+
+.fuji-topbar {
+    view-transition-name: fuji-topbar;
+}
+
+.fuji-topbar-time {
+    view-transition-name: fuji-clock;
+}
+
+::view-transition-group(fuji-sidebar),
+::view-transition-group(fuji-topbar),
+::view-transition-group(fuji-clock) {
+    animation-duration: 0s;
+}
+
+::view-transition-old(fuji-sidebar),
+::view-transition-old(fuji-topbar),
+::view-transition-old(fuji-clock) {
+    display: none;
+}
+
+::view-transition-new(fuji-sidebar),
+::view-transition-new(fuji-topbar),
+::view-transition-new(fuji-clock) {
+    animation: none;
+}
+
+::view-transition-group(root) {
+    animation-duration: .18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 }

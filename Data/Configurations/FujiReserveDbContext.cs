@@ -31,6 +31,7 @@ public class FujiReserveDbContext : DbContext
             e.Property(u => u.FullName).HasMaxLength(100).IsRequired();
             e.Property(u => u.Username).HasMaxLength(50).IsRequired();
             e.Property(u => u.PasswordHash).HasMaxLength(255).IsRequired();
+            e.Property(u => u.PhoneNumber).HasMaxLength(15);
             e.Property(u => u.Role)
              .HasConversion<string>()
              .HasMaxLength(10);

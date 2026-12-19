@@ -9,10 +9,6 @@
 }
 
 @* ── Page header ── *@
-<div class="fuji-page-header-staff">
-    <h1>Cài đặt nhà hàng</h1>
-    <p>Thông tin hiển thị trên website công khai · Cập nhật có hiệu lực ngay lập tức</p>
-</div>
 
 <form asp-action="Index" method="post" enctype="multipart/form-data"
       id="settingsForm">
@@ -34,73 +30,54 @@
                     </h5>
                 </div>
                 <div class="fuji-card-body">
+
+                    <div class="set-field">
+                        <label asp-for="RestaurantName" class="set-label"></label>
+                        <div class="set-input-wrap">
+                            <i class="bi bi-shop set-field-icon"></i>
+                            <input asp-for="RestaurantName" placeholder="Fuji Restaurant" />
+                        </div>
+                        <span asp-validation-for="RestaurantName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="set-field">
+                        <label asp-for="Address" class="set-label"></label>
+                        <div class="set-input-wrap">
+                            <i class="bi bi-geo-alt set-field-icon"></i>
+                            <input asp-for="Address" placeholder="123 Nguyễn Huệ, Quận 1, TP.HCM" />
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
                     <div class="row g-3">
-
-                        <div class="col-12">
-                            <label asp-for="RestaurantName"
-                                   class="form-label fw-500"></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-shop"></i>
-                                </span>
-                                <input asp-for="RestaurantName"
-                                       class="form-control"
-                                       placeholder="Fuji Restaurant" />
-                            </div>
-                            <span asp-validation-for="RestaurantName"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-12">
-                            <label asp-for="Address"
-                                   class="form-label fw-500"></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-geo-alt"></i>
-                                </span>
-                                <input asp-for="Address"
-                                       class="form-control"
-                                       placeholder="123 Nguyễn Huệ, Quận 1, TP.HCM" />
-                            </div>
-                            <span asp-validation-for="Address"
-                                  class="text-danger small"></span>
-                        </div>
-
                         <div class="col-sm-6">
-                            <label asp-for="Phone"
-                                   class="form-label fw-500"></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-telephone"></i>
-                                </span>
-                                <input asp-for="Phone"
-                                       class="form-control"
-                                       type="tel"
-                                       placeholder="02812345678" />
+                            <div class="set-field mb-0">
+                                <label asp-for="Phone" class="set-label"></label>
+                                <div class="set-input-wrap">
+                                    <i class="bi bi-telephone set-field-icon"></i>
+                                    <input asp-for="Phone" type="tel" placeholder="02812345678" />
+                                </div>
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
                             </div>
-                            <span asp-validation-for="Phone"
-                                  class="text-danger small"></span>
                         </div>
+                    </div>
 
-                        <div class="col-12">
-                            <label asp-for="Description"
-                                   class="form-label fw-500"></label>
+                    <div class="set-field mt-3 mb-0">
+                        <label asp-for="Description" class="set-label"></label>
+                        <div class="set-textarea-wrap">
                             <textarea asp-for="Description"
-                                      class="form-control"
                                       rows="3"
                                       id="descArea"
-                                      placeholder="Mô tả ngắn về nhà hàng hiển thị trên trang giới thiệu...">
-                            </textarea>
-                            <div class="d-flex justify-content-between mt-1">
-                                <span asp-validation-for="Description"
-                                      class="text-danger small"></span>
-                                <span class="text-muted small">
-                                    <span id="descCount">@(Model.Description?.Length ?? 0)</span>/1000
-                                </span>
-                            </div>
+                                      placeholder="Mô tả ngắn về nhà hàng hiển thị trên trang giới thiệu..."></textarea>
                         </div>
-
+                        <div class="d-flex justify-content-between mt-1">
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                            <span class="text-muted small">
+                                <span id="descCount">@(Model.Description?.Length ?? 0)</span>/1000
+                            </span>
+                        </div>
                     </div>
+
                 </div>
             </div>
 
@@ -113,21 +90,16 @@
                     </h5>
                 </div>
                 <div class="fuji-card-body">
-                    <div class="row g-3 align-items-center">
+                    <div class="row g-3 align-items-start">
                         <div class="col-sm-5">
-                            <label asp-for="OpenTime"
-                                   class="form-label fw-500"></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-sunrise"></i>
-                                </span>
-                                <input asp-for="OpenTime"
-                                       class="form-control"
-                                       type="time"
-                                       id="openTimeInput" />
+                            <div class="set-field mb-0">
+                                <label asp-for="OpenTime" class="set-label"></label>
+                                <div class="set-input-wrap">
+                                    <i class="bi bi-sunrise set-field-icon"></i>
+                                    <input asp-for="OpenTime" type="time" id="openTimeInput" />
+                                </div>
+                                <span asp-validation-for="OpenTime" class="text-danger small"></span>
                             </div>
-                            <span asp-validation-for="OpenTime"
-                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-sm-2 text-center pt-4">
@@ -135,29 +107,24 @@
                         </div>
 
                         <div class="col-sm-5">
-                            <label asp-for="CloseTime"
-                                   class="form-label fw-500"></label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-sunset"></i>
-                                </span>
-                                <input asp-for="CloseTime"
-                                       class="form-control"
-                                       type="time"
-                                       id="closeTimeInput" />
+                            <div class="set-field mb-0">
+                                <label asp-for="CloseTime" class="set-label"></label>
+                                <div class="set-input-wrap">
+                                    <i class="bi bi-sunset set-field-icon"></i>
+                                    <input asp-for="CloseTime" type="time" id="closeTimeInput" />
+                                </div>
+                                <span asp-validation-for="CloseTime" class="text-danger small"></span>
                             </div>
-                            <span asp-validation-for="CloseTime"
-                                  class="text-danger small"></span>
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-12 mt-2">
                             <div class="settings-hours-preview" id="hoursPreview">
                                 <i class="bi bi-clock me-2"></i>
-                                Mở cửa: 
+                                Mở cửa:
                                 <strong id="hoursDisplay">
                                     @Model.OpenTimeStr – @Model.CloseTimeStr
                                 </strong>
-                                 hàng ngày
+                                &nbsp;hàng ngày
                             </div>
                         </div>
                     </div>
@@ -197,15 +164,17 @@
                             <img src="" alt="" id="logoPreview" style="display:none" />
                         }
                     </div>
+
+                    <div class="set-upload-row">
+                        <label class="set-upload-btn" for="logoFileInput">
+                            <i class="bi bi-upload"></i>Chọn ảnh
+                        </label>
+                        <span class="set-upload-hint">JPG, PNG, WebP · Tối đa 5MB · Tỷ lệ 1:1</span>
+                    </div>
                     <input type="file"
                            asp-for="LogoFile"
-                           class="form-control mt-3"
                            accept="image/jpeg,image/png,image/webp"
-                           id="logoFileInput" />
-                    <div class="form-text">
-                        JPG, PNG hoặc WebP · Tối đa 5MB
-                        · Khuyến nghị tỷ lệ 1:1
-                    </div>
+                           id="logoFileInput" style="display:none" />
                 </div>
             </div>
 
@@ -235,15 +204,17 @@
                             <img src="" alt="" id="bannerPreview" style="display:none" />
                         }
                     </div>
+
+                    <div class="set-upload-row">
+                        <label class="set-upload-btn" for="bannerFileInput">
+                            <i class="bi bi-upload"></i>Chọn ảnh
+                        </label>
+                        <span class="set-upload-hint">JPG, PNG, WebP · Tối đa 5MB · Tỷ lệ 16:9</span>
+                    </div>
                     <input type="file"
                            asp-for="BannerFile"
-                           class="form-control mt-3"
                            accept="image/jpeg,image/png,image/webp"
-                           id="bannerFileInput" />
-                    <div class="form-text">
-                        JPG, PNG hoặc WebP · Tối đa 5MB
-                        · Khuyến nghị tỷ lệ 16:9
-                    </div>
+                           id="bannerFileInput" style="display:none" />
                 </div>
             </div>
 

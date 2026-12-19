@@ -1,254 +1,230 @@
 @model FujiReserve.Web.Models.ViewModels.Staff.StaffDashboardViewModel
 
 @* ════════════════════════════════════════
-   ROW 1 – Booking stats (4 cards)
+   ROW 1 – 4 KPI card
 ════════════════════════════════════════ *@
-<div class="row g-3 mb-4">
+<div class="fuji-kpi-row mb-4">
+    @{
+        var noShowThr = FujiReserve.Web.Models.ViewModels.Manager.ManagerDashboardViewModel.NoShowWarningThresholdPercent;
+        var maxDay = Math.Max(1, Math.Max(Model.TodayTotal, Model.YesterdayTotal));
+        var yWidth = Model.YesterdayTotal * 100 / maxDay;
+        var tWidth = Model.TodayTotal * 100 / maxDay;
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--blue">
-                <i class="bi bi-calendar3"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.TodayTotal</div>
-                <div class="fuji-stat-label">Tổng booking hôm nay</div>
-                <span class="fuji-stat-badge fuji-stat-badge--neu">
-                    <i class="bi bi-people-fill me-1"></i>~@Model.TodayGuests khách
-                </span>
-            </div>
+        var ringSeated = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+        {
+            Title = "Confirmed → Seated",
+            Percent = Model.ConfirmedToSeatedRate,
+            Color = "var(--fuji-success-dark)",
+            CenterBig = $"{Model.ConfirmedToSeatedRate}%",
+            CenterSmall = "đúng hẹn",
+            Legend =
+            {
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TodaySeated} đến đúng hẹn", "var(--fuji-success-dark)"),
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TodayNoShow} no-show", "var(--fuji-danger)")
+            }
+        };
+        var ringTables = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+        {
+            Title = "Bàn còn trống",
+            Percent = Model.TableTotal > 0 ? 100.0 * Model.TableAvailable / Model.TableTotal : 0,
+            Color = "var(--fuji-warning)",
+            CenterBig = $"{Model.TableAvailable}/{Model.TableTotal}",
+            CenterSmall = "bàn trống",
+            Legend =
+            {
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TableAvailable} còn trống", "var(--fuji-warning)"),
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TableOccupied} đang dùng", "var(--fuji-gray-300)")
+            }
+        };
+        var nsColor = Model.NoShowRate > noShowThr ? "var(--fuji-danger)" : "var(--fuji-success-dark)";
+        var ringNoShow = new FujiReserve.Web.Models.ViewModels.Shared.RingCardViewModel
+        {
+            Title = "Tỷ lệ no-show",
+            Percent = Model.NoShowRate,
+            Color = nsColor,
+            CenterBig = $"{Model.NoShowRate}%",
+            CenterSmall = "no-show",
+            Legend =
+            {
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TodayNoShow} no-show", nsColor),
+                new FujiReserve.Web.Models.ViewModels.Shared.RingLegendItem($"{Model.TodayTotal} tổng booking", "var(--fuji-gray-300)")
+            }
+        };
+    }
+
+    <div class="fuji-kpi-card">
+        <div class="fuji-kpi-top">
+            <span class="fuji-kpi-label">Tổng booking hôm nay</span>
+            @if (Model.TrendPercent.HasValue)
+            {
+                var trendClass = Model.TrendPercent.Value > 0 ? "up" : Model.TrendPercent.Value < 0 ? "down" : "flat";
+                var trendIcon  = Model.TrendPercent.Value > 0 ? "bi-arrow-up-right" : Model.TrendPercent.Value < 0 ? "bi-arrow-down-right" : "bi-dash";
+                <span class="fuji-kpi-chip @trendClass"><i class="bi @trendIcon"></i>@Math.Abs(Model.TrendPercent.Value)%</span>
+            }
         </div>
+        <div class="fuji-kpi-value">@Model.TodayTotal</div>
+        <div class="fuji-kpi-cmp">
+            <div class="fuji-kpi-cmp-row"><span>Hôm qua</span><div class="fuji-kpi-cmp-bar"><i style="width:@yWidth%"></i></div><b>@Model.YesterdayTotal</b></div>
+            <div class="fuji-kpi-cmp-row"><span>Hôm nay</span><div class="fuji-kpi-cmp-bar"><i class="now" style="width:@tWidth%"></i></div><b>@Model.TodayTotal</b></div>
+        </div>
+        <div class="fuji-kpi-foot">@(Model.TrendPercent.HasValue ? "So với hôm qua" : "Chưa có dữ liệu hôm qua để so sánh")</div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--purple">
-                <i class="bi bi-hourglass-split"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.TodayConfirmed</div>
-                <div class="fuji-stat-label">Đang chờ xếp bàn</div>
-                <span class="fuji-stat-badge fuji-stat-badge--neu">
-                    Confirmed
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--green">
-                <i class="bi bi-people"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@Model.TodaySeated</div>
-                <div class="fuji-stat-label">Đang ngồi ăn</div>
-                <span class="fuji-stat-badge fuji-stat-badge--up">
-                    <i class="bi bi-circle-fill me-1" style="font-size:7px"></i>Live
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="fuji-stat-card">
-            <div class="fuji-stat-icon fuji-stat-icon--red">
-                <i class="bi bi-x-circle"></i>
-            </div>
-            <div class="fuji-stat-body">
-                <div class="fuji-stat-value">@(Model.TodayCancelled + Model.TodayNoShow)</div>
-                <div class="fuji-stat-label">Đã huỷ / No-show</div>
-                <span class="fuji-stat-badge fuji-stat-badge--neu">@Model.TodayCancelled huỷ · @Model.TodayNoShow no-show</span>
-            </div>
-        </div>
-    </div>
+    <partial name="_RingCard" model="ringSeated" />
+    <partial name="_RingCard" model="ringTables" />
+    <partial name="_RingCard" model="ringNoShow" />
 
 </div>
 
 @* ════════════════════════════════════════
-   ROW 2 – Table status + Upcoming
+   ROW 2 – Luồng vận hành thời gian thực
 ════════════════════════════════════════ *@
-<div class="row g-3">
-
-    @* ── Table status card ── *@
-    <div class="col-lg-4">
-        <div class="fuji-card h-100">
-            <div class="fuji-card-header">
-                <h5 class="fuji-card-title">
-                    <i class="bi bi-layout-wtf"></i>
-                    Tình trạng bàn
-                </h5>
-                <a asp-controller="Timeline" asp-action="Index"
-                   class="btn btn-staff-outline btn-sm">
-                    <i class="bi bi-eye me-1"></i>Xem map
-                </a>
-            </div>
-            <div class="fuji-card-body">
-
-                @* Visual donut-like progress bars *@
-                @{
-                    int total  = Model.TableTotal > 0 ? Model.TableTotal : 1;
-                    int pctAvail   = (int)((double)Model.TableAvailable / total * 100);
-                    int pctReserve = (int)((double)Model.TableReserved  / total * 100);
-                    int pctSeated  = (int)((double)Model.TableSeated    / total * 100);
-                }
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="small text-muted">
-                            <i class="bi bi-circle-fill me-1" style="color:#16a34a;font-size:9px"></i>
-                            Available
-                        </span>
-                        <span class="small fw-600">@Model.TableAvailable / @Model.TableTotal</span>
-                    </div>
-                    <div class="progress" style="height:8px;border-radius:4px">
-                        <div class="progress-bar bg-success"
-                             style="width:@pctAvail%"></div>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="small text-muted">
-                            <i class="bi bi-circle-fill me-1" style="color:#2563eb;font-size:9px"></i>
-                            Reserved
-                        </span>
-                        <span class="small fw-600">@Model.TableReserved / @Model.TableTotal</span>
-                    </div>
-                    <div class="progress" style="height:8px;border-radius:4px">
-                        <div class="progress-bar bg-primary"
-                             style="width:@pctReserve%"></div>
-                    </div>
-                </div>
-
-                <div class="mb-0">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="small text-muted">
-                            <i class="bi bi-circle-fill me-1" style="color:#d97706;font-size:9px"></i>
-                            Seated
-                        </span>
-                        <span class="small fw-600">@Model.TableSeated / @Model.TableTotal</span>
-                    </div>
-                    <div class="progress" style="height:8px;border-radius:4px">
-                        <div class="progress-bar bg-warning"
-                             style="width:@pctSeated%"></div>
-                    </div>
-                </div>
-
-                @if (Model.TableMaintenance > 0)
-                {
-                    <div class="small text-muted mb-3">
-                        <i class="bi bi-tools me-1"></i>
-                        @Model.TableMaintenance bàn đang bảo trì (không tính vào tổng @Model.TableTotal ở trên)
-                    </div>
-                }
-
-                <hr class="my-3" />
-
-                @* Quick actions *@
-                <div class="d-grid gap-2">
-                    <a asp-controller="Timeline" asp-action="Index"
-                       class="btn btn-staff-primary btn-sm">
-                        <i class="bi bi-person-walking me-2"></i>
-                        Nhận khách walk-in
-                    </a>
-                    <a asp-controller="BookingManagement" asp-action="Create" class="btn btn-staff-outline btn-sm">
-                        <i class="bi bi-plus-circle me-2"></i>
-                        Tạo booking mới
-                    </a>
-                </div>
-            </div>
-        </div>
+<div class="fuji-flow-section mb-4">
+    <div class="fuji-flow-title">
+        <i class="bi bi-lightning-charge-fill" style="color:var(--fuji-primary);"></i>Luồng vận hành thời gian thực
     </div>
+    <div class="fuji-flow-row">
 
-    @* ── Upcoming bookings card ── *@
-    <div class="col-lg-8">
-        <div class="fuji-card h-100">
-            <div class="fuji-card-header">
-                <h5 class="fuji-card-title">
-                    <i class="bi bi-clock-history"></i>
-                    Booking sắp tới (2 tiếng tới)
-                </h5>
-                <a href="/bookingmanagement" class="btn btn-staff-outline btn-sm">
-                    <i class="bi bi-list-ul me-1"></i>Xem tất cả
-                </a>
+        @* ── Sắp tới ── *@
+        <div class="fuji-flow-card">
+            <div class="fuji-flow-head">
+                <span class="fuji-flow-head-title">
+                    <i class="bi bi-clock-history" style="color:var(--fuji-primary);"></i>Sắp tới (2 tiếng)
+                </span>
+                <span class="fuji-flow-badge">@Model.UpcomingBookings.Count</span>
             </div>
-            <div class="fuji-card-body p-0">
+            <div class="fuji-flow-list">
                 @if (!Model.UpcomingBookings.Any())
                 {
-                    <div class="fuji-empty">
-                        <i class="bi bi-calendar-x"></i>
-                        <p>Không có booking nào trong 2 tiếng tới</p>
-                    </div>
+                    <div class="fuji-flow-empty"><i class="bi bi-calendar-x"></i>Không có booking nào trong 2 tiếng tới</div>
                 }
                 else
                 {
-                    <div class="px-4 py-2">
-                        @foreach (var b in Model.UpcomingBookings)
-                        {
-                            <div class="fuji-booking-row @(b.IsOverdue ? "fuji-booking-row--overdue" : "")">
-                                @* Time badge *@
-                                <div class="fuji-booking-time-badge">
-                                    <span class="time">@b.BookingTime.ToString("HH:mm")</span>
-                                </div>
-
-                                @* Info *@
-                                <div class="fuji-booking-info">
-                                    <div class="fuji-booking-guest">@b.GuestName</div>
-                                    <div class="fuji-booking-meta">
-                                        <i class="bi bi-people me-1"></i>@b.PartySize người
-                                        &nbsp;·&nbsp;
-                                        <i class="bi bi-telephone me-1"></i>@b.GuestPhone
-                                        @if (!string.IsNullOrEmpty(b.Notes))
-                                        {
-                                            <span>&nbsp;·&nbsp;
-                                                <i class="bi bi-chat-left-text me-1"></i>@b.Notes
-                                            </span>
-                                        }
-                                    </div>
-                                    <div class="mt-1">
-                                        <span class="fuji-minutes-until small @(b.IsOverdue ? "" : "text-muted")">
-                                            @if (b.IsOverdue) { <i class="bi bi-exclamation-triangle-fill me-1"></i> }
-                                            else { <i class="bi bi-hourglass me-1"></i> }
-                                            @b.MinutesUntil
-                                        </span>
-                                    </div>
-                                </div>
-
-                                @* Table chip *@
-                                <span class="fuji-booking-table-chip">
-                                    <i class="bi bi-layout-split me-1"></i>@b.TableName
-                                </span>
-
-                                @* Action *@
-                                <a asp-controller="BookingManagement"
-                                   asp-action="Detail"
-                                   asp-route-id="@b.BookingId"
-                                   class="btn btn-staff-outline btn-sm"
-                                   title="Xem chi tiết">
-                                    <i class="bi bi-arrow-right"></i>
-                                </a>
+                    @foreach (var b in Model.UpcomingBookings)
+                    {
+                        <a asp-controller="BookingManagement" asp-action="Detail" asp-route-id="@b.BookingId"
+                           class="fuji-upcoming-item text-decoration-none">
+                            <div class="fuji-time-chip @(b.IsOverdue ? "overdue" : "")">@b.TimeDisplay</div>
+                            <div class="fuji-upcoming-info">
+                                <div class="fuji-upcoming-name">@b.GuestName</div>
+                                <div class="fuji-upcoming-meta">@b.PartySize người · @b.GuestPhone</div>
+                                <div class="fuji-upcoming-meta @(b.IsOverdue ? "overdue-text" : "")">@b.MinutesUntil</div>
                             </div>
-                        }
+                            <span class="fuji-upcoming-table">@b.TableName</span>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+
+        @* ── Bàn sắp hết thời gian ── *@
+        <div class="fuji-flow-card">
+            <div class="fuji-flow-head">
+                <span class="fuji-flow-head-title">
+                    <i class="bi bi-hourglass-split" style="color:#22C55E;"></i>Bàn sắp hết thời gian
+                </span>
+                <span class="fuji-flow-badge">@Model.EndingSoonTables.Count</span>
+            </div>
+            <div class="fuji-flow-list">
+                @if (!Model.EndingSoonTables.Any())
+                {
+                    <div class="fuji-flow-empty"><i class="bi bi-check2-circle"></i>Chưa có bàn nào sắp hết giờ</div>
+                }
+                else
+                {
+                    @foreach (var t in Model.EndingSoonTables)
+                    {
+                        <div class="fuji-ending-item">
+                            <div>
+                                <div class="fuji-ending-name">@t.TableName</div>
+                                <div class="fuji-ending-sub">@t.Capacity chỗ · Tầng @t.Floor</div>
+                            </div>
+                            <span class="fuji-ending-time @(t.MinutesLeft <= 10 ? "soon" : "")">@t.MinutesLeftDisplay</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        @* ── Cần chú ý ── *@
+        <div class="fuji-flow-card">
+            <div class="fuji-flow-head">
+                <span class="fuji-flow-head-title">
+                    <i class="bi bi-exclamation-triangle" style="color:var(--fuji-primary);"></i>Cần chú ý
+                </span>
+                <span class="fuji-flow-badge">@Model.UpcomingBookings.Count(b => b.IsOverdue)</span>
+            </div>
+            <div class="fuji-flow-list">
+                @{ var overdueList = Model.UpcomingBookings.Where(b => b.IsOverdue).ToList(); }
+                @if (!overdueList.Any())
+                {
+                    <div class="fuji-flow-empty"><i class="bi bi-emoji-smile"></i>Không có gì cần chú ý</div>
+                }
+                else
+                {
+                    @foreach (var b in overdueList)
+                    {
+                        <a asp-controller="BookingManagement" asp-action="Detail" asp-route-id="@b.BookingId"
+                           class="fuji-alert-item text-decoration-none">
+                            <span class="fuji-alert-icon"><i class="bi bi-hourglass-split"></i></span>
+                            <div>
+                                <div class="fuji-alert-name">@b.GuestName</div>
+                                <div class="fuji-alert-sub"><span class="phone">@b.GuestPhone</span> · @b.MinutesUntil</div>
+                            </div>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@* ════════════════════════════════════════
+   ROW 4 – Xu hướng & phân tích
+════════════════════════════════════════ *@
+<div class="fuji-flow-section mt-4">
+    <div class="fuji-flow-title">
+        <i class="bi bi-graph-up-arrow" style="color:var(--fuji-primary);"></i>Xu hướng & phân tích
+    </div>
+    <div class="fuji-trend-row">
+
+        <div class="fuji-trend-card fuji-trend-chart" data-trend-url="@Url.Action("Trend")">
+            <div class="fuji-trend-head">
+                <div class="fuji-trend-legend">
+                    <div class="fuji-trend-legend-item"><span class="fuji-trend-dot" style="background:var(--fuji-primary);"></span>Tổng booking</div>
+                    <div class="fuji-trend-legend-item"><span class="fuji-trend-dot" style="background:#22C55E;"></span>Khách seated</div>
+                </div>
+                <div class="fuji-period-tabs">
+                    <button type="button" class="active" data-period="week">Tuần</button>
+                    <button type="button" data-period="month">Tháng</button>
+                    <button type="button" data-period="year">Năm</button>
+                </div>
+            </div>
+            <div class="fuji-trend-svg"></div>
+        </div>
+
+        <div class="fuji-heat-card">
+            <div class="fuji-flow-head-title" style="margin-bottom:0.7rem;">
+                <i class="bi bi-fire" style="color:var(--fuji-primary);"></i>Giờ cao điểm hôm nay
+            </div>
+            <div class="fuji-heat-grid">
+                @for (int i = 0; i < Model.PeakHours.Length; i++)
+                {
+                    var count = Model.PeakHours[i];
+                    string bg, fg;
+                    if (count == 0)      { bg = "#F3F4F5"; fg = "#C2C6CC"; }
+                    else if (count <= 2) { bg = "#FBE2DE"; fg = "#96281B"; }
+                    else if (count <= 4) { bg = "#F0AEA3"; fg = "#7A1F14"; }
+                    else if (count <= 7) { bg = "#DD6C58"; fg = "#FFFFFF"; }
+                    else                 { bg = "#C0392B"; fg = "#FFFFFF"; }
+                    <div class="fuji-heat-item">
+                        <div class="fuji-heat-cell" style="background:@bg; color:@fg;">@count</div>
+                        <div class="fuji-heat-hour">@(i + 8)h</div>
                     </div>
                 }
             </div>
         </div>
+
     </div>
-
 </div>
-
-@section Scripts {
-<script>
-    // Last updated timestamp
-    var el = document.getElementById('lastUpdated');
-    if (el) {
-        var now = new Date();
-        el.textContent = String(now.getHours()).padStart(2,'0') + ':' +
-                         String(now.getMinutes()).padStart(2,'0');
-    }
-
-    // Auto-refresh dashboard mỗi 60 giây
-    setTimeout(function () { location.reload(); }, 60000);
-</script>
-}

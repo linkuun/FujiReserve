@@ -6,21 +6,23 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/fuji-board.css" />
+    <link rel="stylesheet" href="~/css/fuji-modal.css" />
+    <link rel="stylesheet" href="~/css/fuji-createbooking.css" />
 }
 
-@* ── Page header (gộp filter luôn cho gọn, không tách card riêng) ── *@
-<div class="fuji-page-header-staff d-flex align-items-end
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Danh sách booking</h1>
-        <p>@Model.Date.ToString("dddd, dd/MM/yyyy") · @Model.TotalCount booking</p>
+@* ── Toolbar (badge tổng số + điều hướng ngày + tìm kiếm + tạo booking) ── *@
+<div class="fuji-board-page">
+<div class="bc-toolbar">
+    <div class="bc-count-badge">
+        <span class="num-circle">@Model.TotalCount</span>
+        <span class="label">booking @(Model.Date == DateOnly.FromDateTime(DateTime.Today) ? "hôm nay" : $"ngày {Model.Date:dd/MM}")</span>
     </div>
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
+    <div class="bc-toolbar-right">
 
-        @* Date nav – kiểu giống Timeline *@
+        @* Date nav *@
         <div class="bc-date-nav">
-            <a class="btn btn-staff-outline btn-sm"
+            <a class="bc-date-btn"
                asp-action="Index"
                asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")"
                asp-route-search="@Model.SearchTerm">
@@ -32,11 +34,10 @@
                 <input type="date"
                        name="date"
                        value="@Model.Date.ToString("yyyy-MM-dd")"
-                       class="form-control form-control-sm"
                        onchange="this.form.submit()" />
             </form>
 
-            <a class="btn btn-staff-outline btn-sm"
+            <a class="bc-date-btn"
                asp-action="Index"
                asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")"
                asp-route-search="@Model.SearchTerm">
@@ -45,34 +46,27 @@
         </div>
 
         @* Tìm kiếm *@
-        <form method="get" class="input-group input-group-sm" style="width:200px;">
+        <form method="get" class="bc-search-wrap">
             <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
-            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <i class="bi bi-search bc-search-icon"></i>
             <input type="text"
                    name="search"
                    value="@Model.SearchTerm"
-                   class="form-control"
                    placeholder="Tên hoặc SĐT..." />
             @if (!string.IsNullOrEmpty(Model.SearchTerm))
             {
                 <a asp-action="Index"
                    asp-route-date="@Model.Date.ToString("yyyy-MM-dd")"
-                   class="btn btn-staff-outline">
+                   class="bc-search-clear">
                     <i class="bi bi-x-lg"></i>
                 </a>
             }
-            else
-            {
-                <button type="submit" class="btn btn-staff-primary">
-                    <i class="bi bi-search"></i>
-                </button>
-            }
         </form>
 
-        <button type="button" class="btn btn-staff-primary btn-sm"
+        <button type="button" class="bc-btn-create"
                 id="btnOpenCreateBooking"
                 data-url="@Url.Action("Create")">
-            <i class="bi bi-plus-lg me-1"></i>Tạo booking mới
+            <i class="bi bi-plus-lg"></i>Tạo booking mới
         </button>
     </div>
 </div>
@@ -81,10 +75,11 @@
 <div id="boardColumnsWrap">
     @await Html.PartialAsync("~/Views/Staff/BookingManagement/_BoardColumns.cshtml", Model)
 </div>
+</div>
 
 @* ── Modal xem toàn bộ danh sách 1 cột / tổng danh sách ── *@
-<div class="modal fade" id="bcColumnModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-scrollable modal-md">
+<div class="modal fade gz-modal" id="bcColumnModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title fw-700" id="bcColumnModalTitle">
@@ -101,17 +96,20 @@
 </div>
 
 @* ── Modal Tạo booking mới ── *@
-<div class="modal fade" id="createBookingModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+<div class="modal fade gz-modal" id="createBookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:600px;">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-700">
-                    <i class="bi bi-plus-circle me-1"></i>Tạo booking mới
-                </h5>
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+            <div class="cb-head" id="createBookingModalHeader">
+                <div class="cb-head-title">
+                    <span class="cb-icon-badge"><i class="bi bi-plus-circle"></i></span>
+                    Tạo booking mới
+                </div>
+                <button type="button" class="cb-head-close"
+                        data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </div>
-            <div class="modal-body" id="createBookingModalBody">
+            <div id="createBookingModalBody">
                 @* JS load form vào đây qua AJAX *@
             </div>
         </div>
@@ -119,6 +117,7 @@
 </div>
 
 @section Scripts {
+@await Html.PartialAsync("~/Views/Staff/BookingManagement/_DetailEditExtendModals.cshtml")
 <script>
     window.__boardConfig = {
         date:   '@Model.Date.ToString("yyyy-MM-dd")',
@@ -129,66 +128,198 @@
 <script src="~/js/fuji-board.js"></script>
 <script>
     (function () {
-        var modalEl  = document.getElementById('createBookingModal');
-        var modalBody = document.getElementById('createBookingModalBody');
-        var btnOpen  = document.getElementById('btnOpenCreateBooking');
-        if (!modalEl || !btnOpen) return;
 
-        var bsModal = new bootstrap.Modal(modalEl);
+        // ══════════════════════════════════════════
+        // 1) MODAL TẠO BOOKING MỚI + SUCCESS POPUP
+        // ══════════════════════════════════════════
+        var createModalEl  = document.getElementById('createBookingModal');
+        var createHeader   = document.getElementById('createBookingModalHeader');
+        var createBody     = document.getElementById('createBookingModalBody');
+        var btnOpenCreate  = document.getElementById('btnOpenCreateBooking');
 
-        function bindForm() {
-            var form = modalBody.querySelector('#createBookingForm');
-            if (!form) return;
+        if (createModalEl && btnOpenCreate) {
+            var bsCreateModal = new bootstrap.Modal(createModalEl);
 
-            var btnCancel = modalBody.querySelector('.js-create-cancel');
-            if (btnCancel) {
-                btnCancel.addEventListener('click', function () {
-                    bsModal.hide();
+            function initGzSelects(scope) {
+                scope.querySelectorAll('[data-select]').forEach(function (wrap) {
+                    var btn    = wrap.querySelector('.gz-select-btn');
+                    var valEl  = wrap.querySelector('.gz-select-value');
+                    var hidden = wrap.querySelector('input[type="hidden"]');
+                    var list   = wrap.querySelector('.gz-select-list');
+                    if (!btn || !hidden || !list) return;
+
+                    btn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        document.querySelectorAll('.gz-select-wrap.is-open').forEach(function (w) {
+                            if (w !== wrap) w.classList.remove('is-open');
+                        });
+                        wrap.classList.toggle('is-open');
+                    });
+
+                    list.querySelectorAll('.gz-select-option').forEach(function (opt) {
+                        opt.addEventListener('click', function () {
+                            hidden.value = opt.dataset.value;
+                            valEl.textContent = opt.textContent;
+                            list.querySelectorAll('.gz-select-option').forEach(function (o) {
+                                o.classList.remove('is-selected');
+                            });
+                            opt.classList.add('is-selected');
+                            wrap.classList.remove('is-open');
+                        });
+                    });
+                });
+
+                document.addEventListener('click', function () {
+                    document.querySelectorAll('.gz-select-wrap.is-open').forEach(function (w) {
+                        w.classList.remove('is-open');
+                    });
                 });
             }
 
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                var fd = new FormData(form);
-                fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    body: fd
-                }).then(function (res) {
-                    var ct = res.headers.get('content-type') || '';
-                    if (ct.indexOf('application/json') !== -1) {
-                        return res.json().then(function (data) {
-                            if (data.success) window.location.href = data.redirectUrl;
+            // Đổi ngày → nạp lại danh sách khung giờ của ngày đó
+            function bindSlotReload(form) {
+                var dateInput = form.querySelector('input[name="BookingDate"]');
+                var wrap      = form.querySelector('[data-select]');
+                if (!dateInput || !wrap) return;
+                var hidden = wrap.querySelector('input[type="hidden"]');
+                var valEl  = wrap.querySelector('.gz-select-value');
+                var list   = wrap.querySelector('.gz-select-list');
+                var ticket = 0;
+
+                function render(slots) {
+                    var keep = slots.indexOf(hidden.value) >= 0 ? hidden.value : (slots[0] || '');
+                    list.innerHTML = '';
+                    slots.forEach(function (s) {
+                        var opt = document.createElement('div');
+                        opt.className = 'gz-select-option' + (s === keep ? ' is-selected' : '');
+                        opt.dataset.value = s;
+                        opt.textContent = s;
+                        opt.addEventListener('click', function () {
+                            hidden.value = s;
+                            valEl.textContent = s;
+                            list.querySelectorAll('.gz-select-option').forEach(function (o) { o.classList.remove('is-selected'); });
+                            opt.classList.add('is-selected');
+                            wrap.classList.remove('is-open');
                         });
-                    }
-                    return res.text().then(function (html) {
-                        modalBody.innerHTML = html;
-                        bindForm();
+                        list.appendChild(opt);
                     });
-                }).catch(function () {
-                    modalBody.innerHTML =
-                        '<div class="text-danger">Có lỗi xảy ra, vui lòng thử lại.</div>';
+                    hidden.value = keep;
+                    valEl.textContent = keep || 'Hết khung giờ';
+                }
+
+                function reload() {
+                    if (!dateInput.value) return;
+                    var my = ++ticket;
+                    // Dùng lại endpoint tạo form (GET /bookingmanagement/create?date=...) — nó đã sinh sẵn
+                    // danh sách khung giờ của ngày được chọn; chỉ đọc các ô giờ từ HTML trả về.
+                    fetch(btnOpenCreate.dataset.url + '?date=' + encodeURIComponent(dateInput.value),
+                          { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(function (r) { return r.ok ? r.text() : null; })
+                        .then(function (html) {
+                            if (!html || my !== ticket) return;
+                            var doc = new DOMParser().parseFromString(html, 'text/html');
+                            var slots = Array.prototype.map.call(
+                                doc.querySelectorAll('.gz-select-option'),
+                                function (o) { return o.dataset.value; });
+                            render(slots);
+                        })
+                        .catch(function () { /* giữ nguyên danh sách hiện tại */ });
+                }
+
+                dateInput.addEventListener('change', reload);
+                reload();   // chuẩn hoá ngay: hôm nay hết giờ → hiện "Hết khung giờ" thay vì 00:00
+            }
+
+            function bindCreateForm() {
+                var form = createBody.querySelector('#createBookingForm');
+                if (!form) return;
+
+                initGzSelects(createBody);
+                bindSlotReload(form);
+
+                var btnCancel = createBody.querySelector('.js-create-cancel');
+                if (btnCancel) {
+                    btnCancel.addEventListener('click', function () { bsCreateModal.hide(); });
+                }
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var fd = new FormData(form);
+                    var guestName = fd.get('GuestName') || '';
+                    var slot      = fd.get('BookingSlot') || '';
+                    var party     = fd.get('PartySize') || '';
+
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: fd
+                    }).then(function (res) {
+                        var ct = res.headers.get('content-type') || '';
+                        if (ct.indexOf('application/json') !== -1) {
+                            return res.json().then(function (data) {
+                                if (data.success) {
+                                    showCreateSuccess(guestName, slot, party);
+                                }
+                            });
+                        }
+                        return res.text().then(function (html) {
+                            createBody.innerHTML = html;
+                            bindCreateForm();
+                        });
+                    }).catch(function () {
+                        createBody.innerHTML =
+                            '<div class="text-danger p-3">Có lỗi xảy ra, vui lòng thử lại.</div>';
+                    });
                 });
+            }
+
+            function showCreateSuccess(guestName, slot, party) {
+                createHeader.style.display = 'none';
+                createBody.innerHTML =
+                    '<div class="gz-success-stage">' +
+                    '<svg width="0" height="0"><defs><linearGradient id="gzSuccessGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                    '<stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/>' +
+                    '</linearGradient></defs></svg>' +
+                    '<div class="gz-success-card">' +
+                    '<div class="gz-check-wrap"><div class="gz-check-glow"></div>' +
+                    '<svg class="gz-check-svg" viewBox="0 0 100 100">' +
+                    '<circle class="gz-check-circle-bg" cx="50" cy="50" r="46"/>' +
+                    '<circle class="gz-check-circle" cx="50" cy="50" r="46"/>' +
+                    '<path class="gz-check-mark" d="M32 52 L45 65 L70 36"/>' +
+                    '</svg></div>' +
+                    '<div class="gz-success-title">Đã tạo booking thành công</div>' +
+                    '<div class="gz-success-sub">Booking cho <b>' + guestName + '</b> · ' +
+                    slot + ' · ' + party + ' khách<br>đã được ghi nhận vào hệ thống.</div>' +
+                    '<button type="button" class="gz-btn-done" id="btnCreateDone">Hoàn tất</button>' +
+                    '</div></div>';
+
+                document.getElementById('btnCreateDone').addEventListener('click', function () {
+                    bsCreateModal.hide();
+                    if (window.gzRefreshBoard) window.gzRefreshBoard();
+                });
+            }
+
+            btnOpenCreate.addEventListener('click', function () {
+                createHeader.style.display = '';
+                createBody.innerHTML =
+                    '<div class="text-center py-4"><span class="spinner-border"></span></div>';
+                bsCreateModal.show();
+                fetch(btnOpenCreate.dataset.url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(function (res) { return res.text(); })
+                    .then(function (html) {
+                        createBody.innerHTML = html;
+                        bindCreateForm();
+                    })
+                    .catch(function () {
+                        createBody.innerHTML =
+                            '<div class="text-danger p-3">Không tải được form, vui lòng thử lại.</div>';
+                    });
             });
         }
 
-        btnOpen.addEventListener('click', function () {
-            modalBody.innerHTML =
-                '<div class="text-center py-4"><span class="spinner-border"></span></div>';
-            bsModal.show();
-            fetch(btnOpen.dataset.url, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(function (res) { return res.text(); })
-                .then(function (html) {
-                    modalBody.innerHTML = html;
-                    bindForm();
-                })
-                .catch(function () {
-                    modalBody.innerHTML =
-                        '<div class="text-danger">Không tải được form, vui lòng thử lại.</div>';
-                });
-        });
+
     }());
 </script>
 }

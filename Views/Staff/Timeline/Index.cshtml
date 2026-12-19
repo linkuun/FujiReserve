@@ -6,78 +6,70 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/fuji-timeline.css" />
+    <link rel="stylesheet" href="~/css/fuji-modal.css" />
+    <link rel="stylesheet" href="~/css/fuji-createbooking.css" />
+    <link rel="stylesheet" href="~/css/fuji-walkin.css" />
 }
 
-@* ── Page header ── *@
-<div class="fuji-page-header-staff d-flex align-items-start
-            justify-content-between flex-wrap gap-3">
-    <div>
-        <h1>Sơ đồ bàn</h1>
-        <p>@Model.ViewDate.ToString("dddd, dd/MM/yyyy")</p>
-    </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
+@* ── Toolbar: legend + date-nav ── *@
+<div class="tl-toolbar">
+    <div class="tl-legend-row">
         @if (Model.IsToday)
         {
-            <span class="fmap-legend-chip fmap-available">
-                <i class="bi bi-circle-fill"></i> Trống
-                (<span id="cntAvail">@Model.TotalAvailable</span>)
+            <span class="tl-legend-chip tone-mint">
+                <span class="dot"></span>Trống (<span id="cntAvail">@Model.TotalAvailable</span>)
             </span>
-            <span class="fmap-legend-chip fmap-reserved">
-                <i class="bi bi-circle-fill"></i> Đã đặt
-                (<span id="cntReserved">@Model.TotalReserved</span>)
+            <span class="tl-legend-chip tone-sky">
+                <span class="dot"></span>Đã đặt (<span id="cntReserved">@Model.TotalReserved</span>)
             </span>
-            <span class="fmap-legend-chip fmap-seated">
-                <i class="bi bi-circle-fill"></i> Đang dùng
-                (<span id="cntSeated">@Model.TotalSeated</span>)
+            <span class="tl-legend-chip tone-gold">
+                <span class="dot"></span>Đang dùng (<span id="cntSeated">@Model.TotalSeated</span>)
             </span>
         }
         else
         {
-            <span class="small text-muted">
-                <i class="bi bi-info-circle me-1"></i>
-                Số liệu trạng thái bàn chỉ hiển thị khi xem "Hôm nay"
+            <span class="tl-legend-note">
+                <i class="bi bi-info-circle me-1"></i>Số liệu trạng thái bàn chỉ hiển thị khi xem "Hôm nay"
             </span>
         }
     </div>
-</div>
 
-@* ── Date navigation ── *@
-<div class="tl-date-nav mb-3">
-    <a class="btn btn-staff-outline btn-sm"
-       asp-action="Index"
-       asp-route-date="@Model.ViewDate.AddDays(-1).ToString("yyyy-MM-dd")">
-        <i class="bi bi-chevron-left"></i>
-    </a>
+    <div class="tl-date-nav">
+        <a class="tl-date-btn"
+           asp-action="Index"
+           asp-route-date="@Model.ViewDate.AddDays(-1).ToString("yyyy-MM-dd")">
+            <i class="bi bi-chevron-left"></i>
+        </a>
 
-    <form method="get" class="tl-date-form">
-        <input type="date"
-               name="date"
-               value="@Model.ViewDate.ToString("yyyy-MM-dd")"
-               class="form-control form-control-sm"
-               onchange="this.form.submit()" />
-    </form>
+        <form method="get" class="tl-date-form">
+            <input type="date"
+                   name="date"
+                   value="@Model.ViewDate.ToString("yyyy-MM-dd")"
+                   onchange="this.form.submit()" />
+        </form>
 
-    <a class="btn btn-staff-outline btn-sm"
-       asp-action="Index"
-       asp-route-date="@Model.ViewDate.AddDays(1).ToString("yyyy-MM-dd")">
-        <i class="bi bi-chevron-right"></i>
-    </a>
+        <a class="tl-date-btn"
+           asp-action="Index"
+           asp-route-date="@Model.ViewDate.AddDays(1).ToString("yyyy-MM-dd")">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
 
     @if (!Model.IsToday)
     {
-        <a class="btn btn-staff-primary btn-sm ms-2"
+        <a class="tl-btn-pill tone-outline"
            asp-action="Index"
            asp-route-date="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")">
-            <i class="bi bi-calendar-event me-1"></i>Hôm nay
+            <i class="bi bi-calendar-event"></i>Hôm nay
         </a>
     }
 
     @if (Model.IsToday)
     {
         <button type="button"
-                class="btn btn-staff-primary btn-sm ms-auto"
+                class="tl-btn-pill tone-coral"
                 id="btnNowReset">
-            <i class="bi bi-record-circle me-1"></i>Thời gian hiện tại
+            <i class="bi bi-record-circle"></i>Thời gian hiện tại
         </button>
     }
 </div>
@@ -132,7 +124,7 @@
             @* Floor 1 *@
             <div class="tl-floor-row">
                 <div class="tl-floor-row-label">
-                    <i class="bi bi-building"></i>
+                    <span class="tl-floor-badge"><i class="bi bi-building"></i></span>
                 </div>
                 <div class="tl-floor-row-track">Tầng 1</div>
             </div>
@@ -148,7 +140,7 @@
             @* Floor 2 *@
             <div class="tl-floor-row">
                 <div class="tl-floor-row-label">
-                    <i class="bi bi-building-up"></i>
+                    <span class="tl-floor-badge"><i class="bi bi-building-up"></i></span>
                 </div>
                 <div class="tl-floor-row-track">Tầng 2</div>
             </div>
@@ -181,7 +173,14 @@
     </div>
 </div>
 
+<div class="modal fade gz-modal" id="walkInModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:480px;">
+        <div class="modal-content" id="walkInModalBody"></div>
+    </div>
+</div>
+
 @section Scripts {
+@await Html.PartialAsync("~/Views/Staff/BookingManagement/_DetailEditExtendModals.cshtml")
 <script>
     window.__timelineConfig = {
         isToday:       @Model.IsToday.ToString().ToLower(),
@@ -195,3 +194,4 @@
 </script>
 <script src="~/js/fuji-timeline.js"></script>
 }
+

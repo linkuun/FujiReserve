@@ -14,12 +14,13 @@ public class UserManagementViewModel
 
 public class AppUserDto
 {
-    public int      UserId    { get; set; }
-    public string   FullName  { get; set; } = string.Empty;
-    public string   Username  { get; set; } = string.Empty;
-    public UserRole Role      { get; set; }
-    public bool     IsActive  { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public int      UserId      { get; set; }
+    public string   FullName    { get; set; } = string.Empty;
+    public string   Username    { get; set; } = string.Empty;
+    public string?  PhoneNumber { get; set; }
+    public UserRole Role        { get; set; }
+    public bool     IsActive    { get; set; }
+    public DateTime CreatedAt   { get; set; }
 
     public string RoleDisplay => Role == UserRole.Manager ? "Manager" : "Staff";
     public string RoleBadgeClass => Role == UserRole.Manager
@@ -42,6 +43,10 @@ public class CreateUserViewModel
     [Display(Name = "Tên đăng nhập")]
     public string Username { get; set; } = string.Empty;
 
+    [RegularExpression(@"^0\d{9}$", ErrorMessage = "SĐT không hợp lệ (10 số, bắt đầu bằng 0)")]
+    [Display(Name = "Số điện thoại")]
+    public string? PhoneNumber { get; set; }
+
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
     [MinLength(8, ErrorMessage = "Mật khẩu tối thiểu 8 ký tự")]
     [DataType(DataType.Password)]
@@ -57,6 +62,25 @@ public class CreateUserViewModel
     [Required(ErrorMessage = "Vui lòng chọn vai trò")]
     [Display(Name = "Vai trò")]
     public UserRole Role { get; set; } = UserRole.Staff;
+}
+
+public class EditUserViewModel
+{
+    public int    UserId   { get; set; }
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Vui lòng nhập họ tên")]
+    [MaxLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự")]
+    [Display(Name = "Họ và tên")]
+    public string FullName { get; set; } = string.Empty;
+
+    [RegularExpression(@"^0\d{9}$", ErrorMessage = "SĐT không hợp lệ (10 số, bắt đầu bằng 0)")]
+    [Display(Name = "Số điện thoại")]
+    public string? PhoneNumber { get; set; }
+
+    [Required(ErrorMessage = "Vui lòng chọn vai trò")]
+    [Display(Name = "Vai trò")]
+    public UserRole Role { get; set; }
 }
 
 public class ResetPasswordViewModel

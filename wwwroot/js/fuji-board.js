@@ -26,6 +26,7 @@
     }
 
     setInterval(refreshBoard, 30000);
+    window.gzRefreshBoard = refreshBoard;
 
     // ── Modal popup ────────────────────────────────────
     var modalEl = document.getElementById('bcColumnModal');
@@ -51,7 +52,7 @@
             : '';
 
         return '' +
-            '<a href="/bookingmanagement/detail/' + b.bookingId + '" class="bc-card">' +
+            '<a href="/bookingmanagement/detail/' + b.bookingId + '" class="bc-card js-open-detail" data-id="' + b.bookingId + '">' +
             '<div class="bc-card-dot ' + b.dotColorClass + '"></div>' +
             '<div class="bc-card-body">' +
             '<div class="bc-card-name">' + escapeHtml(b.guestName) + '</div>' +

@@ -110,10 +110,14 @@ public class MenuManagementService : IMenuManagementService
             throw new InvalidOperationException(
                 $"Danh mục '{vm.CategoryName}' đã tồn tại.");
 
+        var maxOrder = await _db.MenuCategories
+            .Select(c => (int?)c.SortOrder)
+            .MaxAsync() ?? 0;
+
         _db.MenuCategories.Add(new MenuCategory
         {
             CategoryName = vm.CategoryName.Trim(),
-            SortOrder    = vm.SortOrder,
+            SortOrder    = maxOrder + 1,
             IsVisible    = vm.IsVisible
         });
         await _db.SaveChangesAsync();
@@ -132,7 +136,6 @@ public class MenuManagementService : IMenuManagementService
                 $"Tên danh mục '{vm.CategoryName}' đã được dùng.");
 
         cat.CategoryName = vm.CategoryName.Trim();
-        cat.SortOrder    = vm.SortOrder;
         cat.IsVisible    = vm.IsVisible;
         await _db.SaveChangesAsync();
     }
@@ -185,6 +188,11 @@ public class MenuManagementService : IMenuManagementService
     {
         var imageUrl = await SaveImageAsync(vm.ImageFile);
 
+        var maxOrder = await _db.MenuItems
+            .Where(m => m.CategoryId == vm.CategoryId)
+            .Select(m => (int?)m.SortOrder)
+            .MaxAsync() ?? 0;
+
         _db.MenuItems.Add(new MenuItem
         {
             CategoryId  = vm.CategoryId,
@@ -193,7 +201,7 @@ public class MenuManagementService : IMenuManagementService
             Price       = vm.Price,
             ImageUrl    = imageUrl,
             IsVisible   = vm.IsVisible,
-            SortOrder   = vm.SortOrder
+            SortOrder   = maxOrder + 1
         });
         await _db.SaveChangesAsync();
     }
@@ -210,12 +218,22 @@ public class MenuManagementService : IMenuManagementService
             item.ImageUrl = await SaveImageAsync(vm.ImageFile);
         }
 
+        // Đổi sang danh mục khác → xếp cuối danh mục mới (SortOrder cũ
+        // không còn ý nghĩa ở danh mục khác). Giữ nguyên nếu không đổi danh mục.
+        if (vm.CategoryId != item.CategoryId)
+        {
+            var maxOrder = await _db.MenuItems
+                .Where(m => m.CategoryId == vm.CategoryId)
+                .Select(m => (int?)m.SortOrder)
+                .MaxAsync() ?? 0;
+            item.SortOrder = maxOrder + 1;
+        }
+
         item.CategoryId  = vm.CategoryId;
         item.Name        = vm.Name.Trim();
         item.Description = vm.Description?.Trim();
         item.Price       = vm.Price;
         item.IsVisible   = vm.IsVisible;
-        item.SortOrder   = vm.SortOrder;
         await _db.SaveChangesAsync();
     }
 
@@ -233,6 +251,38 @@ public class MenuManagementService : IMenuManagementService
             ?? throw new KeyNotFoundException("Không tìm thấy món ăn.");
         DeleteImage(item.ImageUrl);
         _db.MenuItems.Remove(item);
+        await _db.SaveChangesAsync();
+    }
+
+    // ════════════════════════════════════════════
+    // REORDER (kéo-thả)
+    // ════════════════════════════════════════════
+
+    public async Task ReorderCategoriesAsync(List<int> orderedCategoryIds)
+    {
+        var categories = await _db.MenuCategories
+            .Where(c => orderedCategoryIds.Contains(c.CategoryId))
+            .ToListAsync();
+
+        for (int i = 0; i < orderedCategoryIds.Count; i++)
+        {
+            var cat = categories.FirstOrDefault(c => c.CategoryId == orderedCategoryIds[i]);
+            if (cat is not null) cat.SortOrder = i;
+        }
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task ReorderItemsAsync(int categoryId, List<int> orderedItemIds)
+    {
+        var items = await _db.MenuItems
+            .Where(m => m.CategoryId == categoryId && orderedItemIds.Contains(m.MenuItemId))
+            .ToListAsync();
+
+        for (int i = 0; i < orderedItemIds.Count; i++)
+        {
+            var item = items.FirstOrDefault(m => m.MenuItemId == orderedItemIds[i]);
+            if (item is not null) item.SortOrder = i;
+        }
         await _db.SaveChangesAsync();
     }
 

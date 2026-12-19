@@ -4,14 +4,17 @@
     Layout = "~/Views/Shared/_LayoutStaff.cshtml";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuji-createbooking.css" />
+}
+
 <div class="fuji-page-header-staff">
-    <h1>Tạo booking mới</h1>
     <p>Đặt bàn hộ khách gọi điện đến nhà hàng</p>
 </div>
 
 <div class="fuji-card" style="max-width:640px;">
     <div class="fuji-card-body">
-        @await Html.PartialAsync("_CreateFormPartial", Model)
+        @await Html.PartialAsync("~/Views/Staff/BookingManagement/_CreateFormPartial.cshtml", Model)
     </div>
 </div>
 

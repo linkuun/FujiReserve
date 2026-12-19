@@ -1,51 +1,157 @@
 /* ════════════════════════════════════════════════
-   FUJI RESTAURANT – Timeline View Stylesheet
+   FUJI RESTAURANT – Timeline View Stylesheet (redesign)
+   Pastel + Inter, đồng bộ Dashboard/Booking list
 ════════════════════════════════════════════════ */
 
-/* ── Legend chips (reuse tên class cũ) ─────────── */
-.fmap-legend-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 12px;
-    border-radius: 20px;
-    border: 1px solid;
-}
-
-.fmap-available {
-    color: #16a34a;
-    background: #f0fdf4;
-    border-color: #86efac;
-}
-
-.fmap-reserved {
-    color: #2563eb;
-    background: #eff6ff;
-    border-color: #93c5fd;
-}
-
-.fmap-seated {
-    color: #d97706;
-    background: #fffbeb;
-    border-color: #fcd34d;
-}
-
-/* ── Date navigation ────────────────────────────── */
-.tl-date-nav {
+/* ── Toolbar ─────────────────────────────────────── */
+.tl-toolbar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-bottom: 1.2rem;
+}
+
+.tl-legend-row {
+    display: flex;
+    gap: 0.6rem;
     flex-wrap: wrap;
 }
 
-.tl-date-form {
-    width: 170px;
+.tl-legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--fuji-fs-meta);
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
 }
 
-/* ── Timeline wrapper ───────────────────────────── */
+.tl-legend-chip .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+}
+
+.tl-legend-chip.tone-mint {
+    background: var(--fuji-success-light);
+    color: #166534;
+}
+
+.tl-legend-chip.tone-mint .dot {
+    background: var(--fuji-success);
+}
+
+.tl-legend-chip.tone-sky {
+    background: var(--fuji-info-light);
+    color: #1d4ed8;
+}
+
+.tl-legend-chip.tone-sky .dot {
+    background: var(--fuji-info);
+}
+
+.tl-legend-chip.tone-gold {
+    background: var(--fuji-warning-light);
+    color: #92400e;
+}
+
+.tl-legend-chip.tone-gold .dot {
+    background: var(--fuji-warning);
+}
+
+.tl-legend-note {
+    font-size: var(--fuji-fs-meta);
+    color: var(--fuji-gray-400);
+}
+
+/* ── Date nav ────────────────────────────────────── */
+.tl-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--fuji-white);
+    border-radius: 999px;
+    padding: 0.3rem;
+    box-shadow: var(--fuji-shadow);
+}
+
+.tl-date-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: none;
+    background: var(--fuji-gray-100);
+    color: var(--fuji-gray-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fuji-fs-sub);
+    text-decoration: none;
+}
+
+.tl-date-btn:hover {
+    background: var(--fuji-coral-light);
+    color: var(--fuji-coral);
+}
+
+.tl-date-form {
+    width: 8.6rem;
+}
+
+.tl-date-form input {
+    border: none;
+    background: transparent;
+    font-size: var(--fuji-fs-sub);
+    font-weight: 600;
+    font-family: inherit;
+    text-align: center;
+    outline: none;
+    width: 100%;
+}
+
+.tl-btn-pill {
+    height: 2.5rem;
+    padding: 0 1.1rem;
+    border: none;
+    border-radius: 999px;
+    font-size: var(--fuji-fs-sub);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.tl-btn-pill.tone-outline {
+    background: var(--fuji-white);
+    color: var(--fuji-gray-700);
+    box-shadow: var(--fuji-shadow);
+}
+
+.tl-btn-pill.tone-outline:hover {
+    color: var(--fuji-coral);
+}
+
+.tl-btn-pill.tone-coral {
+    background: var(--fuji-coral);
+    color: var(--fuji-white);
+    box-shadow: var(--fuji-shadow-primary);
+}
+
+.tl-btn-pill.tone-coral:hover {
+    background: var(--fuji-coral-dark);
+    color: var(--fuji-white);
+}
+
+/* ── Timeline wrapper ────────────────────────────── */
 .tl-wrapper {
+    background: var(--fuji-white);
+    border-radius: 14px;
+    box-shadow: var(--fuji-shadow);
     overflow: hidden;
     padding: 0;
 }
@@ -56,33 +162,31 @@
     position: relative;
     scrollbar-width: thin;
     -webkit-overflow-scrolling: touch;
-    /* Ẩn scrollbar để UX giống app timeline, vẫn scroll được */
 }
 
 .tl-scroll-outer::-webkit-scrollbar {
-    height: 6px;
+    height: 0.5rem;
 }
 
 .tl-scroll-outer::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 3px;
+    background: #e5e8ec;
+    border-radius: 0.4rem;
 }
 
 .tl-scroll-inner {
     position: relative;
     min-width: 1400px;
-    /* JS sẽ override theo config nếu cần */
-    padding-bottom: 8px;
+    padding-bottom: 0.5rem;
 }
 
-/* ── Time ruler (header giờ) ────────────────────── */
+/* ── Time ruler ──────────────────────────────────── */
 .tl-ruler {
     position: relative;
-    height: 36px;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
+    height: 2.2rem;
+    border-bottom: 1px solid #f0f1f3;
+    background: #FAFBFC;
     z-index: 5;
-    margin-left: 68px;
+    margin-left: 5.8rem;
 }
 
 .tl-ruler-mark {
@@ -92,7 +196,6 @@
     display: flex;
     align-items: center;
     transform: translateX(-50%);
-    /* căn giữa chữ số đúng vào mốc thời gian */
 }
 
 .tl-ruler-mark--first {
@@ -104,70 +207,77 @@
 }
 
 .tl-ruler-mark span {
-    font-size: 11px;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--fuji-gray-400);
     white-space: nowrap;
 }
 
-/* ── Tick nhỏ mỗi 5 phút (mới) ──────────────────── */
 .tl-ruler-tick {
     position: absolute;
-    top: 26px;
-    height: 10px;
+    top: 1.9rem;
+    height: 0.7rem;
     width: 1px;
-    background: #cbd5e1;
+    background: #e5e8ec;
 }
 
 .tl-ruler-tick--major {
-    top: 20px;
-    height: 16px;
+    top: 1.5rem;
+    height: 1.1rem;
     width: 1px;
-    background: #94a3b8;
+    background: #d3d7dd;
 }
 
-/* ── Floor section label ────────────────────────── */
+/* ── Floor label row ─────────────────────────────── */
 .tl-floor-row {
     display: flex;
-    align-items: stretch;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f1f5f9;
-    min-height: 28px;
+    align-items: center;
+    border-bottom: 1px solid #f0f1f3;
+    background: #FAFBFC;
+    min-height: 2rem;
 }
 
 .tl-floor-row-label {
     position: sticky;
     left: 0;
     z-index: 3;
-    width: 68px;
+    width: 5.8rem;
     flex-shrink: 0;
-    background: #f1f5f9;
-    border-right: 1px solid #e2e8f0;
+    background: #FAFBFC;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
-    color: #475569;
-    box-shadow: 2px 0 6px -2px rgba(0, 0, 0, .06);
+}
+
+.tl-floor-badge {
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 6px;
+    background: var(--fuji-coral-light);
+    color: var(--fuji-coral);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fuji-fs-meta);
+    flex-shrink: 0;
 }
 
 .tl-floor-row-track {
     flex: 1;
     display: flex;
     align-items: center;
-    padding-left: 12px;
-    font-size: 11px;
+    padding-left: 0.8rem;
+    font-size: var(--fuji-fs-meta);
     font-weight: 700;
-    color: #475569;
-    letter-spacing: .03em;
+    color: var(--fuji-gray-700);
 }
 
 /* ── Table row ───────────────────────────────────── */
 .tl-row {
     display: flex;
     align-items: stretch;
-    border-bottom: 1px solid #f1f5f9;
-    min-height: 34px;
+    border-bottom: 1px solid #d8dce1;
+    min-height: 3.2rem;
 }
 
 .tl-row:hover {
@@ -178,79 +288,76 @@
     position: sticky;
     left: 0;
     z-index: 3;
-    width: 68px;
+    width: 5.8rem;
     flex-shrink: 0;
-    background: #fff;
-    border-right: 1px solid #e2e8f0;
+    background: var(--fuji-white);
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 4px 6px;
-    box-shadow: 2px 0 6px -2px rgba(0, 0, 0, .06);
+    gap: 0.1rem;
+    padding: 0.3rem 0.4rem;
 }
 
 .tl-row-name {
-    font-size: 10px;
+    font-size: 0.95rem;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--fuji-navy);
     white-space: nowrap;
 }
 
 .tl-row-capacity {
-    font-size: 9px;
-    color: #94a3b8;
+    font-size: 0.82rem;
+    color: var(--fuji-gray-400);
     display: flex;
     align-items: center;
-    gap: 1px;
+    gap: 0.2rem;
 }
 
 .tl-row-track {
     position: relative;
     flex: 1;
-    min-height: 34px;
+    min-height: 3.2rem;
     background: transparent;
     cursor: pointer;
 }
 
 .tl-row-track:hover {
-    background-color: rgba(22, 163, 74, .03);
+    background-color: rgba(59, 158, 255, .04);
 }
 
 .tl-row[data-occupied="true"] .tl-row-track:hover {
-    background-color: rgba(220, 38, 38, .03);
+    background-color: rgba(var(--fuji-primary-rgb), .05);
     cursor: not-allowed;
 }
 
-/* ── Booking block ───────────────────────────────── */
+/* ── Booking block (to hơn 1 chút theo yêu cầu) ──── */
 .tl-block {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
-    border-radius: 5px;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    border-radius: 6px;
     display: flex;
     align-items: center;
-    gap: 3px;
-    padding: 0 6px;
-    font-size: 10px;
-    font-weight: 600;
+    gap: 0.35rem;
+    padding: 0 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
     text-decoration: none;
     overflow: hidden;
     white-space: nowrap;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
     transition: box-shadow .15s, transform .15s;
     z-index: 2;
 }
 
 .tl-block:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    box-shadow: var(--fuji-shadow-lg);
     transform: translateY(-1px);
     z-index: 4;
 }
 
 .tl-block-icon {
-    font-size: 11px;
+    font-size: 0.8rem;
     flex-shrink: 0;
     opacity: .85;
 }
@@ -261,35 +368,31 @@
 }
 
 .block-confirmed {
-    background: linear-gradient(135deg, #93c5fd, #60a5fa);
-    color: #1e3a8a;
-    border: 1px solid #3b82f6;
+    background: var(--fuji-info-light);
+    color: #1d4ed8;
+    border: 1.5px solid #93c5fd;
 }
 
 .block-seated {
-    background: linear-gradient(135deg, #fcd34d, #fbbf24);
-    color: #78350f;
-    border: 1px solid #f59e0b;
+    background: var(--fuji-warning-light);
+    color: #92400e;
+    border: 1.5px solid #fcd34d;
 }
 
 .block-checkedout {
-    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-    color: #065f46;
-    border: 1px solid #34d399;
-    opacity: .75;
+    background: var(--fuji-success-light);
+    color: #166534;
+    border: 1.5px solid #6ee7b7;
 }
 
-/* ── Now line (vạch đỏ) ─────────────────────────── */
+/* ── Now line (vạch đỏ hiện tại) ─────────────────── */
 .tl-now-line {
     position: absolute;
     top: 0;
     bottom: 0;
     width: 2px;
-    background: #dc2626;
+    background: var(--fuji-coral);
     z-index: 8;
-    /* phải cao hơn .tl-ruler (z-index:5), nếu không badge
-                   bị nền đặc của ruler đè mất vì badge nằm trong dải
-                   cao 36px của ruler (top:2px) */
     pointer-events: none;
     /* left được set bởi JS liên tục */
 }
@@ -297,43 +400,44 @@
 .tl-now-line::before {
     content: '';
     position: absolute;
-    top: 36px;
+    top: 2.7rem;
     left: 50%;
     transform: translateX(-50%);
-    width: 8px;
-    height: 8px;
-    background: #dc2626;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--fuji-coral);
     border-radius: 50%;
 }
 
 .tl-now-badge {
     position: absolute;
-    top: 2px;
+    top: 0.25rem;
     left: 50%;
     transform: translateX(-50%);
-    background: #dc2626;
-    color: #fff;
-    font-size: 10px;
+    background: var(--fuji-coral);
+    color: var(--fuji-white);
+    font-size: var(--fuji-fs-meta);
     font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.5rem;
     white-space: nowrap;
+    box-shadow: var(--fuji-shadow-primary);
 }
 
 /* ── Tooltip ─────────────────────────────────────── */
 .tl-tooltip {
     position: fixed;
-    background: #1e293b;
-    color: #fff;
+    background: var(--fuji-navy);
+    color: var(--fuji-white);
     border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 12px;
+    padding: 0.8rem 1.1rem;
+    font-size: var(--fuji-fs-meta);
     line-height: 1.6;
     pointer-events: none;
     z-index: 9999;
     min-width: 180px;
     max-width: 260px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .20);
+    box-shadow: var(--fuji-shadow-lg);
     opacity: 0;
     transition: opacity .15s;
 }
@@ -343,22 +447,22 @@
 }
 
 .tl-tooltip-title {
-    font-size: 13px;
+    font-size: var(--fuji-fs-sub);
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 0.3rem;
     border-bottom: 1px solid rgba(255, 255, 255, .15);
-    padding-bottom: 4px;
+    padding-bottom: 0.3rem;
 }
 
 .tl-tooltip-row {
     display: flex;
-    gap: 6px;
+    gap: 0.4rem;
     align-items: center;
 }
 
 .tl-tooltip-row i {
     opacity: .6;
-    width: 14px;
+    width: 1rem;
     text-align: center;
     flex-shrink: 0;
 }
@@ -366,14 +470,14 @@
 /* ── Responsive ──────────────────────────────────── */
 @media (max-width: 768px) {
     .tl-row-label {
-        width: 72px;
+        width: 6rem;
     }
 
     .tl-ruler {
-        margin-left: 72px;
+        margin-left: 6rem;
     }
 
-    .tl-row-name {
-        font-size: 11px;
+    .tl-floor-row-label {
+        width: 6rem;
     }
 }

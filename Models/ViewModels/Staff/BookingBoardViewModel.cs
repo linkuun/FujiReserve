@@ -38,26 +38,20 @@ public class BookingCardDto
 
     public bool IsWalkIn => BookingType == BookingType.WalkIn;
 
-    // Dùng cho chấm màu trạng thái bên trái card (giống ảnh mẫu)
-    public string DotColorClass => Status switch
+    // Dùng cho chấm màu trạng thái bên trái card + badge thời gian (đồng bộ 2 chỗ)
+    public string ColorTone => Status switch
     {
-        BookingStatus.Confirmed  => "bc-dot-blue",
-        BookingStatus.Seated     => "bc-dot-amber",
-        BookingStatus.CheckedOut => "bc-dot-green",
-        BookingStatus.NoShow     => "bc-dot-gray",
-        BookingStatus.Cancelled  => "bc-dot-red",
-        _                        => "bc-dot-gray"
+        BookingStatus.Confirmed  => IsOverdue ? "red"
+                                  : (BookingTime - DateTime.Now).TotalHours <= 2 ? "sky" : "violet",
+        BookingStatus.Seated     => "gold",
+        BookingStatus.CheckedOut => "mint",
+        BookingStatus.NoShow     => "red",
+        BookingStatus.Cancelled  => "rose",
+        _                        => "gold"
     };
 
-    public string DurationBadgeClass => Status switch
-    {
-        BookingStatus.Confirmed  => IsOverdue ? "bc-duration-red" : "bc-duration-blue",
-        BookingStatus.Seated     => "bc-duration-amber",
-        BookingStatus.CheckedOut => "bc-duration-green",
-        BookingStatus.NoShow     => "bc-duration-gray",
-        BookingStatus.Cancelled  => "bc-duration-red",
-        _                        => "bc-duration-gray"
-    };
+    public string DotColorClass      => $"bc-dot-{ColorTone}";
+    public string DurationBadgeClass => $"bc-duration-{ColorTone}";
 
     public bool IsOverdue => DateTime.Now > BookingTime && Status == BookingStatus.Confirmed;
 

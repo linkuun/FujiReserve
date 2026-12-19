@@ -1,7 +1,6 @@
 @model FujiReserve.Web.Models.ViewModels.Staff.BookingCardDto
 
-<a href="/bookingmanagement/detail/@Model.BookingId" class="bc-card">
-
+<a href="/bookingmanagement/detail/@Model.BookingId" class="bc-card js-open-detail" data-id="@Model.BookingId">
     <div class="bc-card-dot @Model.DotColorClass"></div>
 
     <div class="bc-card-body">
